@@ -142,6 +142,8 @@ textarea.f{height:120px;padding:10px;line-height:1.3;font-family:var(--mono);wor
 .tt{display:grid;grid-template-columns:1fr 1.8fr;gap:8px}
 .pm{width:46px;height:46px;border-radius:9px;background:rgba(116,131,160,.1);border:1px solid rgba(116,131,160,.35);font-weight:700;font-size:18px;flex:none}
 .quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.dscnote{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;line-height:1.5;margin-top:4px;color:var(--mute)}
+.dscnote.neg{color:var(--amber);font-weight:700}
 .kv{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:3px 0;font-size:15px;color:var(--mute)}
 .kv b{font-family:var(--num);color:var(--text);font-size:17px;font-variant-numeric:tabular-nums}
 .kv .grp{display:flex;gap:6px;align-items:center}
@@ -552,7 +554,8 @@ function quickHTML(){
     '<button class="btn bout" data-act="quick" data-key="spend">&minus; Spend</button></div>' +
     '<div class="kv"><span>Logged spending (net)</span><span class="grp">' +
     '<input class="f am out" type="text" inputmode="decimal" value="' + esc(S.discretionary[c]) + '" data-f="d.' + c + '" autocomplete="off">' +
-    '<button class="pm" data-act="flip" data-key="d.' + c + '" aria-label="Flip sign">&plusmn;</button></span></div></div>';
+    '<button class="pm" data-act="flip" data-key="d.' + c + '" aria-label="Flip sign">&plusmn;</button></span></div>' +
+    '<div class="dscnote" data-k="dscnote"></div></div>';
 }
 function yearHTML(y){
   var h = '<div class="yhead"><span class="yy">' + y + '</span><span class="lg"><span class="lbl in">In</span>' +
@@ -690,6 +693,12 @@ function vals(){
     else if (rows[c].total < 0 || live < 100){ v.state = 'Tight'; v.tone = 1; }
     else { v.state = 'On track'; v.tone = 0; }
   }
+  var dv = cents(num(S.discretionary[c]));
+  v.dscTone = dv < 0 ? 1 : 0;
+  v.dscnote = S.closedMonths[c] ? ''
+    : dv > 0 ? money(dv) + ' spent so far. Lowers your balance.'
+    : dv < 0 ? 'HEADS UP: this is ' + money(-dv) + ' ADDED BACK, not spent. It is raising your balance by ' + money(-dv) + '. Tap ± to flip it.'
+    : 'Nothing logged yet this month.';
   v.plive = money(cents(live));
   v.handoff = money(rows[n - 1].total);
   for (var i = 0; i < n; i++){
@@ -717,6 +726,7 @@ function refresh(){
     if (t !== undefined && el.textContent !== t) el.textContent = t;
     if (k === 'live') el.className = 'bal' + (v.tone ? ' warn' : '');
     else if (k === 'state') el.className = 'chip st' + (v.tone ? ' am' : '');
+    else if (k === 'dscnote') el.className = 'dscnote' + (v.dscTone ? ' neg' : '');
     else if (k.indexOf('tot:') === 0 && t){
       var neg = t.charAt(0) === '-';
       if (el.classList.contains('warn') !== neg) el.classList.toggle('warn', neg);
