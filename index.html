@@ -188,6 +188,78 @@ textarea.f{height:120px;padding:10px;line-height:1.3;font-family:var(--mono);wor
 .hist b{font-family:var(--num)}
 .foot{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--dim);line-height:1.7;margin:4px;text-transform:uppercase}
 .chips{display:flex;gap:8px}
+/* due dates */
+:root{--late:#ff4d5e;--lateA:255,77,94}
+.neg{color:var(--late)!important}
+.chip.late{border-color:rgba(var(--lateA),.6);color:var(--late);background:rgba(var(--lateA),.08)}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--hair);border-radius:11px;overflow:hidden;background:var(--field)}
+.seg3.main{margin-bottom:12px}
+.seg3 button{min-height:46px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.seg3 button+button{border-left:1px solid var(--hair)}
+.seg3 button.on{color:var(--ice);background:rgba(var(--iceA),.1);box-shadow:inset 0 -2px 0 var(--ice)}
+.safe .big{font-family:var(--cond);font-weight:700;font-size:64px;line-height:1;color:var(--balc);font-variant-numeric:tabular-nums;
+  text-shadow:0 0 22px rgba(var(--iceA),.4);padding-top:6px;white-space:nowrap}
+.safe .big.neg{text-shadow:0 0 22px rgba(var(--lateA),.4)}
+.safe .till{font-size:14px;color:var(--mute);margin:8px 0 10px;padding-bottom:10px;border-bottom:1px solid var(--hair)}
+.safe .kv span{font-size:14px;line-height:1.3}
+.ev{display:grid;grid-template-columns:48px minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--hair)}
+.card h3+.ev,.dayd .lbl+.ev{border-top:0;padding-top:0}
+.ev:last-child{padding-bottom:0}
+.ev .dt{text-align:center;border-radius:9px;border:1px solid var(--hair);padding:6px 0 3px;background:var(--field)}
+.ev .dt i{display:block;font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.ev .dt b{display:block;font-family:var(--cond);font-size:25px;line-height:1;padding-top:4px;color:var(--text)}
+.ev .nm2{display:block;font-size:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.ev .stt{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
+.ev .rt{text-align:right;white-space:nowrap}
+.ev .rt b{display:block;font-family:var(--num);font-size:16px;font-variant-numeric:tabular-nums}
+.ev .rt span{display:block;font-family:var(--num);font-size:12px;color:var(--mute);margin-top:3px;font-variant-numeric:tabular-nums}
+.ev.late .dt{border-color:rgba(var(--lateA),.7);box-shadow:0 0 14px rgba(var(--lateA),.22)}
+.ev.late .dt b,.ev.late .stt{color:var(--late)}
+.ev.soon .dt{border-color:rgba(var(--amA),.6)}
+.ev.soon .dt b,.ev.soon .stt{color:var(--amber)}
+.ev.inc .dt{border-color:rgba(var(--inA),.5)}
+.ev.inc .dt b,.ev.inc .stt,.ev.paid .stt{color:var(--in)}
+.ev.paid .nm2,.ev.paid .rt b,.ev.paid .dt b{opacity:.55}
+.nx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;min-height:64px;padding:10px 14px;margin-bottom:12px;
+  border-radius:14px;border:1px solid var(--hair);border-left:3px solid rgba(var(--iceA),.7);background:linear-gradient(180deg,rgba(var(--iceA),.055),rgba(var(--iceA),.015))}
+.nx.late{border-left-color:var(--late)}.nx.soon{border-left-color:var(--amber)}
+.nx i{display:block;font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.nx b{display:block;font-size:15.5px;font-weight:600;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx em{display:block;font-style:normal;font-size:12.5px;color:var(--mute);margin-top:2px}
+.nx.late em{color:var(--late)}.nx.soon em{color:var(--amber)}
+.nx .nxr{text-align:right}
+.nx .nxr b{font-family:var(--num);font-size:19px;color:var(--ice);font-variant-numeric:tabular-nums}
+.dl{font-size:12.5px;color:var(--mute);margin:-2px 0 8px 4px}
+.dl.ind{margin-left:54px}
+.dl.late{color:var(--late)}.dl.soon{color:var(--amber)}.dl.paid,.dl.inc{color:var(--in)}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 4px 12px;font-size:12.5px;color:var(--mute)}
+.lgd span{display:flex;align-items:center;gap:6px}
+.lgd i,.dots i{width:7px;height:7px;border-radius:50%;display:block;flex:none}
+i.s-late{background:var(--late);box-shadow:0 0 6px var(--late)}
+i.s-soon{background:var(--amber)}
+i.s-later{background:rgba(var(--iceA),.75)}
+i.s-paid{background:var(--in)}
+i.s-inc{background:transparent;border:1.5px solid var(--in)}
+.cal h4{margin:0 0 10px;font-family:var(--cond);font-size:24px;line-height:1;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding-top:4px}
+.cal h4 span{color:var(--dim)}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cg .wd{font-family:var(--mono);font-size:10px;color:var(--dim);text-align:center;padding-bottom:4px}
+.cd{min-height:50px;border-radius:9px;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:7px 0 0;
+  font-family:var(--num);font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cd.has{background:var(--field);border-color:var(--hair);color:var(--text)}
+.cd.past{opacity:.42}
+.cd.today{border-color:var(--ice);color:var(--ice);font-weight:700;opacity:1}
+.cd.sel{background:rgba(var(--iceA),.16);border-color:rgba(var(--iceA),.6)}
+.cd .dots{display:flex;gap:3px;margin-top:7px;min-height:7px}
+.dayd{margin-top:12px;padding-top:12px;border-top:1px solid var(--hair)}
+.dayd .lbl{display:block;margin-bottom:10px}
+.rc .rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.rc .rh b{font-size:17px;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.rc .rh span{font-family:var(--num);font-size:16px;font-variant-numeric:tabular-nums;flex:none}
+.rf{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;margin-top:8px;font-size:15px;color:var(--mute)}
+.rf .f{width:112px;flex:none}
+.rf .dtf{width:158px;font-size:15px;text-align:right;color-scheme:dark}
+.rc .xnote{margin-top:8px}
 </style>
 </head>
 <body>
@@ -206,7 +278,7 @@ textarea.f{height:120px;padding:10px;line-height:1.3;font-family:var(--mono);wor
 'use strict';
 var STORAGE_KEY = 'niw_tracker_autosave_v1';
 var PREFS_KEY = 'niw_tracker_prefs_v1';
-var DATA_VERSION = '2026-11-V2-v1';
+var DATA_VERSION = '2026-12-V3-due1';
 var START_YEAR = 2026, START_MONTH = 6; // July 2026, zero-based month
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":1548,"months":[{"income":[{"n":"Paycheck 1","a":1397,"done":true},{"n":"New item","a":30,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":10,"done":true},{"n":"New item","a":120,"done":true}],"bills":[{"n":"Phone (intl+late)","a":258,"done":true},{"n":"Insurance","a":267,"done":true},{"n":"Car","a":610,"done":true},{"n":"Misc","a":40,"done":true},{"n":"CC payoff","a":144,"done":true},{"n":"cashapp","a":60,"done":true},{"n":"New item","a":430,"done":true},{"n":"New item","a":327,"done":true},{"n":"Fun","a":250,"done":true},{"n":"movie tickets ","a":40,"done":true},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":700,"done":true},{"n":"Paycheck 2","a":1369,"done":true},{"n":"New item","a":500,"done":true},{"n":"New item","a":10,"done":true},{"n":"gma ","a":50,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":90,"done":true},{"n":"New item","a":50,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":75,"done":true},{"n":"New item","a":75,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":30,"done":true},{"n":"New item","a":75,"done":true},{"n":"New item","a":30,"done":true}],"bills":[{"n":"Phone 30","a":134,"done":true},{"n":"Insurance 30","a":241,"done":true},{"n":"Car 20 ","a":605,"done":true},{"n":"Kikoff (last) 16","a":70,"done":true},{"n":"Klarna  20","a":23,"done":true},{"n":"Affirm","a":24,"done":true},{"n":"CC 20th","a":50,"done":true},{"n":"New item","a":475,"done":true},{"n":"27th","a":41,"done":true},{"n":"New item","a":10,"done":true},{"n":"New item","a":475,"done":true},{"n":"14","a":46,"done":true},{"n":"New item","a":26,"done":true},{"n":"New item","a":50,"done":true},{"n":"Gas","a":250,"done":true},{"n":"Fun","a":250,"done":true},{"n":"New item","a":250,"done":true},{"n":"18 and 21st ","a":19,"done":true},{"n":"i’m New item 26th ","a":20,"done":true},{"n":"New item","a":225,"done":true},{"n":"New item","a":300,"done":true}]},{"income":[{"n":"Paycheck 1","a":1000,"done":true},{"n":"the most Paycheck 2","a":1300,"done":true},{"n":"New item","a":50,"done":true},{"n":"New item","a":20,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":400,"done":true},{"n":"New item","a":110,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New itemi","a":275,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":60,"done":true},{"n":"the New item","a":70,"done":true},{"n":"New item","a":90,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true}],"bills":[{"n":"Car 18","a":605,"done":true},{"n":"Subs+Apple","a":25,"done":true},{"n":"Klarna 15","a":20,"done":true},{"n":"Affirm 14","a":24,"done":true},{"n":"cap one cc 27","a":25,"done":true},{"n":"New item","a":60,"done":true},{"n":"brake job","a":150,"done":true},{"n":"New item","a":150,"done":true},{"n":"brake parts ","a":235,"done":true},{"n":"TAB","a":300,"done":true},{"n":"Fun","a":111,"done":true},{"n":"tab","a":200,"done":true},{"n":"New item","a":475,"done":true},{"n":"i’m New item","a":475,"done":true},{"n":"New item","a":475,"done":true},{"n":"New item","a":143,"done":true},{"n":"Gas","a":0}]},{"income":[{"n":"Paycheck 1","a":1326,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":50,"done":true},{"n":"New it ","a":1272,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":295,"done":true},{"n":"New itemv","a":702,"done":true},{"n":"New item","a":70,"done":true}],"bills":[{"n":"Phonet","a":143,"done":true},{"n":"20th","a":605,"done":true},{"n":"Affirm","a":40,"done":true},{"n":"New item19,20,27","a":56,"done":true},{"n":"insurance asap by 10th","a":256,"done":true},{"n":"overdfat 3 weeks !","a":264,"done":true},{"n":"New item","a":475,"done":true},{"n":"New item","a":12,"done":true},{"n":"New item","a":46,"done":true},{"n":"New item","a":64,"done":true},{"n":"New item","a":260,"done":true},{"n":"New item","a":136,"done":true},{"n":"New item","a":15,"done":true},{"n":"Gas","a":50,"done":true},{"n":"Fun","a":250,"done":true},{"n":"New item","a":76,"done":true}]},{"income":[{"n":"Paycheck 1","a":894,"done":false},{"n":"Paycheck 2","a":1369,"done":false},{"n":"New item","a":50,"done":true},{"n":"New item","a":919,"done":true},{"n":"New item","a":370,"done":false},{"n":"New item","a":200,"done":false},{"n":"New item","a":200,"done":true},{"n":"New item","a":200,"done":false},{"n":"New item","a":200,"done":false}],"bills":[{"n":"Phone","a":143,"done":false},{"n":"Insurance","a":242,"done":false},{"n":"Car","a":40,"done":true},{"n":"Hair","a":50,"done":false},{"n":"Subs+Apple","a":80,"done":false},{"n":"Affirm","a":62,"done":false},{"n":"Gas","a":50,"done":false},{"n":"New item","a":127,"done":false},{"n":"New item","a":11,"done":false},{"n":"New item","a":27,"done":false},{"n":"Fun","a":70,"done":false},{"n":"nov 13","a":46,"done":false},{"n":"New item","a":244,"done":true},{"n":"New item","a":100,"done":false},{"n":"New item","a":250,"done":false}]},{"income":[{"n":"Paycheck 1","a":1369},{"n":"Paycheck 2","a":1369},{"n":"New item","a":50},{"n":"New item","a":1000}],"bills":[{"n":"Phone","a":134},{"n":"Car","a":905},{"n":"Hair","a":50},{"n":"Subs+Apple","a":95},{"n":"Affirm","a":65},{"n":"Gas","a":240},{"n":"New item","a":105},{"n":"Fun","a":243},{"n":"New item","a":46},{"n":"New item","a":57},{"n":"New item","a":165},{"n":"New item","a":27}]},{"income":[{"n":"Paycheck 1","a":1769},{"n":"Paycheck 2","a":1769},{"n":"New item","a":50}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":0},{"n":"Subs+Apple","a":90},{"n":"Hair","a":50},{"n":"Gas","a":240},{"n":"Fun","a":170},{"n":"New item","a":46},{"n":"New item","a":941},{"n":"New item","a":275}]},{"income":[{"n":"Paycheck 1","a":1769},{"n":"Paycheck 2","a":1769},{"n":"New item","a":50}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":250},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240},{"n":"Fun car","a":500},{"n":"New item","a":46},{"n":"Fun","a":0}]},{"income":[{"n":"Paycheck 1","a":1740},{"n":"Paycheck 2","a":1740},{"n":"New item","a":50}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":250},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":1769},{"n":"Paycheck 2","a":1769},{"n":"Paycheck 3 (9)","a":1740},{"n":"New item","a":50},{"n":"tax return ","a":1700},{"n":"New item","a":200}],"bills":[{"n":"Insurance","a":244},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":250},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240},{"n":"Fun","a":1300}]},{"income":[{"n":"Paycheck 1","a":1750},{"n":"Paycheck 2","a":1750},{"n":"New item","a":50}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":250},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240},{"n":"Fun","a":500}]},{"income":[{"n":"Paycheck 1","a":1750},{"n":"Paycheck 2","a":1750}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":250},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":1750},{"n":"Paycheck 2","a":1750}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":400},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":1750},{"n":"Paycheck 2","a":1750}],"bills":[{"n":"Insurance","a":244},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":1750},{"n":"Paycheck 2","a":1750}],"bills":[{"n":"Insurance","a":244},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":0}]},{"income":[{"n":"Paycheck 1","a":1750},{"n":"Paycheck 2","a":1750},{"n":"New item","a":1750},{"n":"New item","a":200}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":0}]},{"income":[{"n":"Paycheck 1","a":1750},{"n":"Paycheck 2","a":1750}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":120},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Child support","a":450},{"n":"Gas","a":250},{"n":"New item","a":50},{"n":"Fun","a":1200}]},{"income":[{"n":"Paycheck 1","a":1750},{"n":"Paycheck 2","a":1750},{"n":"New item","a":0}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":400},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2085},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075},{"n":"New item","a":2075},{"n":"New item","a":2300}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200},{"n":"New item","a":600}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":1000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":1000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":0}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075},{"n":"New item","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":600},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240},{"n":"Fun","a":200},{"n":"New item","a":400}]}],"discretionary":[909,-328,1192,996,802,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"monthOverrides":[30,598,258,369,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"closedMonths":[true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],"hiddenTabs":[false,false,false],"currentMonthIdx":4,"openMonth":4,"phase":0,"efTarget":3000,"plasma2":false,"jewelry":false,"lifeActive":false,"lifeMonthLabel":"January 2029","life":{"checking":3000,"savings":0,"investments":0,"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075},{"n":"Side income","a":290}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":50},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}],"disc":0,"history":[],"efGoal":9000},"__v":"2026-10-YEARS-v1"};
@@ -257,6 +329,44 @@ function extraInfo(d){
 function when(t){
   try { return new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
   catch (e) { return ''; }
+}
+
+/* ---------- dates for the Due tab (information only, never part of the month math) ---------- */
+var DAY_MS = 86400000, WEEK = 7, SOON_DAYS = 7, AHEAD_DAYS = 30, CAL_DAYS = 60, MAX_DOM = 31, MAX_WEEKS = 52;
+var MON3 = MONTH_NAMES.map(function(x){ return x.slice(0, 3); });
+var WDAY = ['S','M','T','W','T','F','S'];
+function dnum(y, m, d){ return Math.round(Date.UTC(y, m, d) / DAY_MS); }
+function dparts(dn){ var t = new Date(dn * DAY_MS); return { y: t.getUTCFullYear(), m: t.getUTCMonth(), d: t.getUTCDate(), w: t.getUTCDay() }; }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function isoOf(dn){ var p = dparts(dn); return p.y + '-' + pad2(p.m + 1) + '-' + pad2(p.d); }
+function dnOfIso(v){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
+  if (!m) return null;
+  var dn = dnum(+m[1], +m[2] - 1, +m[3]);
+  return isoOf(dn) === m[0] ? dn : null;
+}
+function dimOf(y, m){ return new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); }
+function shortDate(dn){ var p = dparts(dn); return MON3[p.m] + ' ' + p.d; }
+function clampInt(v, lo, hi, dflt){
+  var n = parseInt(String(v == null ? '' : v).replace(/[^0-9]/g, ''), 10);
+  return isFinite(n) ? Math.min(Math.max(n, lo), hi) : dflt;
+}
+function ruleKey(name, inc){
+  var k = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!k || k === 'new item') return '';
+  return (inc ? '+' : '') + k;
+}
+function fixDue(src){
+  var out = {};
+  if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+  for (var k in src){
+    if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+    var r = src[k];
+    if (!r || typeof r !== 'object') continue;
+    if (r.t === 'd') out[k] = { t: 'd', d: clampInt(r.d, 1, MAX_DOM, null) };
+    else if (r.t === 'w') out[k] = { t: 'w', w: clampInt(r.w, 1, MAX_WEEKS, 1), lp: dnOfIso(r.lp) != null ? String(r.lp) : '', a: Math.abs(cents(r.a)) };
+  }
+  return out;
 }
 
 /* ---------- state shape ---------- */
@@ -330,6 +440,7 @@ function normalize(src){
   life.history = Array.isArray(L.history) ? L.history : [];
   life.efGoal = num(L.efGoal);
   o.life = life;
+  o.due = fixDue(src.due);
   o.__v = DATA_VERSION;
   return o;
 }
@@ -342,7 +453,7 @@ function load(){
     var raw = localStorage.getItem(STORAGE_KEY);
     if (raw){
       var s = JSON.parse(raw);
-      if (s && s.__v === DATA_VERSION && Array.isArray(s.months)) return normalize(s);
+      if (s && Array.isArray(s.months) && s.months.length) return normalize(s); /* older builds migrate in normalize() */
     }
   } catch (e) {}
   return clone(DEFAULTS);
@@ -398,7 +509,7 @@ function lifeNet(s){ return sum(s.life.income) - sum(s.life.bills) - num(s.life.
 
 /* ---------- actions ---------- */
 var S = load();
-var ui = { tab: null, armed: null, timer: null, close: '', quick: '', lquick: '', imp: '', msg: null, dneg: {} };
+var ui = { tab: null, armed: null, timer: null, close: '', quick: '', lquick: '', imp: '', msg: null, dneg: {}, dseg: 'up', day: null, rl: [], ics: '', now: null };
 
 /* ---------- change log (its own storage key, never inside the backup code) ---------- */
 var HIST_KEY = 'niw_tracker_history_v1', HIST_MAX = 40, HIST_JOIN_MS = 60000;
@@ -444,6 +555,7 @@ function fieldLabel(f){
     return (l.n || 'Line') + ' amount (' + meta(+p[1]).name + ')';
   }
   if (p[0] === 'd') return 'Logged spending for ' + meta(+p[1]).name;
+  if (p[0] === 'r') return 'Date for "' + ruleName(ui.rl[+p[1]] || '') + '"';
   if (p[0] === 'o') return meta(+p[1]).name + ' sealed balance';
   if (p[0] === 'j') return 'Plan starting balance';
   if (p[0] === 'l'){
@@ -457,6 +569,7 @@ function fieldVal(f){
   var p = f.split('.'), l;
   if (p[0] === 'm'){ l = S.months[+p[1]][p[2]][+p[3]] || {}; return p[4] === 'n' ? '"' + l.n + '"' : money(l.a); }
   if (p[0] === 'd') return money(S.discretionary[+p[1]]);
+  if (p[0] === 'r') return ruleText(S.due[ui.rl[+p[1]]]);
   if (p[0] === 'o') return money(S.monthOverrides[+p[1]]);
   if (p[0] === 'j') return money(S.junEnd);
   if (p[0] === 'l'){
@@ -560,6 +673,13 @@ function setField(f, val){
   } else if (p[0] === 'l'){
     if (p.length === 2){ if (p[1] === 'disc') setExtraAbs(f, val); else S.life[p[1]] = num(val); }
     else { l = S.life[p[1]][+p[2]]; if (!l) return; if (p[3] === 'n') l.n = val; else l.a = num(val); }
+  } else if (p[0] === 'r'){
+    var rr = S.due[ui.rl[+p[1]]];
+    if (!rr) return;
+    if (p[2] === 'd') rr.d = clampInt(val, 1, MAX_DOM, null);
+    else if (p[2] === 'w') rr.w = clampInt(val, 1, MAX_WEEKS, 1);
+    else if (p[2] === 'lp') rr.lp = dnOfIso(val) != null ? String(val) : '';
+    else if (p[2] === 'a') rr.a = Math.abs(cents(val));
   } else if (p[0] === 'ui'){ ui[p[1]] = val; }
 }
 function disarm(){ ui.armed = null; if (ui.timer){ clearTimeout(ui.timer); ui.timer = null; } }
@@ -626,6 +746,187 @@ function flip(f){
   } else if (p[0] === 'o'){ S.monthOverrides[+p[1]] = -num(S.monthOverrides[+p[1]]); }
 }
 
+/* ---------- due dates: model ---------- */
+function todayDn(){ var t = ui.now ? new Date(ui.now) : new Date(); return dnum(t.getFullYear(), t.getMonth(), t.getDate()); }
+function dueNames(){
+  var out = { bills: [], inc: [], map: {}, loose: 0 }, kinds = ['bills', 'income'], cur = S.currentMonthIdx;
+  for (var i = cur; i < S.months.length; i++){
+    for (var k = 0; k < kinds.length; k++){
+      var arr = S.months[i][kinds[k]], isInc = kinds[k] === 'income';
+      for (var j = 0; j < arr.length; j++){
+        var key = ruleKey(arr[j].n, isInc);
+        if (!key){ if (i === cur && !isInc) out.loose++; continue; }
+        if (out.map[key]) continue;
+        var it = { key: key, name: String(arr[j].n).trim(), amt: num(arr[j].a), inc: isInc };
+        out.map[key] = it;
+        (isInc ? out.inc : out.bills).push(it);
+      }
+    }
+  }
+  return out;
+}
+function dueEvents(toDn, names){
+  var t = todayDn(), ev = [], cur = S.currentMonthIdx, kinds = ['bills', 'income'];
+  for (var i = cur; i < S.months.length; i++){
+    var mt = meta(i);
+    if (dnum(mt.y, mt.m, 1) > toDn) break;
+    var closed = S.closedMonths[i], last = dimOf(mt.y, mt.m);
+    for (var k = 0; k < kinds.length; k++){
+      var arr = S.months[i][kinds[k]], isInc = kinds[k] === 'income';
+      for (var j = 0; j < arr.length; j++){
+        var r = S.due[ruleKey(arr[j].n, isInc)];
+        if (!r || r.t !== 'd' || !r.d) continue;
+        ev.push({ dn: dnum(mt.y, mt.m, Math.min(r.d, last)), inc: isInc, n: String(arr[j].n).trim(), a: num(arr[j].a),
+          paid: closed || !!arr[j].done, path: (i <= cur && !closed) ? 'm.' + i + '.' + kinds[k] + '.' + j : '' });
+      }
+    }
+  }
+  for (var key in S.due){
+    if (!Object.prototype.hasOwnProperty.call(S.due, key)) continue;
+    var r2 = S.due[key], it = names.map[key];
+    if (!it || r2.t !== 'w') continue;
+    var base = dnOfIso(r2.lp), per = r2.w * WEEK, d0, head = true;
+    if (base == null) continue;
+    if (it.inc){
+      d0 = base;
+      if (d0 <= t) d0 += Math.ceil((t + 1 - d0) / per) * per;
+    } else {
+      d0 = base + per;
+      if (d0 < t){
+        ev.push({ dn: d0, inc: false, n: it.name, a: num(r2.a), paid: false, path: '', rep: true, key: key, head: true });
+        head = false;
+        d0 += Math.ceil((t + 1 - d0) / per) * per;
+      }
+    }
+    for (; d0 <= toDn; d0 += per){
+      ev.push({ dn: d0, inc: it.inc, n: it.name, a: num(r2.a), paid: false, path: '', rep: true, key: key, head: head && !it.inc });
+      head = false;
+    }
+  }
+  ev.sort(function(a, b){ return (a.dn - b.dn) || ((a.inc ? 1 : 0) - (b.inc ? 1 : 0)) || (a.n < b.n ? -1 : (a.n > b.n ? 1 : 0)); });
+  return ev;
+}
+function evStatus(e, t){
+  if (e.paid) return 'paid';
+  if (e.inc) return 'inc';
+  if (e.dn < t) return 'late';
+  if (e.dn - t <= SOON_DAYS) return 'soon';
+  return 'later';
+}
+function evWords(e, t){
+  var d = e.dn - t;
+  if (e.paid) return e.inc ? 'Received' : 'Paid';
+  if (e.inc){
+    if (d < 0) return 'Expected ' + shortDate(e.dn);
+    return d === 0 ? 'Expected today' : (d === 1 ? 'Expected tomorrow' : 'In ' + d + ' days');
+  }
+  if (d < 0) return 'Overdue ' + (-d) + (d === -1 ? ' day' : ' days');
+  if (d === 0) return 'Due today';
+  if (d === 1) return 'Due tomorrow';
+  if (e.rep && d < WEEK) return 'Due this week';
+  return 'Due in ' + d + ' days';
+}
+function dueModel(){
+  var t = todayDn(), names = dueNames(), pe = dparts(t + CAL_DAYS);
+  var toDn = dnum(pe.y, pe.m, dimOf(pe.y, pe.m));
+  var ev = dueEvents(toDn, names), cur = S.currentMonthIdx, live = liveBalance(S, calc(S));
+  var M = { today: t, names: names, ev: ev, toDn: toDn, live: live, nextPay: null, dated: 0, undated: 0, late: 0, soon: 0, rules: 0 };
+  var i, k;
+  for (k in S.due) if (Object.prototype.hasOwnProperty.call(S.due, k) && names.map[k]) M.rules++;
+  for (i = 0; i < ev.length; i++) if (ev[i].inc && !ev[i].paid && ev[i].dn >= t){ M.nextPay = ev[i]; break; }
+  var cm = meta(cur);
+  M.horizon = M.nextPay ? Math.max(t, M.nextPay.dn - 1) : Math.max(t, dnum(cm.y, cm.m, dimOf(cm.y, cm.m)));
+  for (i = 0; i < ev.length; i++){
+    var e = ev[i];
+    if (e.inc || e.paid) continue;
+    if (e.dn <= M.horizon) M.dated += e.a;
+    if (e.dn < t) M.late++; else if (e.dn - t <= SOON_DAYS) M.soon++;
+  }
+  if (!S.closedMonths[cur]){
+    var arr = S.months[cur].bills;
+    for (i = 0; i < arr.length; i++){
+      if (arr[i].done) continue;
+      var r = S.due[ruleKey(arr[i].n, false)];
+      if (r && r.t === 'd' && r.d) continue;
+      if (r && r.t === 'w' && r.lp && r.a > 0) continue;
+      M.undated += num(arr[i].a);
+    }
+  }
+  M.dated = cents(M.dated); M.undated = cents(M.undated);
+  M.safe = cents(live - M.dated - M.undated);
+  return M;
+}
+function ruleText(r){
+  if (!r) return 'no date';
+  if (r.t === 'd') return r.d ? 'day ' + r.d + ' of the month' : 'monthly, no day yet';
+  var lp = dnOfIso(r.lp);
+  return 'every ' + r.w + (r.w === 1 ? ' week' : ' weeks') + (lp != null ? ' from ' + shortDate(lp) : '') + (r.a ? ', ' + money(r.a) + ' each time' : '');
+}
+function ruleName(key){ return key.charAt(0) === '+' ? key.slice(1) : key; }
+
+/* ---------- due dates: calendar file (.ics), built on the phone, no network ---------- */
+function icsEsc(v){ return String(v).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, ' '); }
+function icsHash(v){ var h = 5381; for (var i = 0; i < v.length; i++) h = (((h << 5) + h) + v.charCodeAt(i)) >>> 0; return h.toString(16); }
+function icsDate(dn){ var p = dparts(dn); return '' + p.y + pad2(p.m + 1) + pad2(p.d); }
+function icsFold(line){ var out = ''; while (line.length > 70){ out += line.slice(0, 70) + '\r\n '; line = line.slice(70); } return out + line; }
+function buildIcs(){
+  var t = todayDn(), names = dueNames(), cur = S.currentMonthIdx, L = [], count = 0, seen = {};
+  var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  function add(uid, dn, title, rrule){
+    L.push('BEGIN:VEVENT', 'UID:' + uid + '@niw-money-tracker', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + icsDate(dn), 'DTEND;VALUE=DATE:' + icsDate(dn + 1));
+    if (rrule) L.push(rrule);
+    L.push('SUMMARY:' + icsEsc(title), 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(title), 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT');
+    count++;
+  }
+  for (var i = cur; i < S.months.length; i++){
+    var mt = meta(i), arr = S.months[i].bills, last = dimOf(mt.y, mt.m);
+    if (S.closedMonths[i]) continue;
+    for (var j = 0; j < arr.length; j++){
+      var key = ruleKey(arr[j].n, false), r = S.due[key];
+      if (!r || r.t !== 'd' || !r.d || arr[j].done) continue;
+      var uid = 'bill-' + icsHash(key) + '-' + mt.y + pad2(mt.m + 1);
+      seen[uid] = (seen[uid] || 0) + 1;
+      add(uid + (seen[uid] > 1 ? '-' + seen[uid] : ''), dnum(mt.y, mt.m, Math.min(r.d, last)), String(arr[j].n).trim() + ' ' + money(arr[j].a) + ' due');
+    }
+  }
+  for (var k in S.due){
+    if (!Object.prototype.hasOwnProperty.call(S.due, k)) continue;
+    var r2 = S.due[k], it = names.map[k], base = dnOfIso(r2.lp);
+    if (!it || it.inc || r2.t !== 'w' || base == null) continue;
+    add('rep-' + icsHash(k), Math.max(t, base + r2.w * WEEK), it.name + (r2.a ? ' ' + money(r2.a) : '') + ' due', 'RRULE:FREQ=WEEKLY;INTERVAL=' + r2.w);
+  }
+  if (!count) return '';
+  var head = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NIW//Money Tracker//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Bill due dates'];
+  var all = head.concat(L, ['END:VCALENDAR']);
+  for (var q = 0; q < all.length; q++) all[q] = icsFold(all[q]);
+  return all.join('\r\n') + '\r\n';
+}
+function deliverIcs(){
+  var txt = buildIcs(), name = 'bill-due-dates.ics';
+  if (!txt){ ui.ics = ''; ui.msg = { where: 'ics', text: 'Set at least one due date first.' }; return; }
+  ui.ics = txt;
+  try {
+    if (typeof File !== 'undefined' && typeof navigator !== 'undefined' && navigator.canShare){
+      var file = new File([txt], name, { type: 'text/calendar' });
+      if (navigator.canShare({ files: [file] })){
+        navigator.share({ files: [file], title: 'Bill due dates' }).catch(function(){});
+        ui.msg = { where: 'ics', ok: true, text: 'Pick Calendar in the share sheet. If Calendar is not listed, choose Save to Files, then open the file.' };
+        return;
+      }
+    }
+  } catch (e) {}
+  try {
+    var url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e3) {} }, 4000);
+    ui.msg = { where: 'ics', ok: true, text: 'Saved ' + name + '. Open it to add the dates to your calendar.' };
+  } catch (e2) {
+    ui.msg = { where: 'ics', text: 'This phone blocked the file. Copy the text below into a note and save it as a file ending in .ics.' };
+  }
+}
+
 /* ---------- view ---------- */
 function twoTap(key, label, cls){
   if (ui.armed === key){
@@ -642,7 +943,7 @@ function extraCtl(field, locked){
   return '<input class="f am out" type="text" inputmode="decimal" value="' + esc(Math.max(0, cents(getExtra(field)))) + '" data-f="' + field +
     '" aria-label="Logged spending" autocomplete="off"' + (locked ? ' disabled' : '') + '>';
 }
-function lineHTML(path, l, kind, showCheck, locked, delKey){
+function lineHTML(path, l, kind, showCheck, locked, delKey, tag){
   if (ui.armed === delKey){
     return '<div class="armed"><span class="q">Delete &ldquo;' + esc(l.n || 'this line') + '&rdquo; (' + money(l.a) + ')?</span>' +
       '<div class="tt"><button class="btn ghost" data-act="cancel">Cancel</button>' +
@@ -657,12 +958,26 @@ function lineHTML(path, l, kind, showCheck, locked, delKey){
   h += '<input class="f nm" type="text" value="' + esc(l.n) + '" data-f="' + path + '.n" placeholder="Label" autocomplete="off" autocorrect="off"' + dis + '>' +
     '<input class="f am ' + kind + '" type="text" inputmode="decimal" value="' + esc(l.a) + '" data-f="' + path + '.a" autocomplete="off"' + dis + '>' +
     '<button class="x" data-act="arm" data-key="' + delKey + '" aria-label="Delete line"' + dis + '>&times;</button></div>';
+  return h + (tag || '');
+}
+function linesHTML(prefix, delPrefix, arr, kind, showCheck, locked, tagFn){
+  var h = '';
+  for (var j = 0; j < arr.length; j++) h += lineHTML(prefix + '.' + j, arr[j], kind, showCheck, locked, delPrefix + ':' + j, tagFn ? tagFn(arr[j]) : '');
   return h;
 }
-function linesHTML(prefix, delPrefix, arr, kind, showCheck, locked){
-  var h = '';
-  for (var j = 0; j < arr.length; j++) h += lineHTML(prefix + '.' + j, arr[j], kind, showCheck, locked, delPrefix + ':' + j);
-  return h;
+function lineTag(i, isInc, showCheck){
+  var mt = meta(i), t = todayDn(), closed = S.closedMonths[i], last = dimOf(mt.y, mt.m);
+  return function(l){
+    var r = S.due[ruleKey(l.n, isInc)];
+    if (!r) return '';
+    var cls = 'dl' + (showCheck ? ' ind' : ''), e;
+    if (r.t === 'd' && r.d){
+      e = { dn: dnum(mt.y, mt.m, Math.min(r.d, last)), inc: isInc, paid: closed || !!l.done };
+      return '<div class="' + cls + ' ' + evStatus(e, t) + '">' + (isInc ? 'Lands ' : 'Due ') + shortDate(e.dn) + ' &middot; ' + esc(evWords(e, t).replace(/^Due /, '').toLowerCase()) + '</div>';
+    }
+    if (r.t === 'w') return '<div class="' + cls + ' later">Repeats every ' + r.w + (r.w === 1 ? ' week' : ' weeks') + '</div>';
+    return '';
+  };
 }
 function secHTML(label, cls, key){
   return '<div class="sec"><span class="lbl">' + label + '</span>' + (key ? '<b class="' + cls + '" data-k="' + key + '"></b>' : '') + '</div>';
@@ -679,9 +994,9 @@ function monthHTML(i){
   if (!open) return h + '</section>';
   var showCk = i <= S.currentMonthIdx;
   h += '<div class="body">';
-  h += secHTML('Money in', 'in', 'inc:' + i) + linesHTML('m.' + i + '.income', 'del:' + i + ':income', m.income, 'in', showCk, closed);
+  h += secHTML('Money in', 'in', 'inc:' + i) + linesHTML('m.' + i + '.income', 'del:' + i + ':income', m.income, 'in', showCk, closed, i >= S.currentMonthIdx ? lineTag(i, true, showCk) : null);
   if (!closed) h += '<button class="addl" data-act="add" data-key="' + i + ':income">+ add line</button>';
-  h += secHTML('Money out', 'out', 'out:' + i) + linesHTML('m.' + i + '.bills', 'del:' + i + ':bills', m.bills, 'out', showCk, closed);
+  h += secHTML('Money out', 'out', 'out:' + i) + linesHTML('m.' + i + '.bills', 'del:' + i + ':bills', m.bills, 'out', showCk, closed, i >= S.currentMonthIdx ? lineTag(i, false, showCk) : null);
   if (!closed) h += '<button class="addl" data-act="add" data-key="' + i + ':bills">+ add line</button>';
   h += secHTML('Summary');
   h += '<div class="kv"><span>Started at</span><b data-k="st:' + i + '"></b></div>';
@@ -709,13 +1024,144 @@ function quickHTML(){
   if (S.closedMonths[c]) return '';
   return '<div class="tiles"><div class="tile"><span>Still coming</span><b class="in" data-k="m.in"></b></div>' +
     '<div class="tile"><span>Still to pay</span><b class="out" data-k="m.out"></b></div>' +
-    '<div class="tile"><span>Ends at</span><b class="tot" data-k="m.end"></b></div></div>' +
+    '<div class="tile"><span>Ends at</span><b class="tot" data-k="m.end"></b></div></div>' + nextStripHTML() +
     '<div class="pn card"><h3>Log spending &middot; ' + meta(c).name + '</h3>' +
     '<p class="hint">Type what you spent and tap the button. Money you get goes in Money in as a line you check off.</p>' +
     '<div class="quick"><input class="f am" type="text" inputmode="decimal" value="' + esc(ui.quick) + '" data-f="ui.quick" placeholder="Amount" autocomplete="off">' +
     '<button class="btn bout" data-act="quick" data-key="spend">&minus; Log spend</button></div>' +
     '<div class="kv"><span>Logged spending</span><b class="out" data-k="xstat"></b></div>' +
     '<div class="xnote" data-k="xnote"></div></div>';
+}
+function nextStripHTML(){
+  var M = dueModel(), t = M.today, nx = null;
+  if (!M.rules) return '<button class="nx" data-act="goset"><span class="nxl"><i>Due dates</i><b>Add your bill due dates</b></span><span class="nxr"><i>Set up</i></span></button>';
+  for (var i = 0; i < M.ev.length; i++) if (!M.ev[i].inc && !M.ev[i].paid){ nx = M.ev[i]; break; }
+  var st = nx ? evStatus(nx, t) : 'later';
+  return '<button class="nx ' + st + '" data-act="tab" data-key="due"><span class="nxl"><i>Next due</i><b>' +
+    (nx ? esc(nx.n) + ' &middot; ' + shortDate(nx.dn) : 'Nothing dated is unpaid') + '</b>' + (nx ? '<em>' + esc(evWords(nx, t)) + '</em>' : '') + '</span>' +
+    '<span class="nxr"><i>Safe to spend</i><b class="' + (M.safe < 0 ? 'neg' : '') + '">' + money(M.safe) + '</b></span></button>';
+}
+function evRowHTML(e, t, left){
+  var st = evStatus(e, t), p = dparts(e.dn);
+  var h = '<div class="ev ' + st + '"><div class="dt"><i>' + MON3[p.m] + '</i><b>' + p.d + '</b></div>' +
+    '<div class="hd"><span class="nm2">' + esc(e.n) + '</span><span class="stt">' + esc(evWords(e, t)) + (e.rep ? ' &middot; repeats' : '') + '</span></div>' +
+    '<div class="rt"><b class="' + (e.inc ? 'in' : 'out') + '">' + (e.a ? (e.inc ? '+' : '\u2212') + money(e.a) : '') + '</b>' +
+    (left === null || left === undefined ? '' : '<span class="' + (left < 0 ? 'neg' : '') + '">Left ' + money(left) + '</span>') + '</div>';
+  if (e.path){
+    h += '<button class="ck ' + (e.inc ? 'in' : 'out') + (e.paid ? ' on' : '') + '" data-act="tog" data-key="' + e.path + '" aria-pressed="' + (e.paid ? 'true' : 'false') +
+      '" aria-label="' + (e.inc ? 'Mark received' : 'Mark paid') + '"><i>&#10003;</i></button>';
+  } else if (e.head){
+    h += '<button class="ck out" data-act="vpaid" data-key="' + ui.rl.indexOf(e.key) + '" aria-label="Paid today"><i>&#10003;</i></button>';
+  } else h += '<span class="ck"></span>';
+  return h + '</div>';
+}
+function dueUpcomingHTML(M){
+  var t = M.today, h = '', run = M.live, n = 0, paidN = 0, i, e;
+  if (!M.rules){
+    return '<div class="pn card"><h3>Nothing dated yet</h3><p>Give each bill its due date once. After that this screen shows what is due, in order, and how much cash is left after each one.</p>' +
+      '<button class="btn pri" data-act="dseg" data-key="set">Set due dates</button></div>';
+  }
+  h += '<div class="pn card"><h3>Next ' + AHEAD_DAYS + ' days</h3>';
+  for (i = 0; i < M.ev.length; i++){
+    e = M.ev[i];
+    if (e.dn > t + AHEAD_DAYS) break;
+    if (e.paid){ if (!e.inc && e.dn >= t - AHEAD_DAYS) paidN++; continue; }
+    run = cents(run + (e.inc ? e.a : -e.a));
+    h += evRowHTML(e, t, run);
+    n++;
+  }
+  if (!n) h += '<p style="margin:0">Nothing with a date is unpaid in the next ' + AHEAD_DAYS + ' days.</p>';
+  h += '</div>';
+  var notes = '';
+  if (M.undated) notes += '<div class="kv"><span>Unpaid this month with no date</span><b class="out">' + money(M.undated) + '</b></div>';
+  if (paidN) notes += '<div class="kv"><span>Dated bills already paid</span><b class="in">' + paidN + '</b></div>';
+  if (notes) h += '<div class="pn card"><h3>Not on the list</h3>' + notes +
+    '<p class="xnote">The check mark on a row marks it paid, same as checking it off in the month. Nothing is ever paid for you.</p></div>';
+  h += '<div class="pn card"><h3>iPhone Calendar</h3><p>Makes a calendar file of every unpaid dated bill, with a reminder at 9 AM the day before. Nothing leaves this phone.</p>' +
+    '<button class="btn pri" data-act="ics">Send due dates to Calendar</button>' + msgHTML('ics') +
+    (ui.ics ? '<div class="gap"></div><textarea class="f" readonly autocomplete="off" spellcheck="false">' + esc(ui.ics) + '</textarea>' : '') + '</div>';
+  return h;
+}
+function dueCalendarHTML(M){
+  var t = M.today, by = {}, i, h = '';
+  for (i = 0; i < M.ev.length; i++){ (by[M.ev[i].dn] = by[M.ev[i].dn] || []).push(M.ev[i]); }
+  h += '<div class="lgd"><span><i class="s-late"></i>Late</span><span><i class="s-soon"></i>This week</span><span><i class="s-later"></i>Later</span>' +
+    '<span><i class="s-paid"></i>Paid</span><span><i class="s-inc"></i>Payday</span></div>';
+  var p0 = dparts(t), pe = dparts(M.toDn), y = p0.y, m = p0.m;
+  while (y < pe.y || (y === pe.y && m <= pe.m)){
+    var first = dnum(y, m, 1), days = dimOf(y, m), lead = dparts(first).w, selHere = false;
+    h += '<div class="pn card cal"><h4>' + MONTH_NAMES[m] + ' <span>' + y + '</span></h4><div class="cg">';
+    for (i = 0; i < WDAY.length; i++) h += '<span class="wd">' + WDAY[i] + '</span>';
+    for (i = 0; i < lead; i++) h += '<span></span>';
+    for (var d = 1; d <= days; d++){
+      var dn = first + d - 1, list = by[dn] || [], dots = '';
+      for (var q = 0; q < list.length && q < 4; q++) dots += '<i class="s-' + evStatus(list[q], t) + '"></i>';
+      if (ui.day === dn) selHere = true;
+      h += '<button class="cd' + (list.length ? ' has' : '') + (dn < t ? ' past' : '') + (dn === t ? ' today' : '') + (ui.day === dn ? ' sel' : '') +
+        '" data-act="day" data-key="' + dn + '" aria-label="' + MONTH_NAMES[m] + ' ' + d + ', ' + list.length + ' items">' + d + '<span class="dots">' + dots + '</span></button>';
+    }
+    h += '</div>';
+    if (selHere){
+      var sl = by[ui.day] || [];
+      h += '<div class="dayd"><span class="lbl">' + shortDate(ui.day) + '</span>';
+      if (!sl.length) h += '<p class="xnote">Nothing dated on this day.</p>';
+      for (i = 0; i < sl.length; i++) h += evRowHTML(sl[i], t, null);
+      h += '</div>';
+    }
+    h += '</div>';
+    m += 1; if (m >= MONTH_NAMES.length){ m = 0; y += 1; }
+  }
+  return h;
+}
+function ruleCardHTML(it, k){
+  var r = S.due[it.key], ty = r ? r.t : '', f = 'r.' + k + '.';
+  function sg(v, label){ return '<button class="' + (ty === v ? 'on' : '') + '" data-act="rtype" data-key="' + k + ':' + v + '">' + label + '</button>'; }
+  var h = '<div class="pn card rc"><div class="rh"><b>' + esc(it.name) + '</b><span class="' + (it.inc ? 'in' : 'out') + '">' + money(it.amt) + '</span></div>' +
+    '<div class="seg3">' + sg('', 'No date') + sg('d', 'Monthly') + sg('w', 'Repeats') + '</div>';
+  if (ty === 'd'){
+    h += '<label class="rf"><span>' + (it.inc ? 'Lands on day' : 'Due on day') + '</span><input class="f am" type="text" inputmode="numeric" maxlength="2" value="' + esc(r.d || '') +
+      '" data-f="' + f + 'd" placeholder="1 to ' + MAX_DOM + '" autocomplete="off"></label>' +
+      '<p class="xnote">Applies to every month. Short months use their last day.</p>';
+  } else if (ty === 'w'){
+    h += '<label class="rf"><span>Every how many weeks</span><input class="f am" type="text" inputmode="numeric" maxlength="2" value="' + esc(r.w) + '" data-f="' + f + 'w" autocomplete="off"></label>' +
+      '<label class="rf"><span>' + (it.inc ? 'Any payday' : 'Last paid') + '</span><input class="f dtf" type="date" value="' + esc(r.lp) + '" data-f="' + f + 'lp"></label>' +
+      '<label class="rf"><span>' + (it.inc ? 'Amount each check' : 'Amount each time') + '</span><input class="f am ' + (it.inc ? 'in' : 'out') + '" type="text" inputmode="decimal" value="' + esc(r.a || '') +
+      '" data-f="' + f + 'a" placeholder="optional" autocomplete="off"></label>' +
+      '<p class="xnote">' + (it.inc ? 'Pick any one payday. The rest are counted from it.' : 'Tap the check on the Upcoming list each time you pay. The next date moves on its own.') + '</p>';
+  }
+  return h + '</div>';
+}
+function dueSetHTML(M){
+  var nm = M.names, h = '', k = 0, i;
+  h += '<div class="pn card"><h3>How this works</h3><p>Set a date once per name. It follows that name through every month. ' +
+    'Monthly is for a fixed day. Repeats is for things like gas or a haircut.</p>' +
+    (nm.loose ? '<p class="xnote warn">' + nm.loose + (nm.loose === 1 ? ' bill this month is' : ' bills this month are') + ' still called New item. Name them in the month to give them a date.</p>' : '') + '</div>';
+  if (nm.bills.length) h += '<div class="sec"><span class="lbl out">Bills</span></div>';
+  for (i = 0; i < nm.bills.length; i++) h += ruleCardHTML(nm.bills[i], k++);
+  if (nm.inc.length) h += '<div class="sec"><span class="lbl in">Paydays</span></div>';
+  for (i = 0; i < nm.inc.length; i++) h += ruleCardHTML(nm.inc[i], k++);
+  return h;
+}
+function dueHTML(){
+  var M = dueModel(), t = M.today, i;
+  ui.rl = [];
+  for (i = 0; i < M.names.bills.length; i++) ui.rl.push(M.names.bills[i].key);
+  for (i = 0; i < M.names.inc.length; i++) ui.rl.push(M.names.inc[i].key);
+  if (ui.dseg !== 'cal' && ui.dseg !== 'set') ui.dseg = 'up';
+  var h = '<div class="yhead"><span class="yy">Due</span><span class="chips">' + (M.late ? '<span class="chip late">' + M.late + ' late</span>' : '') +
+    '<span class="chip ' + (M.soon ? 'am' : 'dim') + '">' + M.soon + ' this week</span></span></div>';
+  var till = M.nextPay ? 'Until ' + esc(M.nextPay.n) + ' lands ' + shortDate(M.nextPay.dn) : 'Through ' + shortDate(M.horizon) + '. No payday dates set.';
+  h += '<div class="pn card safe"><h3>Safe to spend</h3><div class="big' + (M.safe < 0 ? ' neg' : '') + '">' + money(M.safe) + '</div><div class="till">' + till + '</div>' +
+    '<div class="kv"><span>Balance now</span><b class="tot">' + money(M.live) + '</b></div>' +
+    '<div class="kv"><span>Dated bills due by then</span><b class="out">\u2212' + money(M.dated) + '</b></div>' +
+    '<div class="kv"><span>Unpaid with no date, counted to be safe</span><b class="out">\u2212' + money(M.undated) + '</b></div>' +
+    (S.lifeActive ? '<p class="xnote warn">Life mode is on. These numbers still follow the plan months.</p>' : '') + '</div>';
+  function sg(v, label){ return '<button class="' + (ui.dseg === v ? 'on' : '') + '" data-act="dseg" data-key="' + v + '">' + label + '</button>'; }
+  h += '<div class="seg3 main">' + sg('up', 'Upcoming') + sg('cal', 'Calendar') + sg('set', 'Set dates') + '</div>';
+  if (ui.dseg === 'cal') h += dueCalendarHTML(M);
+  else if (ui.dseg === 'set') h += dueSetHTML(M);
+  else h += dueUpcomingHTML(M);
+  return h;
 }
 function yearHTML(y){
   var h = '<div class="yhead"><span class="yy">' + y + '</span><span class="lg"><span class="lbl in">In</span>' +
@@ -833,6 +1279,7 @@ function histHTML(){
 function tabsAvailable(){
   var ys = yearList(S.months.length), t = [];
   for (var k = 0; k < ys.length; k++) if (!S.hiddenTabs[k]) t.push({ id: 'y' + ys[k], label: String(ys[k]) });
+  t.push({ id: 'due', label: 'Due' });
   t.push({ id: 'life', label: 'Life' });
   t.push({ id: 'hist', label: 'Log' });
   t.push({ id: 'backup', label: 'Sys' });
@@ -853,6 +1300,7 @@ function buildHTML(){
   if (ui.tab === 'life') return lifeHTML();
   if (ui.tab === 'backup') return backupHTML();
   if (ui.tab === 'hist') return histHTML();
+  if (ui.tab === 'due') return dueHTML();
   return yearHTML(parseInt(ui.tab.slice(1), 10));
 }
 function navHTML(){
@@ -1078,7 +1526,24 @@ function onClick(e){
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (err2) {}
     orbSync(); render(); return;
   }
-  if (act === 'open'){ S.openMonth = (S.openMonth === +key) ? -1 : +key; }
+  if (act === 'goset'){ ui.tab = 'due'; ui.dseg = 'set'; ui.msg = null; render(); window.scrollTo(0, 0); return; }
+  if (act === 'dseg'){ ui.dseg = key; ui.msg = null; render(); return; }
+  if (act === 'day'){ ui.day = (ui.day === +key) ? null : +key; render(); return; }
+  if (act === 'ics'){ deliverIcs(); render(); return; }
+  if (act === 'rtype'){
+    var rk = ui.rl[+p[0]];
+    if (rk && (S.due[rk] ? S.due[rk].t : '') !== p[1]){
+      record('Date for "' + ruleName(rk) + '": ' + (p[1] === 'd' ? 'monthly' : (p[1] === 'w' ? 'repeats' : 'turned off'))); rec = true;
+      if (p[1] === 'd') S.due[rk] = { t: 'd', d: null };
+      else if (p[1] === 'w') S.due[rk] = { t: 'w', w: 1, lp: '', a: 0 };
+      else delete S.due[rk];
+    }
+  }
+  else if (act === 'vpaid'){
+    var vk = ui.rl[+key], vr = vk && S.due[vk];
+    if (vr){ record('Marked "' + ruleName(vk) + '" paid today'); rec = true; vr.lp = isoOf(todayDn()); }
+  }
+  else if (act === 'open'){ S.openMonth = (S.openMonth === +key) ? -1 : +key; }
   else if (act === 'tog'){
     var q = key.split('.'), l = S.months[+q[1]][q[2]][+q[3]];
     if (l){
@@ -1151,7 +1616,8 @@ if (typeof module !== 'undefined' && module){
     logLifeMonth: logLifeMonth, goLifeNow: goLifeNow, backToPlan: backToPlan, setField: setField, commit: commit,
     meta: meta, nextLabel: nextLabel, yearList: yearList, buildHTML: buildHTML, navHTML: navHTML, clone: clone,
     HIST_KEY: HIST_KEY, getHist: function(){ return hist; }, record: record, settle: settle, extraInfo: extraInfo,
-    THEMES: THEMES, prefs: prefs, onClick: onClick, onInput: onInput, histHTML: histHTML
+    THEMES: THEMES, prefs: prefs, onClick: onClick, onInput: onInput, histHTML: histHTML,
+    dueModel: dueModel, dueEvents: dueEvents, dueNames: dueNames, buildIcs: buildIcs, dueHTML: dueHTML, todayDn: todayDn, dnum: dnum, isoOf: isoOf, evWords: evWords, evStatus: evStatus
   };
 }
 </script>
