@@ -1890,17 +1890,17 @@ function lineTag(i, isInc, showCheck){
       return '<div class="' + cls + ' ' + evStatus(e, t) + '">' + (isInc ? 'Lands ' : 'Due ') + shortDate(e.dn) + ' &middot; ' + esc(evWords(e, t).replace(/^Due /, '').toLowerCase()) + '</div>';
     }
     if (r.t === 'p'){
-      var tot = 0, paidN = 0, nxt = null, ym = ymOf(i);
+      var tot = 0, paidN = 0, nxt = null, ym = ymOf(i), paidAmt = num(l.pd);
       for (var q = 0; q < r.parts.length; q++){
         var pdn = partDn(r.parts[q], i);
         if (pdn == null) continue;
         tot++;
-        if (closed || l.done || (r.pd[ym] && r.pd[ym][q])) paidN++;
+        if (closed || l.done || (r.pd[ym] && r.pd[ym][q])){ paidN++; if (!closed && !l.done) paidAmt += r.parts[q].a; }
         else if (nxt == null || pdn < nxt.dn) nxt = { dn: pdn, inc: false, paid: false, n: r.parts[q].n };
       }
       if (!tot) return '';
       if (!nxt) return '<div class="' + cls + ' paid">' + (l.done || closed ? 'Paid' : 'All ' + tot + ' parts paid. Check it off.') + '</div>';
-      return '<div class="' + cls + ' ' + evStatus(nxt, t) + '">' + paidN + ' of ' + tot + ' paid &middot; next ' + esc(nxt.n || 'part') + ' ' + shortDate(nxt.dn) + '</div>';
+      return '<div class="' + cls + ' ' + evStatus(nxt, t) + '">' + paidN + ' of ' + tot + ' paid' + (paidAmt ? ', ' + money(Math.max(0, num(l.a) - paidAmt)) + ' left' : '') + ' &middot; next ' + esc(nxt.n || 'part') + ' ' + shortDate(nxt.dn) + '</div>';
     }
     if (r.t === 'w' && !isInc) return '<div class="' + cls + ' later">' + 'Repeats every ' + r.w + (r.w === 1 ? ' week' : ' weeks') + '</div>';
     return '';
