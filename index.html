@@ -562,6 +562,14 @@ select.f.sel{-webkit-appearance:none;appearance:none;font-size:16px;padding:0 12
 .gr .an i{display:block;font-style:normal;font-size:13px;color:var(--in);margin-top:2px;font-variant-numeric:tabular-nums}
 .gr .an i em{font-style:normal;color:var(--mute);font-size:12px}
 .gt{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.dsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px}
+.ds span{display:block;font-size:12.500px;font-weight:500;color:var(--mute)}
+.ds b{display:block;margin-top:4px;font-size:20px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.lmh{font-size:13px;font-weight:500;color:var(--mute);margin:14px 0 6px}
+.lmr{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:6px;align-items:center;margin-bottom:6px}
+.lmr .dtf{width:100%;text-align:left}
+.rc .addl{margin-top:4px}
+.res.warnres{color:var(--amber)}
 </style>
 </head>
 <body>
@@ -688,6 +696,11 @@ function grow(bal, apr, add, months){
   return cents(r ? bal * f + add * (f - 1) / r : bal + add * months);
 }
 function acctGroup(x){ return x.id ? ACCT_BY_ID[x.id].g : (x.k === 'i' ? 'roth' : 'save'); }
+/* Nate's two real debts, as he gave them Dec 2 2026. Card and buy-now-pay-later balances stay as bills. */
+var SEED_DEBTS = [
+  { n: 'Car loan', bal: 21800, apr: 23.5, pay: 605, start: '2027-01', lumps: [{ m: '2027-04', a: 5000 }, { m: '2028-01', a: 12000 }] },
+  { n: 'Student loans', bal: 35000, apr: 6, pay: 390, start: '2027-03', lumps: [] }
+];
 var CATS = ['Gas', 'Food', 'Fun', 'Shopping', 'Bills', 'Other'], NW_KEEP = 60, PAY_CAP = 600, EXTRA_MAX = 1000, EXTRA_STEP = 25;
 function fixRows(a, nums, withBy){
   var out = [];
@@ -827,6 +840,18 @@ function normalize(src){
   else if (src.seedDue === 1 && o.due['+mariah'] && o.due['+mariah'].t === 'w' && o.due['+mariah'].lp === '2026-12-04') o.due['+mariah'].lp = '2026-12-11';
   o.seedDue = 2;
   o.debts = fixRows(src.debts, ['bal', 'apr', 'pay']);
+  var YM = /^\d{4}-\d{2}$/;
+  for (var di2 = 0; di2 < o.debts.length; di2++){
+    var sd = src.debts[di2] || {}, dd = o.debts[di2];
+    dd.start = YM.test(String(sd.start || '')) ? String(sd.start) : '';
+    dd.lumps = [];
+    if (Array.isArray(sd.lumps)) for (var li = 0; li < sd.lumps.length; li++){
+      var lp = sd.lumps[li];
+      if (lp && typeof lp === 'object') dd.lumps.push({ m: YM.test(String(lp.m || '')) ? String(lp.m) : '', a: Math.abs(num(lp.a)) });
+    }
+  }
+  if (!src.debtv && !o.debts.length) o.debts = clone(SEED_DEBTS);
+  o.debtv = 1;
   o.goals = fixRows(src.goals, ['target', 'saved'], true);
   var rawA = fixRows(src.assets, ['a', 'add', 'apr']);
   for (var ai = 0; ai < rawA.length; ai++){
@@ -1027,6 +1052,7 @@ function fieldLabel(f){
   if (p[0] === 'd') return 'Logged spending for ' + meta(+p[1]).name;
   if (p[0] === 'r') return 'Date for "' + ruleName(ui.rl[+p[1]] || '') + '"';
   if (f === 'g.chk') return 'Checking balance';
+  if (p[0] === 'g' && p[1] === 'lump') return 'Extra payment on "' + ((S.debts[+p[2]] || {}).n || 'debt') + '"';
   if (p[0] === 'g') return p.length === 2 ? 'Extra toward debt' : GROW_NAME[p[1]] + ' "' + ((S[p[1]][+p[2]] || {}).n || 'new') + '"';
   if (p[0] === 'o') return meta(+p[1]).name + ' sealed balance';
   if (p[0] === 'j') return 'Plan starting balance';
@@ -1043,10 +1069,11 @@ function fieldVal(f){
   if (p[0] === 'd') return money(S.discretionary[+p[1]]);
   if (p[0] === 'r') return ruleText(S.due[ui.rl[+p[1]]]);
   if (f === 'g.chk') return money(liveNow());
+  if (p[0] === 'g' && p[1] === 'lump'){ var lv = ((S.debts[+p[2]] || { lumps: [] }).lumps[+p[3]] || {}); return p[4] === 'm' ? (lv.m ? ymLabel(lv.m) : 'no month') : money(lv.a); }
   if (p[0] === 'g'){
     if (p.length === 2) return money(S[p[1]]);
     var gv = (S[p[1]][+p[2]] || {})[p[3]];
-    return (p[3] === 'n' || p[3] === 'by') ? '"' + (gv || '') + '"' : (p[3] === 'apr' ? gv + '%' : money(gv));
+    return (p[3] === 'n' || p[3] === 'by' || p[3] === 'start') ? '"' + (gv || '') + '"' : (p[3] === 'apr' ? gv + '%' : money(gv));
   }
   if (p[0] === 'o') return money(S.monthOverrides[+p[1]]);
   if (p[0] === 'j') return money(S.junEnd);
@@ -1168,12 +1195,17 @@ function setField(f, val){
     else { l = S.life[p[1]][+p[2]]; if (!l) return; if (p[3] === 'n') l.n = val; else l.a = num(val); }
   } else if (p[0] === 'g'){
     if (p[1] === 'chk') setChecking(num(val));
+    else if (p[1] === 'lump'){
+      var lu = (S.debts[+p[2]] || { lumps: [] }).lumps[+p[3]];
+      if (!lu) return;
+      if (p[4] === 'm') lu.m = /^\d{4}-\d{2}$/.test(String(val)) ? String(val) : ''; else lu.a = Math.abs(num(val));
+    }
     else if (p.length === 2) S[p[1]] = Math.abs(num(val));
     else {
       var gr = S[p[1]][+p[2]];
       if (!gr) return;
       if (p[3] === 'n') gr.n = String(val);
-      else if (p[3] === 'by') gr.by = /^\d{4}-\d{2}$/.test(String(val)) ? String(val) : '';
+      else if (p[3] === 'by' || p[3] === 'start') gr[p[3]] = /^\d{4}-\d{2}$/.test(String(val)) ? String(val) : '';
       else gr[p[3]] = Math.abs(num(val));
     }
   } else if (p[0] === 'r'){
@@ -1501,28 +1533,48 @@ function payoff(bal, apr, pay){
   while (bal > 0.005 && n < PAY_CAP){ var x = bal * r; it += x; bal = bal + x - pay; n++; }
   return { ok: n < PAY_CAP, n: n, it: cents(it) };
 }
-function simDebts(extra, mode){
-  var d = [], i, n = 0, it = 0;
-  for (i = 0; i < S.debts.length; i++) if (S.debts[i].bal > 0) d.push({ b: S.debts[i].bal, r: S.debts[i].apr / 100 / 12, p: S.debts[i].pay });
-  d.sort(function(a, b){ return mode === 'snow' ? a.b - b.b : b.r - a.r; });
-  if (!d.length) return { ok: true, n: 0, it: 0 };
+function ymOffset(ym){
+  if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return 0;
+  var p = dparts(todayDn());
+  return (parseInt(ym.slice(0, 4), 10) - p.y) * MONTH_NAMES.length + (parseInt(ym.slice(5), 10) - 1 - p.m);
+}
+/* Month 1 is next month. Each month: interest, the regular payment once it has started, planned lump sums, then any extra. */
+function simDebts(extra, mode, roll){
+  var d = [], i, n = 0, it = 0, j;
+  for (i = 0; i < S.debts.length; i++){
+    var x = S.debts[i];
+    if (!(x.bal > 0)) continue;
+    var lm = {};
+    for (j = 0; j < x.lumps.length; j++){ var o = ymOffset(x.lumps[j].m); if (o >= 1 && x.lumps[j].a > 0) lm[o] = (lm[o] || 0) + x.lumps[j].a; }
+    d.push({ idx: i, b: x.bal, r: x.apr / 100 / MONTH_NAMES.length, p: x.pay, st: Math.max(1, ymOffset(x.start)), lm: lm, n: 0, it: 0, used: {} });
+  }
+  var out = { ok: true, n: 0, it: 0, per: {} };
+  if (!d.length) return out;
+  var order = d.slice().sort(function(a, b){ return mode === 'snow' ? a.b - b.b : b.r - a.r; });
   while (n < PAY_CAP){
+    n++;
     var pool = extra, left = 0;
     for (i = 0; i < d.length; i++){
-      if (d[i].b <= 0.005){ pool += d[i].p; continue; }
-      var x = d[i].b * d[i].r; it += x; d[i].b += x;
-      var pay = Math.min(d[i].p, d[i].b); d[i].b -= pay; pool += d[i].p - pay;
+      var q = d[i];
+      if (q.b <= 0.005){ if (roll && n >= q.st) pool += q.p; continue; }
+      var x2 = q.b * q.r; q.it += x2; it += x2; q.b += x2;
+      if (n >= q.st){ var pay = Math.min(q.p, q.b); q.b -= pay; if (roll) pool += q.p - pay; }
+      if (q.lm[n]){ var use = Math.min(q.lm[n], q.b); q.b -= use; q.used[n] = { want: q.lm[n], use: use, after: cents(q.b) }; }
+      if (q.b <= 0.005 && !q.n) q.n = n;
     }
-    for (i = 0; i < d.length && pool > 0.005; i++){
-      if (d[i].b <= 0.005) continue;
-      var e = Math.min(pool, d[i].b); d[i].b -= e; pool -= e;
+    for (i = 0; i < order.length && pool > 0.005; i++){
+      if (order[i].b <= 0.005) continue;
+      var e = Math.min(pool, order[i].b); order[i].b -= e; pool -= e;
+      if (order[i].b <= 0.005 && !order[i].n) order[i].n = n;
     }
-    n++;
     for (i = 0; i < d.length; i++) if (d[i].b > 0.005) left++;
-    if (!left) return { ok: true, n: n, it: cents(it) };
+    if (!left) break;
   }
-  return { ok: false, n: n, it: cents(it) };
+  for (i = 0; i < d.length; i++) out.per[d[i].idx] = { ok: !!d[i].n, n: d[i].n, it: cents(d[i].it), used: d[i].used };
+  out.ok = n < PAY_CAP; out.n = n; out.it = cents(it);
+  return out;
 }
+function ymLabel(ym){ return MON3[parseInt(ym.slice(5), 10) - 1] + ' ' + ym.slice(0, 4); }
 function monthsFromNow(n){
   var p = dparts(todayDn()), t = p.m + n;
   return MON3[t % MONTH_NAMES.length] + ' ' + (p.y + Math.floor(t / MONTH_NAMES.length));
@@ -1550,16 +1602,26 @@ function goalInfo(g){
 function growVals(v){
   var i, base = simDebts(0, 'aval');
   for (i = 0; i < S.debts.length; i++){
-    var d = S.debts[i], r = payoff(d.bal, d.apr, d.pay);
-    v['db:' + i] = !d.bal ? 'Add the balance, rate and payment.' : (!r.ok ? 'This payment does not cover the interest. The balance never goes down.' :
-      'Paid off ' + monthsFromNow(r.n) + ' (' + span(r.n) + '). Interest from here: ' + money(r.it) + '.');
+    var d = S.debts[i], r = base.per[i];
+    if (!d.bal || !r){ v['db:' + i] = 'Add the balance, rate and payment.'; v['dn:' + i] = ''; continue; }
+    v['db:' + i] = !r.ok ? 'At this payment the balance never goes down.' : 'Paid off ' + monthsFromNow(r.n) + ', in ' + span(r.n) + '. Interest from here: ' + money(r.it) + '.';
+    var note = '', last = 0;
+    for (var k2 in r.used){
+      var u = r.used[k2];
+      if (u.use < u.want - 0.5) note += 'Your ' + money(u.want) + ' in ' + monthsFromNow(+k2) + ' is more than you will owe. ' + money(u.use) + ' finishes it, so ' + money(u.want - u.use) + ' stays yours. ';
+      last = +k2;
+    }
+    if (last && r.used[last].after > 0.5) note += 'After your ' + money(r.used[last].want) + ' in ' + monthsFromNow(last) + ', ' + money(r.used[last].after) + ' is still left. Paying ' + money(r.used[last].want + r.used[last].after) + ' that month would finish it.';
+    v['dn:' + i] = note.trim();
   }
+  var owed = sumBy(S.debts, 'bal');
+  v.dtot = money(owed); v.dfree = base.n && base.ok ? monthsFromNow(base.n) : '—'; v.dint = money(base.it);
   v.dextra = money(S.extra) + ' extra a month';
   if (!base.n || !base.ok){ v.dx1 = base.ok ? 'Add a debt to see the payoff.' : 'At these payments the debt is never paid off.'; v.dx2 = ''; v.dx3 = ''; }
   else {
-    var av = simDebts(S.extra, 'aval'), sn = simDebts(S.extra, 'snow');
-    v.dx1 = 'Now: debt free ' + monthsFromNow(base.n) + ', ' + money(base.it) + ' interest.';
-    v.dx2 = S.extra ? 'Highest rate first: ' + monthsFromNow(av.n) + ', ' + span(base.n - av.n) + ' sooner, saves ' + money(base.it - av.it) + '.' : 'Slide to see what extra money does.';
+    var av = simDebts(S.extra, 'aval', true), sn = simDebts(S.extra, 'snow', true);
+    v.dx1 = 'As planned: debt free ' + monthsFromNow(base.n) + ', ' + money(base.it) + ' interest.';
+    v.dx2 = S.extra ? 'Highest rate first: debt free ' + monthsFromNow(av.n) + ', ' + span(Math.max(0, base.n - av.n)) + ' sooner, saves ' + money(base.it - av.it) + '.' : 'Slide to see what extra money each month does.';
     v.dx3 = S.extra ? 'Smallest balance first: ' + monthsFromNow(sn.n) + ', saves ' + money(base.it - sn.it) + '.' : '';
   }
   for (i = 0; i < S.goals.length; i++){ var g = goalInfo(S.goals[i]); v['gl:' + i] = g.text; v['w:gl:' + i] = g.pct; }
@@ -2073,21 +2135,35 @@ function growHTML(){
   h += '<button class="addl" data-act="gadd" data-key="goals">+ add a goal</button>';
 
   h += '<div class="sec"><span class="lbl">Debts</span></div>';
+  if (S.debts.length){
+    h += '<div class="pn card dsum"><div class="ds"><span>Owed</span><b class="out" data-k="dtot"></b></div><div class="ds"><span>Debt free</span><b data-k="dfree"></b></div>' +
+      '<div class="ds"><span>Interest left</span><b class="out" data-k="dint"></b></div></div>';
+  }
   for (k = 0; k < S.debts.length; k++){
     x = S.debts[k]; f = 'g.debts.' + k + '.'; del = rowDel('debts', k, x.n);
     h += '<div class="pn card rc">' + (del || '<div class="ln"><input class="f nm" type="text" value="' + esc(x.n) + '" data-f="' + f + 'n" placeholder="Name, like Car loan" autocomplete="off">' +
-      '<input class="f am out" type="text" inputmode="decimal" value="' + esc(x.bal || '') + '" data-f="' + f + 'bal" placeholder="Balance" autocomplete="off">' +
+      '<input class="f am out" type="text" inputmode="decimal" value="' + esc(x.bal || '') + '" data-f="' + f + 'bal" placeholder="Balance" aria-label="Balance owed today" autocomplete="off">' +
       '<button class="x" data-act="arm" data-key="gdel:debts:' + k + '" aria-label="Delete debt">&times;</button></div>') +
       '<label class="rf"><span>Interest rate, % a year</span><input class="f am" type="text" inputmode="decimal" value="' + esc(x.apr || '') + '" data-f="' + f + 'apr" placeholder="0" autocomplete="off"></label>' +
       '<label class="rf"><span>Payment each month</span><input class="f am out" type="text" inputmode="decimal" value="' + esc(x.pay || '') + '" data-f="' + f + 'pay" placeholder="0" autocomplete="off"></label>' +
-      '<p class="res" data-k="db:' + k + '"></p></div>';
+      '<label class="rf"><span>Payments start</span><input class="f dtf" type="month" value="' + esc(x.start) + '" data-f="' + f + 'start" aria-label="First payment month"></label>' +
+      '<div class="lmh">Extra payments you have planned</div>';
+    for (var lj = 0; lj < x.lumps.length; lj++){
+      var lf = 'g.lump.' + k + '.' + lj + '.';
+      h += '<div class="lmr"><input class="f dtf" type="month" value="' + esc(x.lumps[lj].m) + '" data-f="' + lf + 'm" aria-label="Month">' +
+        '<input class="f am out" type="text" inputmode="decimal" value="' + esc(x.lumps[lj].a || '') + '" data-f="' + lf + 'a" placeholder="Amount" aria-label="Amount" autocomplete="off">' +
+        '<button class="x" data-act="ldel" data-key="' + k + ':' + lj + '" aria-label="Remove extra payment">&times;</button></div>';
+    }
+    h += '<button class="addl" data-act="ladd2" data-key="' + k + '">+ add an extra payment</button>' +
+      '<p class="res" data-k="db:' + k + '"></p><p class="res warnres" data-k="dn:' + k + '"></p></div>';
   }
   h += '<button class="addl" data-act="gadd" data-key="debts">+ add a debt</button>';
   if (S.debts.length){
-    h += '<div class="pn card"><h3>Pay extra</h3><div class="sl"><b data-k="dextra"></b></div>' +
+    h += '<div class="pn card"><h3>What if you paid more</h3><div class="sl"><b data-k="dextra"></b></div>' +
       '<input class="rng" type="range" min="0" max="' + EXTRA_MAX + '" step="' + EXTRA_STEP + '" value="' + esc(Math.min(S.extra, EXTRA_MAX)) + '" data-f="g.extra" aria-label="Extra payment each month">' +
       '<p class="res" data-k="dx1"></p><p class="res in" data-k="dx2"></p><p class="res" data-k="dx3"></p>' +
-      '<p class="xnote">Extra goes to one debt at a time. When a debt is gone, its payment rolls into the next one.</p></div>';
+      '<p class="xnote">This only tests ideas. It does not change your plan. Extra goes to one debt at a time, and a paid-off debt&rsquo;s payment rolls into the next. ' +
+      'Interest is counted from today, including any months before payments start. Card and buy-now-pay-later plans belong in your bills, not here.</p></div>';
   }
 
   return h;
@@ -2528,9 +2604,17 @@ function onClick(e){
     if (err){ hist.pop(); ui.msg = { where: 'move', text: err }; }
     else { ui.msg = { where: 'move', ok: true, text: mDesc + '.' }; ui.mv = ''; rec = true; }
   }
+  else if (act === 'ladd2'){
+    var dl = S.debts[+key];
+    if (dl){ record('Added an extra payment to "' + (dl.n || 'debt') + '"'); rec = true; dl.lumps.push({ m: '', a: 0 }); }
+  }
+  else if (act === 'ldel'){
+    var dl2 = S.debts[+p[0]];
+    if (dl2 && dl2.lumps[+p[1]]){ record('Removed an extra payment from "' + (dl2.n || 'debt') + '"'); rec = true; dl2.lumps.splice(+p[1], 1); }
+  }
   else if (act === 'gadd'){
     record('Added a ' + GROW_NAME[key].toLowerCase()); rec = true;
-    S[key].push(key === 'debts' ? { n: '', bal: 0, apr: 0, pay: 0 } : (key === 'goals' ? { n: '', target: 0, saved: 0, by: '' } : { n: 'New account', a: 0, add: 0, k: 'c' }));
+    S[key].push(key === 'debts' ? { n: '', bal: 0, apr: 0, pay: 0, start: '', lumps: [] } : (key === 'goals' ? { n: '', target: 0, saved: 0, by: '' } : { n: 'New account', a: 0, add: 0, k: 'c' }));
   }
   else if (act === 'aquick'){
     var sq = [['Savings', 'c'], ['Fidelity cash', 'c'], ['Roth IRA', 'i']][+key];
@@ -2680,7 +2764,7 @@ if (typeof module !== 'undefined' && module){
     meta: meta, nextLabel: nextLabel, yearList: yearList, buildHTML: buildHTML, navHTML: navHTML, clone: clone,
     HIST_KEY: HIST_KEY, getHist: function(){ return hist; }, record: record, settle: settle, extraInfo: extraInfo,
     THEMES: THEMES, prefs: prefs, onClick: onClick, onInput: onInput, histHTML: histHTML,
-    dueModel: dueModel, dueEvents: dueEvents, dueNames: dueNames, buildIcs: buildIcs, dueHTML: dueHTML, todayDn: todayDn, dnum: dnum, isoOf: isoOf, evWords: evWords, evStatus: evStatus, paidParts: paidParts, moveMoney: moveMoney, grow: grow, setChecking: setChecking, liveNow: liveNow, payoff: payoff, simDebts: simDebts, netWorth: netWorth, goalInfo: goalInfo, parseCsv: parseCsv, txInsights: txInsights, growHTML: growHTML, onChange: onChange
+    dueModel: dueModel, dueEvents: dueEvents, dueNames: dueNames, buildIcs: buildIcs, dueHTML: dueHTML, todayDn: todayDn, dnum: dnum, isoOf: isoOf, evWords: evWords, evStatus: evStatus, paidParts: paidParts, moveMoney: moveMoney, grow: grow, ymOffset: ymOffset, setChecking: setChecking, liveNow: liveNow, payoff: payoff, simDebts: simDebts, netWorth: netWorth, goalInfo: goalInfo, parseCsv: parseCsv, txInsights: txInsights, growHTML: growHTML, onChange: onChange
   };
 }
 </script>
