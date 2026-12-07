@@ -2375,7 +2375,7 @@ function homeHTML(){
   if (S.lifeActive) return lifeHTML();
   var c = S.currentMonthIdx;
   return '<div class="yhead"><span class="yy">' + meta(c).name + '</span><span class="lg"><span class="lbl in">In</span><span class="lbl out">Out</span><span class="lbl tot">Balance</span></span></div>' +
-    quickHTML() + monthHTML(c, true);
+    quickHTML() + monthHTML(c);
 }
 function planHTML(){
   var ys = planYears(), items = [], k;
@@ -3120,6 +3120,9 @@ function boot(){
     if (pr && typeof pr.motion === 'boolean') prefs.motion = pr.motion;
     if (pr && THEMES[pr.theme]) prefs.theme = pr.theme;
     if (pr && /^[abcg]$/.test(pr.style)) prefs.style = pr.style;
+    /* One time: move to the Command Center look he picked. The old looks stay in Appearance. */
+    if (!pr || !pr.ccv){ prefs.style = 'g'; prefs.theme = 'noir'; }
+    prefs.ccv = 1; savePrefs();
   } catch (e) {}
   applyStyle();
   applyTheme();
