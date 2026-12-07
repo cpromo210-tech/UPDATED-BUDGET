@@ -1,0 +1,17 @@
+# Money tracker: rules for any AI working here
+
+Before any UI work, load the `frontend-design` skill (also `impeccable`, `ui-ux-pro-max`, `emil-design-eng` when available) and read DESIGN.md if it exists.
+
+## Never break these
+1. One self-contained `index.html`. No build step, no network requests, fonts embedded. Works offline.
+2. The owner's data lives on his phone in localStorage. Keys never change: `niw_tracker_autosave_v1` (data), `niw_tracker_prefs_v1` (looks), `niw_tracker_history_v1` (activity).
+3. `load()` accepts any older save and migrates it through `normalize()`. Never discard a save.
+4. Any change to saved numbers is a new one-time migration in `normalize()`, guarded by a flag (`fix10` is the latest). Bump `DATA_VERSION`.
+5. No `window.confirm`, `alert` or `prompt`. iOS home-screen apps block them. Use the in-page two-tap confirm (`twoTap`).
+6. Balance math: month total = previous total + income - bills - spending. Sealed months use `monthOverrides`.
+7. Test before every push: node tests against the latest backup code, plus Playwright screenshots of every tab at 390px wide. Never push with a failing test.
+8. Show the owner previews before shipping any design change.
+9. Each ship: keep the previous index.html and hand over a before and an after restore code.
+
+## Wording
+Plain words. Never call the top number "net worth" and never subtract debt from it. Debts sit at the bottom, labeled as his debt. Card and buy-now-pay-later balances are bills, not debts.
