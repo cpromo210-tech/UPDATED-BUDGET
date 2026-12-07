@@ -428,6 +428,17 @@ button.dl.none{color:var(--dim)}
 button.dl.late{color:var(--late)}button.dl.soon{color:var(--amber)}button.dl.paid,button.dl.inc{color:var(--in)}
 .dle{margin:0 0 10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.045)}
 .dle.ind{margin-left:50px}
+.hw{display:block;width:100%;text-align:left;color:inherit;font:inherit}
+.hw h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hw h3 b{font-size:16px;font-weight:600}
+.hwr{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.hwr i{font-style:normal;font-size:13px;font-weight:600;color:var(--mute)}.hwr.late i,.hwr.late u{color:var(--late)}
+.hwr span b{display:block;font-size:16px;font-weight:600}.hwr u{display:block;text-decoration:none;font-size:13px;color:var(--mute)}.hwr>b{font-size:16px;font-weight:600}
+.hwb{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin:12px 0 6px}.hwb b{font-weight:500;color:var(--mute)}
+.hwbar{height:8px;border-radius:4px;background:rgba(var(--iceA),.12);overflow:hidden}.hwbar u{display:block;height:8px;border-radius:4px}.hwbar.in u{background:var(--in)}.hwbar.out u{background:var(--out)}
+.hwc{display:block;width:100%;height:66px;margin-top:8px}.hwc polyline{fill:none;stroke:var(--ice);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.hwd{display:flex;gap:4px}.hwd u{flex:1;height:10px;border-radius:3px;background:rgba(var(--iceA),.14);border:1px solid var(--line)}.hwd u.on{background:var(--ice)}
+.hwc line{stroke:var(--in);stroke-width:1;stroke-dasharray:2 4;vector-effect:non-scaling-stroke;opacity:.7}
+.hwx{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:6px}
 .dle.dedit{margin:2px 0 12px}.dle .del{display:block;font-size:13px;color:var(--mute);margin:10px 0 6px}.dle .del:first-child{margin-top:0}
 .ev .nmb{background:none;border:0;padding:6px 0;margin:-6px 0;color:inherit;font:inherit;text-align:left;display:flex;align-items:baseline;gap:8px;min-height:32px;cursor:pointer}.ev .nmb i{font-style:normal;font-size:12px;font-weight:500;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 .dlr{display:grid;grid-template-columns:1fr auto;gap:8px}
@@ -511,6 +522,15 @@ html[data-style="b"] .addl{border-color:rgba(255,255,255,.3);color:#d5dbea}
 html[data-style="c"]{--disp:"NIW Instrument",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--text:#f3ede2;--mute:#a79f90;--dim:#786f61;--in:#9fd8b7;--out:#eb9f98;--inA:159,216,183;--outA:235,159,152;--line:rgba(222,198,160,.2)}
 html[data-style="c"] body{background:radial-gradient(100% 46% at 50% -6%,rgba(222,198,160,.2),rgba(222,198,160,0) 70%),#0a0806 fixed}
 html[data-style="c"] #stars{display:none}
+/* Command Center look: glass panels on a soft glow, tighter corners, his eight colors */
+html[data-style="g"]{--text:var(--ccT);--mute:var(--ccM);--dim:var(--ccM);--glass:rgba(var(--ccP),var(--ccPA));--glass2:rgba(var(--ccP2),var(--ccPA));--line:rgba(var(--iceA),.2);--hair:rgba(var(--iceA),.2);--field:rgba(var(--bgA),.5)}
+html[data-style="g"] body{background:var(--ccBack) fixed}
+html[data-style="g"] #stars{display:none}
+html[data-style="g"] #hero{background:rgba(var(--bgA),.55);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--line)}
+html[data-style="g"] .pn,html[data-style="g"] .tile,html[data-style="g"] .nx{background:var(--glass);border:1px solid var(--line);border-radius:10px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:none}
+html[data-style="g"] .btn,html[data-style="g"] .f,html[data-style="g"] .sw button,html[data-style="g"] .stl button,html[data-style="g"] .dle,html[data-style="g"] .cats button{border-radius:8px}
+html[data-style="g"] .bal{color:var(--balc)}
+html[data-style="g"] .sw{grid-template-columns:repeat(4,1fr)}
 html[data-style="c"] #orb{opacity:.5}
 html[data-style="c"] #hero{background:rgba(10,8,6,.8);border-bottom-color:rgba(222,198,160,.24)}
 html[data-style="c"] .bal{font-weight:400;font-size:70px;letter-spacing:-.035em;text-shadow:none}
@@ -597,7 +617,7 @@ button.dl.pp:after{left:-10px;right:0}
 'use strict';
 var STORAGE_KEY = 'niw_tracker_autosave_v1';
 var PREFS_KEY = 'niw_tracker_prefs_v1';
-var DATA_VERSION = '2026-12-V23';
+var DATA_VERSION = '2026-12-V24';
 var START_YEAR = 2026, START_MONTH = 6; // July 2026, zero-based month
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":1548,"months":[{"income":[{"n":"Paycheck 1","a":1397,"done":true},{"n":"New item","a":30,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":10,"done":true},{"n":"New item","a":120,"done":true}],"bills":[{"n":"Phone (intl+late)","a":258,"done":true},{"n":"Insurance","a":267,"done":true},{"n":"Car","a":610,"done":true},{"n":"Misc","a":40,"done":true},{"n":"CC payoff","a":144,"done":true},{"n":"cashapp","a":60,"done":true},{"n":"New item","a":430,"done":true},{"n":"New item","a":327,"done":true},{"n":"Fun","a":250,"done":true},{"n":"movie tickets ","a":40,"done":true},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":700,"done":true},{"n":"Paycheck 2","a":1369,"done":true},{"n":"New item","a":500,"done":true},{"n":"New item","a":10,"done":true},{"n":"gma ","a":50,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":90,"done":true},{"n":"New item","a":50,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":75,"done":true},{"n":"New item","a":75,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":30,"done":true},{"n":"New item","a":75,"done":true},{"n":"New item","a":30,"done":true}],"bills":[{"n":"Phone 30","a":134,"done":true},{"n":"Insurance 30","a":241,"done":true},{"n":"Car 20 ","a":605,"done":true},{"n":"Kikoff (last) 16","a":70,"done":true},{"n":"Klarna  20","a":23,"done":true},{"n":"Affirm","a":24,"done":true},{"n":"CC 20th","a":50,"done":true},{"n":"New item","a":475,"done":true},{"n":"27th","a":41,"done":true},{"n":"New item","a":10,"done":true},{"n":"New item","a":475,"done":true},{"n":"14","a":46,"done":true},{"n":"New item","a":26,"done":true},{"n":"New item","a":50,"done":true},{"n":"Gas","a":250,"done":true},{"n":"Fun","a":250,"done":true},{"n":"New item","a":250,"done":true},{"n":"18 and 21st ","a":19,"done":true},{"n":"i’m New item 26th ","a":20,"done":true},{"n":"New item","a":225,"done":true},{"n":"New item","a":300,"done":true}]},{"income":[{"n":"Paycheck 1","a":1000,"done":true},{"n":"the most Paycheck 2","a":1300,"done":true},{"n":"New item","a":50,"done":true},{"n":"New item","a":20,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":400,"done":true},{"n":"New item","a":110,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New itemi","a":275,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":60,"done":true},{"n":"the New item","a":70,"done":true},{"n":"New item","a":90,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true}],"bills":[{"n":"Car 18","a":605,"done":true},{"n":"Subs+Apple","a":25,"done":true},{"n":"Klarna 15","a":20,"done":true},{"n":"Affirm 14","a":24,"done":true},{"n":"cap one cc 27","a":25,"done":true},{"n":"New item","a":60,"done":true},{"n":"brake job","a":150,"done":true},{"n":"New item","a":150,"done":true},{"n":"brake parts ","a":235,"done":true},{"n":"TAB","a":300,"done":true},{"n":"Fun","a":111,"done":true},{"n":"tab","a":200,"done":true},{"n":"New item","a":475,"done":true},{"n":"i’m New item","a":475,"done":true},{"n":"New item","a":475,"done":true},{"n":"New item","a":143,"done":true},{"n":"Gas","a":0}]},{"income":[{"n":"Paycheck 1","a":1326,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":50,"done":true},{"n":"New it ","a":1272,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":295,"done":true},{"n":"New itemv","a":702,"done":true},{"n":"New item","a":70,"done":true}],"bills":[{"n":"Phonet","a":143,"done":true},{"n":"20th","a":605,"done":true},{"n":"Affirm","a":40,"done":true},{"n":"New item19,20,27","a":56,"done":true},{"n":"insurance asap by 10th","a":256,"done":true},{"n":"overdfat 3 weeks !","a":264,"done":true},{"n":"New item","a":475,"done":true},{"n":"New item","a":12,"done":true},{"n":"New item","a":46,"done":true},{"n":"New item","a":64,"done":true},{"n":"New item","a":260,"done":true},{"n":"New item","a":136,"done":true},{"n":"New item","a":15,"done":true},{"n":"Gas","a":50,"done":true},{"n":"Fun","a":250,"done":true},{"n":"New item","a":76,"done":true}]},{"income":[{"n":"Paycheck 1","a":894,"done":true},{"n":"Paycheck 2","a":870,"done":true},{"n":"New item","a":50,"done":true},{"n":"New item","a":919,"done":true},{"n":"New item","a":363,"done":true},{"n":"New item","a":200,"done":true},{"n":"New item","a":200,"done":true},{"n":"New item","a":200,"done":true},{"n":"New item","a":200,"done":true},{"n":"New item","a":280,"done":true},{"n":"New item","a":174,"done":true}],"bills":[{"n":"Phone 30","a":143,"done":true},{"n":"Car","a":40,"done":true},{"n":"Affirm 26 ","a":19,"done":true},{"n":"Gas ","a":40,"done":true},{"n":"New item27 ","a":77,"done":true},{"n":"New item","a":11,"done":true},{"n":"Fun","a":25,"done":true},{"n":"nov 13","a":46,"done":true},{"n":"New item","a":244,"done":true},{"n":"New item","a":108,"done":true},{"n":"New item","a":260,"done":true},{"n":"New item","a":260,"done":true},{"n":"tire","a":153,"done":true},{"n":"New item","a":260,"done":true},{"n":"New item","a":244,"done":true}]},{"income":[{"n":"Paycheck 1","a":1369,"done":false},{"n":"Paycheck 2","a":903,"done":false},{"n":"New item","a":100,"done":true},{"n":"Mariah 1","a":200,"done":false},{"n":"Mariah 2","a":200,"done":false},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200,"done":false},{"n":"Mariah 5","a":200,"done":true},{"n":"New item","a":70,"done":true}],"bills":[{"n":"Phone","a":134,"done":false},{"n":"Car","a":605,"done":true},{"n":"Hair","a":50,"done":false},{"n":"Subs+Apple","a":75,"done":false},{"n":"Affirm","a":40,"done":false},{"n":"Gas","a":150},{"n":"Credit cards","a":112,"done":false},{"n":"Insurance","a":243},{"n":"Collection","a":46,"done":false},{"n":"BNPL","a":87,"done":false},{"n":"New item","a":270,"done":true},{"n":"New item","a":260,"done":true}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200},{"n":"Mariah 5","a":200},{"n":"New item","a":50}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Subs+Apple","a":65},{"n":"Hair","a":110},{"n":"Gas","a":240},{"n":"Fun affrid  ","a":57},{"n":"Collection","a":46},{"n":"cc pay off","a":613},{"n":"cashapp borrow fee","a":30},{"n":"BNPL","a":54},{"n":"New item","a":260}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200},{"n":"New item","a":50}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240},{"n":"New item","a":46},{"n":"New item","a":641},{"n":"New item","a":112}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":50},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Paycheck 3","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200},{"n":"Mariah 5","a":200},{"n":"New item","a":50},{"n":"New item","a":6038},{"n":"New item","a":1000}],"bills":[{"n":"Insurance","a":244},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240},{"n":"New item","a":5000}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200},{"n":"New item","a":50}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200},{"n":"Mariah 5","a":200}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":400},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200}],"bills":[{"n":"Insurance","a":244},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200}],"bills":[{"n":"Insurance","a":244},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Paycheck 3","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200},{"n":"Mariah 5","a":200},{"n":"New item","a":1000},{"n":"New item","a":50}],"bills":[{"n":"Insurance","a":243},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":120},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Child support","a":450},{"n":"Gas","a":250},{"n":"New item","a":50},{"n":"New item","a":2500}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200},{"n":"Mariah 5","a":200},{"n":"New item","a":50}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":400},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":12000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2085},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075},{"n":"New item","a":2075},{"n":"New item","a":2300}],"bills":[{"n":"Insurance","a":273},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":240},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":1000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":0}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":1000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":1000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075},{"n":"New item","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":1000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":1000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":1000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240},{"n":"Fun","a":200},{"n":"New item","a":400}]}],"discretionary":[909,0,1192,996,1563,59,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"monthOverrides":[30,598,258,369,1382,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"closedMonths":[true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],"hiddenTabs":[false,false,false],"currentMonthIdx":5,"openMonth":-1,"phase":0,"efTarget":3000,"plasma2":false,"jewelry":false,"lifeActive":false,"lifeMonthLabel":"January 2029","life":{"checking":950,"savings":0,"investments":0,"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075},{"n":"Side income","a":290},{"n":"New item","a":600}],"bills":[{"n":"Insurance","a":240},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"New item","a":1000},{"n":"New item","a":100},{"n":"New item","a":500},{"n":"New item","a":200},{"n":"New item","a":200}],"disc":0,"history":[],"efGoal":9000},"__v":"2026-12-V5","due":{"car":{"t":"d","d":2},"phone":{"t":"d","d":30},"insurance":{"t":"d","d":30},"collection":{"t":"d","d":11},"credit cards":{"t":"p","parts":[{"n":"Card","a":25,"o":false,"d":19,"on":""},{"n":"Card","a":62,"o":false,"d":20,"on":""},{"n":"Card","a":25,"o":false,"d":27,"on":""}],"pd":{}},"subs+apple":{"t":"p","parts":[{"n":"Amazon Prime","a":15,"o":false,"d":12,"on":""},{"n":"Amazon","a":5,"o":false,"d":12,"on":""},{"n":"Microsoft","a":10,"o":false,"d":12,"on":""},{"n":"YouTube Music","a":17,"o":false,"d":21,"on":""},{"n":"Amazon","a":13,"o":false,"d":23,"on":""},{"n":"Disney+","a":23,"o":false,"d":24,"on":""}],"pd":{}},"bnpl":{"t":"p","parts":[{"n":"Cash App","a":25,"o":true,"d":null,"on":"2026-12-05"},{"n":"Klarna","a":10.4,"o":true,"d":null,"on":"2026-12-11"},{"n":"Cash App","a":32,"o":true,"d":null,"on":"2026-12-13"},{"n":"Klarna","a":9.43,"o":true,"d":null,"on":"2026-12-18"},{"n":"Klarna","a":10.4,"o":true,"d":null,"on":"2026-12-25"},{"n":"Cash App","a":25,"o":true,"d":null,"on":"2027-01-05"}],"pd":{}},"affirm":{"t":"p","parts":[{"n":"Affirm","a":40,"o":true,"d":null,"on":"2026-12-22"}],"pd":{}},"gas":{"t":"w","w":1,"lp":"","a":50},"+paycheck":{"t":"w","w":2,"lp":"2026-12-11","a":0},"+mariah":{"t":"w","w":1,"lp":"2026-12-11","a":0}},"seedDue":2,"debts":[],"goals":[],"assets":[{"n":"","a":0,"add":0,"k":"c"}],"holds":[],"extra":0,"nwHist":[],"spend":[{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}]};
@@ -654,6 +674,7 @@ function when(t){
 var DAY_MS = 86400000, WEEK = 7, SOON_DAYS = 7, AHEAD_DAYS = 30, CAL_DAYS = 60, MAX_DOM = 31, MAX_WEEKS = 52;
 var MON3 = MONTH_NAMES.map(function(x){ return x.slice(0, 3); });
 var WDAY = ['S','M','T','W','T','F','S'];
+var DOW3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function dnum(y, m, d){ return Math.round(Date.UTC(y, m, d) / DAY_MS); }
 function dparts(dn){ var t = new Date(dn * DAY_MS); return { y: t.getUTCFullYear(), m: t.getUTCMonth(), d: t.getUTCDate(), w: t.getUTCDay() }; }
 function pad2(n){ return (n < 10 ? '0' : '') + n; }
@@ -1275,7 +1296,7 @@ function commitDesc(key){
 }
 var GROW_NAME = { debts: 'Debt', goals: 'Goal', assets: 'Account', holds: 'Investment', chk: 'Checking' };
 var prefs = { motion: true, theme: 'ice', style: 'a' };
-var STYLES = [['a', 'Obsidian', 'Black, white, hairlines', 'silver'], ['b', 'Aurora', 'Frosted glass on color', 'ice'], ['c', 'Champagne', 'Warm black, gold, light type', 'sand']];
+var STYLES = [['a', 'Obsidian', 'Black, white, hairlines', 'silver'], ['b', 'Aurora', 'Frosted glass on color', 'ice'], ['c', 'Champagne', 'Warm black, gold, light type', 'sand'], ['g', 'Command Center', 'Glass panels, your 8 colors', 'noir']];
 var PREVIEW = false;
 function applyStyle(){
   var el = document.documentElement;
@@ -1283,11 +1304,23 @@ function applyStyle(){
 }
 function savePrefs(){ try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
 var THEME_ORDER = ['ice', 'sand', 'violet', 'silver'];
+var CC_ORDER = ['noir', 'platinum', 'oxidized', 'blue', 'bordeaux', 'aubergine', 'teal', 'coral'];
 var THEMES = {
   ice:    { name: 'Ice',    acc: '124,200,255', bgA: '5,7,13', bg: '#05070d', g0: '#0c1633', g1: '#070b18', bal: '#eaf6ff' },
   sand:   { name: 'Sand',   acc: '222,198,160', bgA: '0,0,0',  bg: '#000000', g0: '#16130f', g1: '#0a0908', bal: '#f7efe1' },
   violet: { name: 'Violet', acc: '176,160,255', bgA: '7,5,14', bg: '#07050e', g0: '#170f33', g1: '#0b0819', bal: '#f0ecff' },
-  silver: { name: 'Silver', acc: '206,214,226', bgA: '4,4,5',  bg: '#040405', g0: '#15171b', g1: '#0a0b0d', bal: '#f4f6f9' }
+  silver: { name: 'Silver', acc: '206,214,226', bgA: '4,4,5',  bg: '#040405', g0: '#15171b', g1: '#0a0b0d', bal: '#f4f6f9' },
+  /* The eight Command Center colors. They pair with the Command Center look. */
+  noir:      { name: 'Noir gold', acc: '217,196,155', bgA: '9,9,9',    bg: '#090909', g0: '#28231b', g1: '#090909', bal: '#f2eee6', p: '23,22,20', p2: '40,35,27', txt: '#f2eee6', mu: '#b5ad9f' },
+  platinum:  { name: 'Platinum',  acc: '182,200,209', bgA: '9,11,14',  bg: '#090b0e', g0: '#252d34', g1: '#090b0e', bal: '#f0f3f4', p: '23,27,32', p2: '37,45,52', txt: '#f0f3f4', mu: '#aab4bb' },
+  oxidized:  { name: 'Oxidized',  acc: '142,181,165', bgA: '8,12,11',  bg: '#080c0b', g0: '#1f302a', g1: '#080c0b', bal: '#e8efe9', p: '19,27,24', p2: '31,48,42', txt: '#e8efe9', mu: '#a9b8b0' },
+  blue:      { name: 'Blue',      acc: '122,162,255', bgA: '5,10,28',  bg: '#050a1c', g0: '#12204c', g1: '#050a1c', bal: '#e9efff', p: '11,20,50', p2: '18,32,76', txt: '#e9efff', mu: '#a6b3da' },
+  bordeaux:  { name: 'Bordeaux',  acc: '189,135,144', bgA: '11,9,10',  bg: '#0b090a', g0: '#301c24', g1: '#0b090a', bal: '#f1e8e7', p: '27,19,22', p2: '48,28,36', txt: '#f1e8e7', mu: '#b8a8a8' },
+  aubergine: { name: 'Aubergine', acc: '185,155,203', bgA: '11,9,14',  bg: '#0b090e', g0: '#2c2034', g1: '#0b090e', bal: '#eee8f2', p: '25,20,30', p2: '44,32,52', txt: '#eee8f2', mu: '#b3a9bd' },
+  teal:      { name: 'Teal glass', acc: '150,214,226', bgA: '10,58,76', bg: '#0a3a4c', g0: '#2a8aa3', g1: '#0c5670', bal: '#ffffff', p: '6,38,50',  p2: '10,52,66', txt: '#f3fbfd', mu: '#cbe5ec',
+               back: 'linear-gradient(135deg,#0c5670 0,#2a8aa3 32%,#5aa9bb 58%,#3f93ad 78%,#125f7c 100%)', pa: '.6' },
+  coral:     { name: 'Coral glass', acc: '250,176,160', bgA: '70,24,28', bg: '#46181c', g0: '#d63e44', g1: '#7a2a30', bal: '#ffffff', p: '54,18,22', p2: '74,26,30', txt: '#fdf1ef', mu: '#f0cfca',
+               back: 'radial-gradient(70% 50% at 10% 2%,#f0625f,rgba(240,98,95,0) 70%),radial-gradient(60% 56% at 98% 28%,#e08a6a,rgba(224,138,106,0) 70%),radial-gradient(70% 46% at 46% 106%,#c9353c,rgba(201,53,60,0) 70%),#5a1f24', pa: '.6' }
 };
 function applyTheme(){
   var t = THEMES[prefs.theme] || THEMES.ice, st = document.documentElement.style;
@@ -1296,6 +1329,8 @@ function applyTheme(){
   st.setProperty('--hair', 'rgba(' + t.acc + ',.16)');
   st.setProperty('--bg', t.bg); st.setProperty('--bgA', t.bgA);
   st.setProperty('--g0', t.g0); st.setProperty('--g1', t.g1); st.setProperty('--balc', t.bal);
+  st.setProperty('--ccP', t.p || '23,22,20'); st.setProperty('--ccP2', t.p2 || '40,35,27'); st.setProperty('--ccT', t.txt || '#f2eee6'); st.setProperty('--ccM', t.mu || '#b5ad9f'); st.setProperty('--ccPA', t.pa || '.78');
+  st.setProperty('--ccBack', t.back || 'radial-gradient(120% 60% at 85% -8%,rgba(' + t.acc + ',.20),transparent 60%),radial-gradient(110% 50% at -10% 14%,rgba(' + t.acc + ',.12),transparent 55%),radial-gradient(90% 60% at 50% 115%,rgba(' + t.acc + ',.10),transparent 60%),' + t.bg);
   var mt = document.querySelector && document.querySelector('meta[name="theme-color"]');
   if (mt && mt.setAttribute) mt.setAttribute('content', t.bg);
 }
@@ -2071,12 +2106,65 @@ function monthHTML(i, force){
   }
   return h + '</div></section>';
 }
+/* Home cards: the next three bills, how far through the month's money you are, and the road ahead. */
+function homeWidgetsHTML(){
+  var c = S.currentMonthIdx, M = dueModel(), t = M.today, r = calc(S), h = '', i, n = 0, rows = '';
+  var list = M.ev.concat(M.loose).filter(function(e){ return !e.paid && !e.inc; }).sort(function(a, b){ return a.dn - b.dn; });
+  for (i = 0; i < list.length && n < 3; i++, n++){
+    var e = list[i], p = dparts(e.dn), st = e.st || evStatus(e, t);
+    rows += '<div class="hwr ' + st + '"><i>' + MON3[p.m] + ' ' + p.d + '</i><span><b>' + esc(e.n) + '</b><u>' + esc(e.words || evWords(e, t)) + '</u></span><b class="out">\u2212' + money(e.a) + '</b></div>';
+  }
+  /* Payday countdown (the Rocket Money idea) and the rest of the month as a line (the Copilot idea). */
+  var all = M.ev.concat(M.loose).filter(function(e){ return !e.paid; }).sort(function(a, b){ return (a.dn - b.dn) || ((a.inc ? 1 : 0) - (b.inc ? 1 : 0)); });
+  var pay = null, mt = meta(c), endDn = dnum(mt.y, mt.m, dimOf(mt.y, mt.m)), run = M.live, pts2 = [[t, run]], lo2 = run, hi2 = run, payX = [];
+  for (i = 0; i < all.length; i++){
+    var a2 = all[i];
+    if (a2.inc && !pay && a2.dn >= t) pay = a2;
+    if (a2.dn > endDn) continue;
+    var dx = Math.max(t, a2.dn); pts2.push([dx, run]); run = cents(run + (a2.inc ? a2.a : -a2.a)); pts2.push([dx, run]);
+    if (a2.inc && a2.a >= 500) payX.push(dx);
+    lo2 = Math.min(lo2, run); hi2 = Math.max(hi2, run);
+  }
+  pts2.push([endDn, run]);
+  if (pay){
+    var dleft = Math.max(0, pay.dn - t), pp = dparts(pay.dn), segs = '', nseg = Math.min(14, Math.max(1, dleft));
+    for (i = 0; i < nseg; i++) segs += '<u' + (i === 0 ? ' class="on"' : '') + '></u>';
+    h += '<div class="pn card hw"><h3>' + (dleft === 0 ? 'Money lands today' : 'Money lands in ' + dleft + ' day' + (dleft === 1 ? '' : 's')) + '<b class="in">+' + money(pay.a) + '</b></h3><div class="hwd">' + segs + '</div>' +
+      '<div class="hwx"><span>Today</span><span>' + esc(pay.n) + ', ' + DOW3[pp.w] + ' ' + MON3[pp.m] + ' ' + pp.d + '</span></div></div>';
+  }
+  if (endDn > t && pts2.length > 2){
+    var sp2 = Math.max(1, hi2 - Math.min(0, lo2)), base2 = Math.min(0, lo2), poly = '', marks = '';
+    var X2 = function(d){ return ((d - t) / (endDn - t) * 300).toFixed(1); }, Y2 = function(v){ return (60 - (v - base2) / sp2 * 54).toFixed(1); };
+    for (i = 0; i < pts2.length; i++) poly += (i ? ' ' : '') + X2(pts2[i][0]) + ',' + Y2(pts2[i][1]);
+    for (i = 0; i < payX.length; i++) marks += '<line x1="' + X2(payX[i]) + '" x2="' + X2(payX[i]) + '" y1="0" y2="64"/>';
+    h += '<div class="pn card hw"><h3>Rest of ' + mt.name + '<b class="tot">low ' + money(lo2) + '</b></h3>' +
+      '<svg class="hwc" viewBox="0 0 300 66" preserveAspectRatio="none" aria-hidden="true">' + marks + '<polyline points="' + poly + '"/></svg>' +
+      '<div class="hwx"><span>Today ' + money(M.live) + '</span><span>' + MON3[mt.m] + ' ' + dimOf(mt.y, mt.m) + ' ' + money(run) + '</span></div></div>';
+  }
+  if (rows) h += '<button class="pn card hw" data-act="tab" data-key="due"><h3>Next ' + n + ' bill' + (n === 1 ? '' : 's') + '</h3>' + rows + '</button>';
+  var inc = S.months[c].income, bl = S.months[c].bills, inDone = 0, inAll = 0, outDone = Math.max(0, num(S.discretionary[c])) + paidParts(S, c), outAll = Math.max(0, num(S.discretionary[c]));
+  for (i = 0; i < inc.length; i++){ inAll += num(inc[i].a); if (inc[i].done) inDone += num(inc[i].a); }
+  for (i = 0; i < bl.length; i++){ outAll += num(bl[i].a); if (bl[i].done) outDone += num(bl[i].a); }
+  var pc = function(a, b){ return b > 0 ? Math.max(0, Math.min(100, a / b * 100)).toFixed(0) : 0; };
+  h += '<div class="pn card hw"><h3>' + meta(c).name + ' so far</h3>' +
+    '<div class="hwb"><span>Money in</span><b>' + money(inDone) + ' of ' + money(inAll) + '</b></div><div class="hwbar in"><u style="width:' + pc(inDone, inAll) + '%"></u></div>' +
+    '<div class="hwb"><span>Bills and spending</span><b>' + money(outDone) + ' of ' + money(outAll) + '</b></div><div class="hwbar out"><u style="width:' + pc(outDone, outAll) + '%"></u></div></div>';
+  var last = r.length - 1, hi = 1, pts = '';
+  if (last > c + 1){
+    for (i = c; i <= last; i++) hi = Math.max(hi, r[i].total);
+    for (i = c; i <= last; i++) pts += (i > c ? ' ' : '') + ((i - c) / (last - c) * 300).toFixed(1) + ',' + (62 - Math.max(0, r[i].total) / hi * 56).toFixed(1);
+    h += '<button class="pn card hw" data-act="tab" data-key="plan"><h3>Road to ' + meta(last).label + '<b class="tot">' + money(r[last].total) + '</b></h3>' +
+      '<svg class="hwc" viewBox="0 0 300 66" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '"/></svg>' +
+      '<div class="hwx"><span>' + meta(c).label + '</span><span>Month by month in Plan</span></div></button>';
+  }
+  return h;
+}
 function quickHTML(){
   var c = S.currentMonthIdx;
   if (S.closedMonths[c]) return '';
   var h = '<div class="tiles"><div class="tile"><span>Still coming</span><b class="in" data-k="m.in"></b></div>' +
     '<div class="tile"><span>Still to pay</span><b class="out" data-k="m.out"></b></div>' +
-    '<div class="tile"><span>Ends at</span><b class="tot" data-k="m.end"></b></div></div>' + nextStripHTML() +
+    '<div class="tile"><span>Ends at</span><b class="tot" data-k="m.end"></b></div></div>' + nextStripHTML() + homeWidgetsHTML() +
     '<div class="pn card"><h3>Log spending</h3>' +
     '<div class="quick"><input class="f am" type="text" inputmode="decimal" value="' + esc(ui.quick) + '" data-f="ui.quick" placeholder="Amount" autocomplete="off">' +
     '<button class="btn bout" data-act="quick" data-key="spend">Log spend</button></div><div class="cats">';
@@ -2538,9 +2626,10 @@ function lookHTML(){
     h += '<button class="' + (prefs.style === STYLES[sk][0] ? 'on' : '') + '" data-act="style" data-key="' + STYLES[sk][0] + '"><b>' + STYLES[sk][1] + '</b><i>' + STYLES[sk][2] + '</i></button>';
   }
   h += '</div></div><div class="pn card"><h3>Accent color</h3><div class="sw">';
-  for (var tk = 0; tk < THEME_ORDER.length; tk++){
-    var th = THEMES[THEME_ORDER[tk]];
-    h += '<button class="' + (prefs.theme === THEME_ORDER[tk] ? 'on' : '') + '" data-act="theme" data-key="' + THEME_ORDER[tk] + '">' +
+  var tord = prefs.style === 'g' ? CC_ORDER : THEME_ORDER;
+  for (var tk = 0; tk < tord.length; tk++){
+    var th = THEMES[tord[tk]];
+    h += '<button class="' + (prefs.theme === tord[tk] ? 'on' : '') + '" data-act="theme" data-key="' + tord[tk] + '">' +
       '<i style="background:rgb(' + th.acc + ')"></i>' + th.name + '</button>';
   }
   return h + '</div></div><div class="pn card"><h3>Motion</h3><p>The moving sphere behind your balance.</p><button class="btn" data-act="motion">' + (prefs.motion ? 'Pause motion' : 'Resume motion') + '</button></div>';
@@ -3030,7 +3119,7 @@ function boot(){
     var pr = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
     if (pr && typeof pr.motion === 'boolean') prefs.motion = pr.motion;
     if (pr && THEMES[pr.theme]) prefs.theme = pr.theme;
-    if (pr && /^[abc]$/.test(pr.style)) prefs.style = pr.style;
+    if (pr && /^[abcg]$/.test(pr.style)) prefs.style = pr.style;
   } catch (e) {}
   applyStyle();
   applyTheme();
