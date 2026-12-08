@@ -130,7 +130,7 @@ function flowHTML(){
   var st = S.step, h = '', i;
   if (st === 'hi') return '<div class="sp"></div><p class="sm mu">Test build</p><h1 style="margin-top:8px">Know if you will make it to payday.</h1>' +
     '<p class="lead">I built this when I had nothing and could not see where my money was going. It showed me. Now it is yours.</p>' +
-    '<p class="lead">Free. No ads. No loans. No bank login. Your numbers stay on this phone.</p><div class="sp"></div><button class="btn" data-a="go" data-k="q0">Start</button>';
+    '<p class="lead">Free. No sign-up. No loans. No bank login. Your numbers stay on this phone.</p><div class="sp"></div><button class="btn" data-a="go" data-k="q0">Start</button>';
   if (/^q\d$/.test(st)){
     var qi = +st.slice(1), q = Q[qi]; h = dots(qi + 1) + '<h1>' + q[0] + '</h1>' + (q[1] ? '<p class="lead">' + q[1] + '</p>' : '') + '<div style="margin-top:8px">';
     for (i = 0; i < 4; i++) h += '<button class="opt' + (S.ans[qi] === i ? ' on' : '') + '" data-a="ans" data-k="' + qi + ':' + i + '"><u></u><span>' + q[2][i] + '</span></button>';
@@ -224,7 +224,7 @@ function moreHTML(){
   for (i = 0; i < THEMES.length; i++) h += '<button class="' + (S.theme === THEMES[i][0] ? 'on' : '') + '" data-a="theme" data-k="' + THEMES[i][0] + '"><i style="background:' + THEMES[i][2] + '"></i>' + THEMES[i][1] + '</button>';
   h += '</div></div><div class="pn"><h3>Backup</h3><p class="sm mu">Your numbers live only on this phone. Copy this code somewhere safe.</p><textarea id="bk" readonly aria-label="Backup code">' + esc(btoa(unescape(encodeURIComponent(JSON.stringify(S))))) + '</textarea>' +
     '<textarea id="rs" placeholder="Paste a backup code here to restore" aria-label="Restore code"></textarea>' + (ui.msg ? '<p class="msg">' + esc(ui.msg) + '</p>' : '') + '<button class="btn gh" data-a="restore">Restore from code</button></div>' +
-    '<div class="pn"><h3>About</h3><p class="sm">Free. No ads. No loans. No bank login. If this helped you, tell someone who needs it.</p>' +
+    '<div class="pn"><h3>About</h3><p class="sm">Free. No sign-up. No loans. No bank login. If this helped you, tell someone who needs it.</p>' +
     '<button class="btn gh" data-a="reset">' + (ui.arm === 'reset' ? 'Tap again to erase everything' : 'Start over') + '</button></div>';
   return h;
 }
