@@ -1,0 +1,46 @@
+# Every push to main: test the tracker, build Getby, test Getby, then publish Getby.
+# The tracker itself is published by GitHub Pages from main, as before.
+# If any test fails, Getby is not published.
+name: Test and publish both apps
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: publish-getby
+  cancel-in-progress: false
+jobs:
+  test-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test the tracker
+        run: node tests/app.test.js
+      - name: Build Getby
+        run: python3 public/build.py index.html "$RUNNER_TEMP/getby.html"
+      - name: Test Getby
+        run: node public/test.js "$RUNNER_TEMP/getby.html"
+      - name: Publish Getby to BUDGET-APP
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.BUDGET_APP_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::BUDGET_APP_TOKEN is not set, so Getby was tested but not published."
+            exit 0
+          fi
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/cpromo210-tech/BUDGET-APP.git" "$RUNNER_TEMP/out"
+          cp "$RUNNER_TEMP/getby.html" "$RUNNER_TEMP/out/index.html"
+          cd "$RUNNER_TEMP/out"
+          if git diff --quiet; then echo "Getby is already up to date."; exit 0; fi
+          git config user.name "getby-publish"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -am "Getby: built from UPDATED-BUDGET ${GITHUB_SHA::7}"
+          git push -q

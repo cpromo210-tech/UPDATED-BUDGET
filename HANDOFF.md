@@ -1,0 +1,37 @@
+# Handoff: where things stand
+
+Read CLAUDE.md first. Then this. Then DESIGN.md for the look and the history of each version.
+
+## How it ships
+- This repo is the owner's tracker. GitHub Pages publishes `index.html` from `main`.
+- Getby (the public app) is built from this repo by `public/build.py` and lives in the BUDGET-APP repo.
+- `.github/workflows/deploy.yml` runs on every push to `main`: tracker tests, Getby build, Getby tests, then it pushes the built Getby to BUDGET-APP. A failed test stops the publish. It needs the `BUDGET_APP_TOKEN` secret.
+- Never hand-edit BUDGET-APP. Change this repo and let the workflow build it.
+
+## How to work
+1. Work on a branch. Never commit straight to `main` unless the owner says ship.
+2. Run `node tests/app.test.js` and, after `python3 public/build.py index.html /tmp/getby.html`, run `node public/test.js /tmp/getby.html`. Add a test for every fix.
+3. Take Playwright screenshots of every tab at 390px wide and show the owner before merging any design change.
+4. When the owner says ship: bump `DATA_VERSION` (and `VERSION` in `public/build.py`), merge to `main`, and keep a rollback branch of the old `main` (`keep-v43`, `keep-v44`, ...).
+5. The owner checks real numbers with a backup code he pastes into the chat. Use it only in the session. Never commit it: this repo is public on GitHub Pages.
+
+## Live now
+- Tracker V43. Getby B13.
+- V41: months filled from Every month count weekly bills and split parts on the real calendar.
+- V42: a split bill always equals its parts in every month ahead, typed months included (`splitAll`, run on every save and at boot).
+- V43: day pickers are a real calendar of the month the bill is about (Sunday first, real weekdays and month lengths, arrows through months, dots for other parts). Just once parts use it too.
+
+## Ready, not live
+- Branch `getby-b14`: Getby first run in the style of Duolingo's onboarding. A one-line reaction to every answer, one goal screen (make it to every payday, save $X this month, pay down debt) that stays on Home with progress, and a live Safe to spend line while answering. Getby only. Owner has seen previews. Merge when he says ship.
+- Sign-in preview (Sign in with Apple first, Google second): `public/accounts.js` and `public/accounts.css`, built only with `python3 public/build.py index.html out.html --accounts-preview`. Saved for later. Needs a domain, a sign-in service and an Apple Developer account first. Accounts are never required.
+
+## Rules learned the hard way
+- Never guess at a money bug. Ask for the backup code and find the exact line.
+- Months the owner typed by hand keep their numbers, except split bills, which follow their parts.
+- A line's own date beats its rule. Check `billOn` before counting a bill as due.
+- Getby must stay simple for new users. The owner's split and future-bill setup is his alone.
+- Plain words, short active sentences, no em dashes in the UI.
+
+## Next ideas
+- Custom domain on Cloudflare, then accounts.
+- A user counter for Getby.
