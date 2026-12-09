@@ -86,3 +86,27 @@ html[data-tour] main .thl{position:relative}
 html[data-tour] #hero.thl{border-radius:0 0 24px 24px}
 .pn.card.tour.top{bottom:auto;top:calc(var(--st) + 14px)}
 html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
+
+/* Duolingo-style first run: a reaction to every answer, one goal, the payoff up front. */
+.gs .react{margin:16px 0 0;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:15px;line-height:1.45;color:#fff;animation:gsreact .22s cubic-bezier(.23,1,.32,1)}
+@keyframes gsreact{from{opacity:0;transform:translateY(6px)}}
+.gs .gpeek{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:18px;padding:12px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
+.gs .gpeek.off{display:none}
+.gs .gpeek span{font-size:14px;color:#a1a1a6}
+.gs .gpeek b{font-size:22px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gs .gpeek b.out{color:var(--out)}
+@media (prefers-reduced-motion:reduce){.gs .react{animation:none}}
+.goalc .goh{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 4px}
+.goalc .goh span{font-size:13px;color:var(--mute)}
+.goalc .golk{min-height:44px;padding:0 4px;background:none;border:0;color:var(--text);font:inherit;font-size:14px;font-weight:600}
+.goalc h3{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.015em;color:var(--text);text-transform:none}
+.goalc .gobar{height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:10px}
+.goalc .gobar i{display:block;height:100%;border-radius:8px;background:var(--in);transition:width .3s cubic-bezier(.23,1,.32,1)}
+.goalc p{margin:0;color:var(--mute);line-height:1.45}
+.goalc p.ok{color:var(--in)}
+.goalc p.bad{color:var(--out)}
+.goalc .btn{margin-top:12px}
+.goalc .tyo{margin-top:8px}
+.goalc .goamt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.goalc .goamt button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--hair);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-size:15px}
+.goalc .goamt button.on{background:#fff;color:#000;border-color:#fff;font-weight:600}

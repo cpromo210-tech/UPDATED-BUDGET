@@ -220,4 +220,39 @@ A.ui.tab='plan';A.ui.year='life';ok(/Move leftover money each month/.test(A.buil
 A=fresh({niw_tracker_autosave_v1:JSON.stringify({junEnd:999,months:[{income:[{n:'X',a:1}],bills:[]}]})});
 ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave_v1.includes('999'),'private tracker data on the same address is not read or changed');
 
+
+// ---- B14: a reaction to every answer, one goal, the payoff up front ----
+{ const B=fresh(); B.ui.w=B.gsLoad(); B.sclick('go','q0');
+  ok(!/class="react"/.test(B.gsHTML()),'no reaction before an answer');
+  B.sclick('ans','0:0'); ok(/class="react"[^>]*>Then Home opens on what is safe to spend until payday\./.test(B.gsHTML()),'answering gets a reaction right away');
+  B.sclick('ans','0:3'); ok(/watch your savings grow/.test(B.gsHTML()),'changing the answer changes the reaction');
+  B.sclick('go','q1'); B.sclick('ans','1:1'); ok(/3 paychecks/.test(B.gsHTML()),'every 2 weeks reaction');
+  B.sclick('go','q2'); B.sclick('ans','2:3'); B.sclick('go','res'); B.sclick('go','goal');
+  let h=B.gsHTML(); ok(B.ui.w.step==='goal'&&/What do you want most this month\?/.test(h)&&/class="lv on" data-sa="goal" data-sk="save"/.test(h),'goal screen comes after the level, and a saver who wants to save starts on Save');
+  B.sclick('goal','save'); B.sclick('gamt','250'); ok(/data-sk="250"/.test(B.gsHTML())&&B.ui.w.goal.a===250,'pick $250');
+  B.sclick('go','s1'); ok(B.ui.w.step==='s1'&&/data-sk="goal">Back/.test(B.gsHTML()),'Set my goal goes to the money questions, Back returns to the goal');
+  B.sclick('go','s2'); ok(/class="gpeek off"/.test(B.gsHTML()),'no payoff number before any money is typed');
+  B.sclick('go','s1'); B.stype('bal','1000'); B.sclick('go','s2'); B.stype('pay.amt','800'); B.stype('pay.next','2026-12-18');
+  h=B.gsHTML(); ok(/Safe to spend until Dec 18<\/span><b class="">\$1,000/.test(h),'the payoff shows as soon as pay is in: safe to spend until Dec 18 $1,000');
+  B.sclick('go','s3'); B.sclick('sug','Rent'); B.stype('d.a','700'); B.stype('d.d','2026-12-15');
+  h=B.gsHTML(); ok(/\$300<\/b>/.test(h),'typing a bill moves it right away, before Add: $300 left');
+  B.sclick('badd'); B.sclick('go','s4'); B.stype('every','400');
+  h=B.gsHTML(); const m=h.match(/Safe to spend until Dec 18<\/span><b class="(out)?">([^<]+)</); ok(!!m,'with everyday spending in: '+(m&&m[2]));
+  ok(B.getS().setupDone===false&&!B.getS().goal,'nothing saved to the plan yet while answering');
+  const w=JSON.parse(B.store['getby_setup_v1']); ok(w.goal.t==='save'&&w.goal.a===250,'the goal answer is kept if they stop halfway');
+  B.sclick('finish'); const S=B.getS(); ok(S.setupDone&&S.goal&&S.goal.t==='save'&&S.goal.a===250,'finishing keeps the goal: save $250');
+  ok(m&&Math.abs(Math.round(B.dueModel().safe))===Number(m[2].replace(/[^0-9.]/g,'')),'the number shown while answering is the same one Home shows: '+B.dueModel().safe);
+  B.ui.tab='home'; B.ui.tour=null; S.tourOff=true; h=B.buildHTML();
+  ok(/class="pn card goalc"/.test(h)&&/Save \$250 this month/.test(h)&&/role="progressbar"/.test(h)&&!/NaN|undefined/.test(h),'Home shows the goal with a progress bar');
+  B.click('goaled',''); h=B.buildHTML(); ok(/Pick one goal/.test(h)&&/data-act="goalset" data-key="pay"/.test(h),'Change opens the goal picker');
+  B.click('goalset','pay'); B.click('goaled',''); h=B.buildHTML(); ok(B.getS().goal.t==='pay'&&/Make it to every payday/.test(h)&&/(On track|Short)/.test(h),'switch to Make it to every payday');
+  B.click('goalset','debt'); h=B.buildHTML(); ok(/Pay down my debt/.test(h)&&/Add your debts to track this/.test(h),'debt goal with no debts asks to add one');
+  const code=B.exportCode(B.getS()); const C=fresh(); const back=C.decodeCode(code); ok(back.goal&&back.goal.t==='debt','the goal rides along in the backup code');
+  B.click('goaled',''); B.click('goaloff',''); ok(!B.getS().goal&&!/goalc/.test(B.buildHTML()),'No goal removes the card');
+}
+{ const B=fresh(); B.ui.w=B.gsLoad(); B.sclick('go','q0'); B.sclick('ans','0:0'); B.sclick('go','q1'); B.sclick('ans','1:1'); B.sclick('go','q2'); B.sclick('ans','2:0'); B.sclick('go','res'); B.sclick('go','goal');
+  ok(B.ui.w.goal.t==='pay','someone short before payday starts on Make it to every payday');
+  B.sclick('nogoal'); ok(B.ui.w.step==='s1'&&B.ui.w.goal.t==='none','Skip for now moves on with no goal');
+  B.sclick('finish'); ok(B.getS().setupDone&&B.getS().goal===null,'skipping means no goal card');
+}
 console.log(fails?('\n'+fails+' FAILED'):'\nALL PASS'); process.exit(fails?1:0);

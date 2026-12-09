@@ -14,10 +14,33 @@ var GQ = [
 var PAYHOW = [['w', 'Every week'], ['2w', 'Every 2 weeks'], ['2m', 'Twice a month'], ['m', 'Once a month'], ['x', 'It changes']];
 var BREP = [['m', 'Every month'], ['2w', 'Every 2 weeks'], ['w', 'Every week'], ['1', 'One time']];
 var BSUG = ['Rent', 'Phone', 'Car', 'Insurance', 'Lights', 'Internet', 'Card', 'Loan'];
-var GSTEPS = ['hi', 'code', 'q0', 'q1', 'q2', 'res', 's1', 's2', 's3', 's4'];
+var GSTEPS = ['hi', 'code', 'q0', 'q1', 'q2', 'res', 'goal', 's1', 's2', 's3', 's4'];
+/* One line back for every answer, so each tap gets a reaction. */
+var GREACT = [
+  ['Then Home opens on what is safe to spend until payday.', 'Then you will see every bill before it hits, so nothing sneaks up.', 'Good. Getby shows you where that extra can go.', 'Nice. You will plan years ahead and watch your savings grow.'],
+  ['Weekly pay. Getby counts your bills between each payday.', 'Some months bring 3 paychecks. Getby counts them on the real calendar.', 'One check has to last the month. Getby shows how far it goes.', 'Pay that changes is fine. Guess low and log each payment as it comes.'],
+  ['That is the first number you will see.', 'Log spending in two taps and see where it went.', 'You will see every month ahead and how each one ends.', 'You will see when each debt is gone, and how extra payments speed it up.']
+];
+var GOALS = [
+  ['pay', 'Make it to every payday', 'Never run out before the money comes in'],
+  ['save', 'Save money this month', 'End the month with more than you started'],
+  ['debt', 'Pay down my debt', 'Watch what is left go down']
+];
+var GSAVE = [50, 100, 250, 500];
+function gsGoalClean(g){
+  if (!g || typeof g !== 'object') return null;
+  var t = gsPick(GOALS, g.t, '');
+  if (!t) return null;
+  return { t: t, a: t === 'save' ? Math.min(1000000, Math.max(1, Math.round(Math.abs(num(g.a))) || 100)) : 0, b: t === 'debt' ? Math.max(0, cents(Math.abs(num(g.b)))) : 0 };
+}
+function gsGoalGuess(w){
+  if (w.ans[2] === 2) return 'save';
+  if (w.ans[2] === 3) return w.ans[0] >= 2 ? 'save' : 'debt';
+  return 'pay';
+}
 
 function gsDraft(){ return { n: '', a: '', d: '', rep: 'm', debt: false, left: '', apr: '' }; }
-function gsBlank(){ return { step: 'hi', ans: [-1, -1, -1], level: 0, bal: '', pay: { how: '2w', amt: '', next: '', usual: '', more: '' }, every: '', bills: [], d: gsDraft(), code: '', err: '', kept: false }; }
+function gsBlank(){ return { step: 'hi', goal: { t: '', a: 100 }, ans: [-1, -1, -1], level: 0, bal: '', pay: { how: '2w', amt: '', next: '', usual: '', more: '' }, every: '', bills: [], d: gsDraft(), code: '', err: '', kept: false }; }
 function gsStr(v, max){ return String(v == null ? '' : v).slice(0, max || 40); }
 function gsIso(v){ return dnOfIso(v) != null ? String(v) : ''; }
 function gsPick(list, v, dflt){ for (var i = 0; i < list.length; i++) if (list[i][0] === v) return v; return dflt; }
@@ -40,6 +63,7 @@ function gsClean(o){
   if (Array.isArray(o.bills)) for (k = 0; k < o.bills.length && k < 100; k++){ var x = gsBill(o.bills[k]); if (x) b.bills.push(x); }
   b.d = gsBill(o.d) || gsDraft();
   b.kept = !!o.kept;
+  var gg = gsGoalClean(o.goal); if (gg) b.goal = { t: gg.t, a: gg.a || 100 }; else if (o.goal && o.goal.t === 'none') b.goal = { t: 'none', a: 100 };
   return b;
 }
 /* Someone who used the first test version keeps their answers: they show up filled in. The old data is never deleted. */
@@ -111,20 +135,33 @@ function gsHTML(){
     var qi = +st.slice(1), q = GQ[qi];
     h += gsDots(qi + 1, 3) + '<div style="margin-top:34px">' + gsOrb(64) + '</div><h1 class="ctr" style="margin-top:34px">' + q[0] + '</h1>' + (q[1] ? '<p class="lead ctr">' + q[1] + '</p>' : '') + '<div style="margin-top:18px">';
     for (i = 0; i < 4; i++) h += '<button class="opt' + (w.ans[qi] === i ? ' on' : '') + '" data-sa="ans" data-sk="' + qi + ':' + i + '">' + q[2][i] + '</button>';
+    if (w.ans[qi] >= 0) h += '<p class="react" role="status">' + GREACT[qi][w.ans[qi]] + '</p>';
     return h + '</div>' + gsNav(qi < 2 ? 'q' + (qi + 1) : 'res', qi < 2 ? 'Next' : 'See my setup', qi > 0 ? 'q' + (qi - 1) : 'hi', w.ans[qi] < 0) + '</div>';
   }
   if (st === 'res'){
     h += '<p class="xs" style="margin-top:22px">' + (w.kept ? 'We kept your numbers. Check them and go.' : 'Where you are starting') + '</p><h1 style="margin-top:6px">' + LEVELS[w.level][0] + '</h1><p class="lead">' + LEVELS[w.level][1] + '</p>';
     for (i = 0; i < 3; i++) h += '<button class="lv' + (w.level === i ? ' on' : '') + '" data-sa="level" data-sk="' + i + '"><span class="no"></span><span><b>' + LEVELS[i][0] + '</b><span>' + LEVELS[i][1] + '</span></span></button>';
-    return h + '<p class="xs" style="margin-top:14px">Nobody is behind. This only decides what shows up first. Change it any time in Settings.</p>' + gsNav('s1', 'Next', 'q2') + '</div>';
+    return h + '<p class="xs" style="margin-top:14px">Nobody is behind. This only decides what shows up first. Change it any time in Settings.</p>' + gsNav('goal', 'Next', 'q2') + '</div>';
+  }
+  if (st === 'goal'){
+    if (!w.goal.t) w.goal.t = gsGoalGuess(w);
+    h += '<p class="xs" style="margin-top:22px">One goal to start</p><h1 style="margin-top:6px">What do you want most this month?</h1><p class="lead">It stays on Home so you can see how close you are. Change it any time.</p>';
+    for (i = 0; i < GOALS.length; i++) h += '<button class="lv' + (w.goal.t === GOALS[i][0] ? ' on' : '') + '" data-sa="goal" data-sk="' + GOALS[i][0] + '"><span class="no"></span><span><b>' + GOALS[i][1] + '</b><span>' + GOALS[i][2] + '</span></span></button>';
+    if (w.goal.t === 'save'){
+      h += '<label class="gl">How much?</label><div class="gchips">';
+      for (i = 0; i < GSAVE.length; i++) h += '<button class="gch' + (w.goal.a === GSAVE[i] ? ' on' : '') + '" data-sa="gamt" data-sk="' + GSAVE[i] + '">$' + GSAVE[i] + '</button>';
+      h += '</div>';
+    }
+    return h + '<div class="sp"></div><button class="gb" data-sa="go" data-sk="s1">Set my goal</button><button class="gb gh" data-sa="go" data-sk="res">Back</button>' +
+      '<button class="lk" data-sa="nogoal">Skip for now</button></div>';
   }
   if (st === 's1'){
     return h + gsDots(1, 4) + '<h1>How much do you have right now?</h1><p class="lead">What is in your account today. A guess is fine. You can fix it later.</p>' +
       '<input class="gin" inputmode="decimal" autocomplete="off" placeholder="$0" aria-label="How much you have right now" value="' + esc(w.bal) + '" data-sf="bal">' +
-      gsNav('s2', 'Next', 'res') + '</div>';
+      gsNav('s2', 'Next', 'goal') + '</div>';
   }
   if (st === 's2'){
-    h += gsDots(2, 4) + '<h1>How do you get paid?</h1><div class="gchips">';
+    h += gsDots(2, 4) + gsPeekHTML(w) + '<h1>How do you get paid?</h1><div class="gchips">';
     for (i = 0; i < PAYHOW.length; i++) h += '<button class="gch' + (w.pay.how === PAYHOW[i][0] ? ' on' : '') + '" data-sa="how" data-sk="' + PAYHOW[i][0] + '">' + PAYHOW[i][1] + '</button>';
     h += '</div>';
     if (w.pay.how === 'x'){
@@ -139,7 +176,7 @@ function gsHTML(){
   }
   if (st === 's3'){
     var d = w.d;
-    h += gsDots(3, 4) + '<h1>What do you have to pay?</h1><p class="lead">Rent, phone, car, cards, loans. Add what you know. You can add the rest later.</p>';
+    h += gsDots(3, 4) + gsPeekHTML(w) + '<h1>What do you have to pay?</h1><p class="lead">Rent, phone, car, cards, loans. Add what you know. You can add the rest later.</p>';
     if (w.bills.length){
       h += '<div class="gpn">';
       for (i = 0; i < w.bills.length; i++) h += '<div class="br"><span><b>' + esc(w.bills[i].n || 'Bill') + '</b><i>' + esc(gsWhen(w.bills[i])) + '</i></span><em>' + money(Math.abs(num(w.bills[i].a))) + '</em>' +
@@ -159,7 +196,7 @@ function gsHTML(){
     return h + gsNav('s4', w.bills.length || String(d.n).trim() ? 'Next' : 'Skip for now', 's2') + '</div>';
   }
   if (st === 's4'){
-    return h + gsDots(4, 4) + '<h1>What about everything else?</h1><p class="lead">Food, gas, fun. About how much do you spend on those in a month? This keeps your plan honest.</p>' +
+    return h + gsDots(4, 4) + gsPeekHTML(w) + '<h1>What about everything else?</h1><p class="lead">Food, gas, fun. About how much do you spend on those in a month? This keeps your plan honest.</p>' +
       '<input class="gin" inputmode="decimal" autocomplete="off" placeholder="$0" aria-label="Everyday spending in a month" value="' + esc(w.every) + '" data-sf="every">' +
       '<p class="xs" style="margin-top:12px">Not sure? Leave it empty. The app learns it as you log what you spend.</p>' +
       '<div class="sp"></div><button class="gb" data-sa="finish">Show me my money</button><button class="gb gh" data-sa="go" data-sk="s3">Back</button></div>';
@@ -167,6 +204,24 @@ function gsHTML(){
   w.step = 'hi';
   return gsHTML();
 }
+/* The payoff up front: safe to spend, worked out live from the answers so far. */
+function gsPeek(w){
+  var keep = S, sy = START_YEAR, sm = START_MONTH, M = null;
+  try {
+    var w2 = clone(w);
+    if (String(w2.d.n).trim() && num(w2.d.a)) w2.bills = w2.bills.concat([w2.d]);
+    S = normalize(gsBuild(w2, todayDn())); ensureHorizon(); M = dueModel();
+  } catch (e) { M = null; }
+  S = keep; START_YEAR = sy; START_MONTH = sm;
+  return M;
+}
+function gsPeekInner(w){
+  if (!num(w.bal) && !num(w.pay.amt) && !num(w.pay.usual) && !num(w.pay.more)) return '';
+  var M = gsPeek(w);
+  if (!M || !isFinite(M.safe)) return '';
+  return '<span>Safe to spend ' + (M.nextPay ? 'until ' + shortDate(M.nextPay.dn) : 'this month') + '</span><b class="' + (M.safe < 0 ? 'out' : '') + '">' + money(M.safe) + '</b>';
+}
+function gsPeekHTML(w){ var x = gsPeekInner(w); return '<div class="gpeek' + (x ? '' : ' off') + '" id="gpeek" role="status" aria-live="polite">' + x + '</div>'; }
 function gsAddBill(){
   var w = ui.w, d = w.d, name = String(d.n).trim(), amt = Math.abs(num(d.a));
   if (!name && !amt) return true;
@@ -245,6 +300,8 @@ function gsFinish(){
   var t = todayDn();
   S = normalize(gsBuild(ui.w, t));
   ensureHorizon();
+  S.goal = gsGoalClean(ui.w.goal);
+  if (S.goal && S.goal.t === 'debt') S.goal.b = goalDebtLeft();
   hist = [];
   try { localStorage.removeItem(HIST_KEY); localStorage.removeItem(SETUP_KEY); } catch (e) {}
   ui.w = null; ui.tab = 'home'; ui.year = null; ui.more = ''; ui.msg = null;
@@ -275,6 +332,9 @@ function pubClick(e){
   }
   else if (a === 'ans'){ w.ans[clampInt(p[0], 0, 2, 0)] = clampInt(p[1], 0, 3, 0); }
   else if (a === 'level'){ w.level = clampInt(k, 0, 2, 0); }
+  else if (a === 'goal'){ w.goal.t = gsPick(GOALS, k, 'pay'); }
+  else if (a === 'gamt'){ w.goal.a = clampInt(k, 1, 1000000, 100); }
+  else if (a === 'nogoal'){ w.goal.t = 'none'; w.step = 's1'; w.err = ''; top = true; }
   else if (a === 'how'){ w.pay.how = gsPick(PAYHOW, k, '2w'); }
   else if (a === 'rep'){ w.d.rep = gsPick(BREP, k, 'm'); }
   else if (a === 'sug'){ w.d.n = k; }
@@ -299,6 +359,8 @@ function pubInput(e){
   else if (p[0] === 'pay' && Object.prototype.hasOwnProperty.call(w.pay, p[1])) w.pay[p[1]] = v;
   else if (p[0] === 'd' && Object.prototype.hasOwnProperty.call(w.d, p[1]) && p[1] !== 'debt') w.d[p[1]] = v;
   if (f !== 'code') gsSave();
+  var pk = document.getElementById('gpeek');
+  if (pk && f !== 'code'){ var x = gsPeekInner(w); pk.innerHTML = x; pk.className = 'gpeek' + (x ? '' : ' off'); }
 }
 
 /* ---------- usual month fills every month ahead ---------- */
@@ -406,7 +468,47 @@ function levelHTML(){
   return h + '</div></div>';
 }
 /* The old tip card is replaced by the tour. */
-function tipHTML(){ return ''; }
+function tipHTML(){ return goalHTML(); }
+function goalDebtLeft(){ var l = 0; for (var i = 0; i < S.debts.length; i++) l += Math.max(0, num(S.debts[i].bal)); return cents(l); }
+function goalHTML(){
+  if (!S || !S.setupDone || S.lifeActive) return '';
+  if (ui.goalEd) return goalEdHTML();
+  var g = S.goal;
+  if (!g) return '';
+  var c = S.currentMonthIdx, line = '', pct = -1, cls = '', title = '', extra = '';
+  if (g.t === 'pay'){
+    var M = dueModel(), p = M.nextPay;
+    title = 'Make it to every payday';
+    if (M.safe >= 0){ line = 'On track. ' + money(M.safe) + ' safe to spend' + (p ? ' until ' + shortDate(p.dn) : '') + '.'; cls = 'ok'; }
+    else { line = 'Short ' + money(-M.safe) + (p ? ' before ' + shortDate(p.dn) : '') + '. Check what is due first.'; cls = 'bad'; }
+  } else if (g.t === 'save'){
+    var r = calc(S)[c], up = cents(r.total - r.start), mn = meta(c).name;
+    title = 'Save ' + money(g.a) + ' this month';
+    pct = Math.max(0, Math.min(1, up / g.a));
+    if (up >= g.a){ line = 'On track. Set to end ' + mn + ' ' + money(up) + ' up.'; cls = 'ok'; }
+    else if (up >= 0) line = 'Set to end ' + mn + ' ' + money(up) + ' up. ' + money(g.a - up) + ' to go.';
+    else { line = 'Set to end ' + mn + ' ' + money(-up) + ' down. Trim a bill or spending to turn it around.'; cls = 'bad'; }
+  } else {
+    var left = goalDebtLeft();
+    title = 'Pay down my debt';
+    if (!S.debts.length){ line = 'Add your debts to track this.'; extra = '<button class="btn ghost" data-act="tab" data-key="grow">Add a debt</button>'; }
+    else if (g.b > left){ pct = Math.max(0, Math.min(1, (g.b - left) / g.b)); line = money(g.b - left) + ' paid down. ' + money(left) + ' left.'; cls = 'ok'; }
+    else line = money(left) + ' left. Extra payments on the Debt tab show how much sooner it ends.';
+  }
+  return '<div class="pn card goalc"><div class="goh"><span>Your goal</span><button class="golk" data-act="goaled">Change</button></div><h3>' + title + '</h3>' +
+    (pct >= 0 ? '<div class="gobar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct * 100) + '"><i style="width:' + Math.round(pct * 100) + '%"></i></div>' : '') +
+    '<p class="' + cls + '">' + line + '</p>' + extra + '</div>';
+}
+function goalEdHTML(){
+  var g = S.goal || { t: '', a: 100 }, h = '<div class="pn card goalc"><div class="goh"><span>Pick one goal</span></div>', i;
+  for (i = 0; i < GOALS.length; i++){ var on = g.t === GOALS[i][0]; h += '<button class="tyo' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-act="goalset" data-key="' + GOALS[i][0] + '"><u></u><span><b>' + GOALS[i][1] + '</b><i>' + GOALS[i][2] + '</i></span></button>'; }
+  if (g.t === 'save'){
+    h += '<div class="goamt">';
+    for (i = 0; i < GSAVE.length; i++) h += '<button class="' + (g.a === GSAVE[i] ? 'on' : '') + '" data-act="goalamt" data-key="' + GSAVE[i] + '">$' + GSAVE[i] + '</button>';
+    h += '</div>';
+  }
+  return h + '<div class="tbtn">' + (S.goal ? '<button class="btn ghost" data-act="goaloff">No goal</button>' : '') + '<button class="btn pri" data-act="goaled">Done</button></div></div>';
+}
 /* ---------- welcome tour: a step for each part of the app, skippable at every step ---------- */
 var TOUR = [
   ['home', 'Your money', 'This is what you have right now. Safe to spend is what is left after the bills due before payday.', '#hero', ''],
@@ -462,6 +564,14 @@ function tourMark(){
 }
 function tourEnd(){ S.tourOff = true; ui.tour = null; ui.tab = 'home'; ui.more = ''; ui.drw = false; save(); }
 function pubAct(act, key){
+  if (act === 'goaled'){ ui.goalEd = !ui.goalEd; render(); return true; }
+  if (act === 'goalset'){
+    var gt = gsPick(GOALS, key, '');
+    if (gt){ var old = S.goal; S.goal = gsGoalClean({ t: gt, a: old && old.a || 100 }); if (gt === 'debt') S.goal.b = goalDebtLeft(); record('Goal: ' + GOALS[GOALS.map(function(x){ return x[0]; }).indexOf(gt)][1]); save(); }
+    render(); return true;
+  }
+  if (act === 'goalamt'){ if (S.goal && S.goal.t === 'save'){ S.goal.a = clampInt(key, 1, 1000000, 100); record('Goal: save ' + money(S.goal.a) + ' this month'); save(); } render(); return true; }
+  if (act === 'goaloff'){ S.goal = null; ui.goalEd = false; record('Removed the goal'); save(); render(); return true; }
   if (act === 'tour'){
     if (key === 'next' && ui.tour != null && ui.tour < TOUR.length - 1) tourGo(ui.tour + 1);
     else tourEnd();
