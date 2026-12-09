@@ -79,3 +79,9 @@ Added years (V27, V28): Plan settings can add 2029 to 2031. Those months are fil
 - Split amounts are read-only in every month ahead. Change the parts instead.
 - The parts list ends with Each month $X (the monthly parts). With once parts, it also shows This month or In {Month}.
 - Activity logs the first fix: Split bills now equal their parts in every month.
+
+## V43 (Getby B13)
+- Day pickers are a real calendar of the month the bill is about: the first month from now that has the line. Sunday first, real first weekday, real month length, leap years. Arrows move through the plan's months.
+- One line under it names the weekday ("January 24 is a Sunday"). A day the month lacks moves to its last day and says so. Dots mark the other parts. Today shows in red.
+- Just once parts pick their date on the same calendar.
+- Sign-in preview lives in public/accounts.js and accounts.css. Built only with `build.py ... --accounts-preview`. Not shipped.

@@ -11,8 +11,9 @@ import json, os, re, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
+PREVIEW = '--accounts-preview' in sys.argv[3:]  # sign-in previews; never shipped
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B12'
+VERSION = 'Getby B13'
 
 
 def rep(old, new, count=1):
@@ -157,6 +158,11 @@ assert s.count('</style>\n</head>') == 1
 s = s.replace('</style>\n</head>', css + '</style>\n</head>')
 assert s.count('\nboot();\n') == 1
 s = s.replace('\nboot();\n', js + '\nboot();\n')
+if PREVIEW:
+    s = s.replace('</style>\n</head>', open(os.path.join(here, 'accounts.css'), encoding='utf-8').read() + '</style>\n</head>')
+    s = s.replace('\nboot();\n', open(os.path.join(here, 'accounts.js'), encoding='utf-8').read() + '\nboot();\n')
+    rep("  if (pubSetup(app)) return;\n", "  if (pubSetup(app)) return;\n  if (acTake(app)) return;\n")
+    rep("<title>Getby</title>", "<title>Getby sign-in preview</title>\n<meta name=\"claude:search\" content=\"A tap-through preview of sign-in for a budgeting app. Answer the first-run questions, then try the soft sign-in cards on Home and the five sign-up screens. Dark glass phone app look. Nothing connects to the internet.\">")
 
 rep("  module.exports = {\n", "  module.exports = {\n    gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,\n")
 
