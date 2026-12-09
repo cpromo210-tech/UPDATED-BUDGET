@@ -6,7 +6,7 @@ Before any UI work, load the `frontend-design` skill (also `impeccable`, `ui-ux-
 1. One self-contained `index.html`. No build step, no network requests, fonts embedded. Works offline.
 2. The owner's data lives on his phone in localStorage. Keys never change: `niw_tracker_autosave_v1` (data), `niw_tracker_prefs_v1` (looks), `niw_tracker_history_v1` (activity).
 3. `load()` accepts any older save and migrates it through `normalize()`. Never discard a save.
-4. Any change to saved numbers is a new one-time migration in `normalize()`, guarded by a flag (`fix14` is the latest, V37; looks moved once with `ccv`, then to Black glass with `ogv`, both in prefs). Bump `DATA_VERSION`.
+4. Any change to saved numbers is a new one-time migration in `normalize()`, guarded by a flag (`fix15` is the latest, V38; looks moved once with `ccv`, then to Black glass with `ogv`, both in prefs). Bump `DATA_VERSION`.
 5. No `window.confirm`, `alert` or `prompt`. iOS home-screen apps block them. Use the in-page two-tap confirm (`twoTap`).
 6. Balance math: month total = previous total + income - bills - spending. Sealed months use `monthOverrides`.
 7. Test before every push: node tests against the latest backup code, plus Playwright screenshots of every tab at 390px wide. Never push with a failing test.

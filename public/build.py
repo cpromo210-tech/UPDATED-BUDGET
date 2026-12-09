@@ -12,7 +12,7 @@ import json, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B7'
+VERSION = 'Getby B8'
 
 
 def rep(old, new, count=1):
@@ -112,8 +112,8 @@ rep("a: cents(amt), done: true }); ui.quick = ''; ui.cat = ''; ui.kp = false;",
     "a: cents(amt), done: true }); pubEat(c, 'income', amt); ui.quick = ''; ui.cat = ''; ui.kp = false;")
 rep("S.discretionary[c] = cents(num(S.discretionary[c]) + amt); ui.quick = ''; ui.kp = false;",
     "S.discretionary[c] = cents(num(S.discretionary[c]) + amt); pubEat(c, 'bills', amt); ui.quick = ''; ui.kp = false;")
-rep("      if (arr[i].done || dnOfIso(arr[i].on) != null) continue;\n      var r = S.due[ruleKey(arr[i].n, false)];",
-    "      if (arr[i].done || dnOfIso(arr[i].on) != null || pubLoose(arr[i])) continue;\n      var r = S.due[ruleKey(arr[i].n, false)];")
+rep("      if (arr[i].done || billOn(arr[i], cur) != null) continue;\n      var r = S.due[ruleKey(arr[i].n, false)];",
+    "      if (arr[i].done || billOn(arr[i], cur) != null || pubLoose(arr[i])) continue;\n      var r = S.due[ruleKey(arr[i].n, false)];")
 
 # ---- 8. levels: Debt tab for Stay afloat, Wealth above it; level page in Settings ----
 rep("{ id: 'grow', label: 'Wealth' }", "{ id: 'grow', label: S.level === 0 ? 'Debt' : 'Wealth' }")

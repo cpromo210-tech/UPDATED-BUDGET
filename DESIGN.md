@@ -48,3 +48,6 @@ Added years (V27, V28): Plan settings can add 2029 to 2031. Those months are fil
 
 ## V37
 - One time (`fix14`, private only): if Subs+Apple is not a split, or the paycheck does not repeat, they go back to the split and every-2-weeks schedule.
+
+## V38 (Getby B8)
+- A bill split into parts always uses the parts dates. A one-line date on a split bill is ignored and refused (`billOn`). One time (`fix15`): one-line dates on split bills in this month and later are dropped.
