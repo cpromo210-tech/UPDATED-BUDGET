@@ -523,6 +523,34 @@ html[data-style="c"]{--disp:"NIW Instrument",-apple-system,BlinkMacSystemFont,sy
 html[data-style="c"] body{background:radial-gradient(100% 46% at 50% -6%,rgba(222,198,160,.2),rgba(222,198,160,0) 70%),#0a0806 fixed}
 html[data-style="c"] #stars{display:none}
 .pn .chips{flex-wrap:wrap}
+/* V31: big balance on Home with a short snapshot, a tab for this month, a spending ring */
+.tiles.two{grid-template-columns:1fr 1fr}
+button.tile{text-align:left;color:inherit;font:inherit;width:100%}
+.tile em{display:block;font-style:normal;font-size:12.5px;color:var(--mute);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiles.two .tile{padding:14px 14px 13px}.tiles.two .tile b{font-size:25px}
+.dn{display:flex;gap:16px;align-items:center;margin:10px 0 6px}
+.dw{position:relative;width:112px;height:112px;flex:none}
+.dw svg{width:112px;height:112px;transform:rotate(-90deg);display:block}
+.dw circle{fill:none;stroke-width:5}
+.dn.go circle.sg{animation:dnin .7s cubic-bezier(.23,1,.32,1) both}
+@keyframes dnin{from{stroke-dasharray:0 100}}
+.dc{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dc b{font-size:18px;font-weight:700;letter-spacing:-.02em}.dc i{font-style:normal;font-size:11px;color:var(--mute);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dn .dl{flex:1;min-width:0}
+.dn .lr{display:flex;align-items:center;gap:8px;min-height:26px;font-size:14px}
+.dn .lr i{width:9px;height:9px;border-radius:50%;flex:none}
+.dn .lr span{flex:1;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dn .lr b{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:600}
+@media (prefers-reduced-motion:reduce){.dn.go circle.sg{animation:none}}
+#nav button span{white-space:nowrap}
+html[data-style="o"][data-tab="home"]{--heroH:262px}
+html[data-style="o"][data-tab="home"] #hero:not(.mini) .bal{font-size:112px;line-height:.9;margin-top:42px}
+html[data-style="o"][data-tab="home"] #hero:not(.mini) .bal[data-len="m"]{font-size:86px;margin-top:54px}
+html[data-style="o"][data-tab="home"] #hero:not(.mini) .bal[data-len="l"]{font-size:66px;margin-top:64px}
+html[data-style="o"][data-tab="home"] #hero:not(.mini) .hc{margin-top:22px}
+html[data-style="o"][data-tab="home"] .hin:before{width:270px;height:230px;margin-left:-135px;top:calc(var(--st) + 28px)}
+html[data-style="o"] .bal sup{font-size:.42em;vertical-align:.95em;font-weight:600;margin-right:2px;letter-spacing:0}
+html[data-style="o"] .bal small{font-size:.36em;font-weight:600;letter-spacing:0;margin-left:1px;opacity:.8}
 /* Set dates: one short row per bill, tap to open */
 .rcc{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 16px;min-height:60px}
 .rcc .rn{flex:1;min-width:0}.rcc .rn b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}.rcc .rn i{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:2px}
@@ -669,7 +697,7 @@ button.dl.pp:after{left:-10px;right:0}
 'use strict';
 var STORAGE_KEY = 'niw_tracker_autosave_v1';
 var PREFS_KEY = 'niw_tracker_prefs_v1';
-var DATA_VERSION = '2026-12-V30';
+var DATA_VERSION = '2026-12-V31';
 var START_YEAR = 2026, START_MONTH = 6; // July 2026, zero-based month
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":1548,"months":[{"income":[{"n":"Paycheck 1","a":1397,"done":true},{"n":"New item","a":30,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":10,"done":true},{"n":"New item","a":120,"done":true}],"bills":[{"n":"Phone (intl+late)","a":258,"done":true},{"n":"Insurance","a":267,"done":true},{"n":"Car","a":610,"done":true},{"n":"Misc","a":40,"done":true},{"n":"CC payoff","a":144,"done":true},{"n":"cashapp","a":60,"done":true},{"n":"New item","a":430,"done":true},{"n":"New item","a":327,"done":true},{"n":"Fun","a":250,"done":true},{"n":"movie tickets ","a":40,"done":true},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":700,"done":true},{"n":"Paycheck 2","a":1369,"done":true},{"n":"New item","a":500,"done":true},{"n":"New item","a":10,"done":true},{"n":"gma ","a":50,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":90,"done":true},{"n":"New item","a":50,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":75,"done":true},{"n":"New item","a":75,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":30,"done":true},{"n":"New item","a":75,"done":true},{"n":"New item","a":30,"done":true}],"bills":[{"n":"Phone 30","a":134,"done":true},{"n":"Insurance 30","a":241,"done":true},{"n":"Car 20 ","a":605,"done":true},{"n":"Kikoff (last) 16","a":70,"done":true},{"n":"Klarna  20","a":23,"done":true},{"n":"Affirm","a":24,"done":true},{"n":"CC 20th","a":50,"done":true},{"n":"New item","a":475,"done":true},{"n":"27th","a":41,"done":true},{"n":"New item","a":10,"done":true},{"n":"New item","a":475,"done":true},{"n":"14","a":46,"done":true},{"n":"New item","a":26,"done":true},{"n":"New item","a":50,"done":true},{"n":"Gas","a":250,"done":true},{"n":"Fun","a":250,"done":true},{"n":"New item","a":250,"done":true},{"n":"18 and 21st ","a":19,"done":true},{"n":"i’m New item 26th ","a":20,"done":true},{"n":"New item","a":225,"done":true},{"n":"New item","a":300,"done":true}]},{"income":[{"n":"Paycheck 1","a":1000,"done":true},{"n":"the most Paycheck 2","a":1300,"done":true},{"n":"New item","a":50,"done":true},{"n":"New item","a":20,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":60,"done":true},{"n":"New item","a":400,"done":true},{"n":"New item","a":110,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true},{"n":"New itemi","a":275,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":60,"done":true},{"n":"the New item","a":70,"done":true},{"n":"New item","a":90,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":100,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":70,"done":true}],"bills":[{"n":"Car 18","a":605,"done":true},{"n":"Subs+Apple","a":25,"done":true},{"n":"Klarna 15","a":20,"done":true},{"n":"Affirm 14","a":24,"done":true},{"n":"cap one cc 27","a":25,"done":true},{"n":"New item","a":60,"done":true},{"n":"brake job","a":150,"done":true},{"n":"New item","a":150,"done":true},{"n":"brake parts ","a":235,"done":true},{"n":"TAB","a":300,"done":true},{"n":"Fun","a":111,"done":true},{"n":"tab","a":200,"done":true},{"n":"New item","a":475,"done":true},{"n":"i’m New item","a":475,"done":true},{"n":"New item","a":475,"done":true},{"n":"New item","a":143,"done":true},{"n":"Gas","a":0}]},{"income":[{"n":"Paycheck 1","a":1326,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":50,"done":true},{"n":"New it ","a":1272,"done":true},{"n":"New item","a":70,"done":true},{"n":"New item","a":295,"done":true},{"n":"New itemv","a":702,"done":true},{"n":"New item","a":70,"done":true}],"bills":[{"n":"Phonet","a":143,"done":true},{"n":"20th","a":605,"done":true},{"n":"Affirm","a":40,"done":true},{"n":"New item19,20,27","a":56,"done":true},{"n":"insurance asap by 10th","a":256,"done":true},{"n":"overdfat 3 weeks !","a":264,"done":true},{"n":"New item","a":475,"done":true},{"n":"New item","a":12,"done":true},{"n":"New item","a":46,"done":true},{"n":"New item","a":64,"done":true},{"n":"New item","a":260,"done":true},{"n":"New item","a":136,"done":true},{"n":"New item","a":15,"done":true},{"n":"Gas","a":50,"done":true},{"n":"Fun","a":250,"done":true},{"n":"New item","a":76,"done":true}]},{"income":[{"n":"Paycheck 1","a":894,"done":true},{"n":"Paycheck 2","a":870,"done":true},{"n":"New item","a":50,"done":true},{"n":"New item","a":919,"done":true},{"n":"New item","a":363,"done":true},{"n":"New item","a":200,"done":true},{"n":"New item","a":200,"done":true},{"n":"New item","a":200,"done":true},{"n":"New item","a":200,"done":true},{"n":"New item","a":280,"done":true},{"n":"New item","a":174,"done":true}],"bills":[{"n":"Phone 30","a":143,"done":true},{"n":"Car","a":40,"done":true},{"n":"Affirm 26 ","a":19,"done":true},{"n":"Gas ","a":40,"done":true},{"n":"New item27 ","a":77,"done":true},{"n":"New item","a":11,"done":true},{"n":"Fun","a":25,"done":true},{"n":"nov 13","a":46,"done":true},{"n":"New item","a":244,"done":true},{"n":"New item","a":108,"done":true},{"n":"New item","a":260,"done":true},{"n":"New item","a":260,"done":true},{"n":"tire","a":153,"done":true},{"n":"New item","a":260,"done":true},{"n":"New item","a":244,"done":true}]},{"income":[{"n":"Paycheck 1","a":1369,"done":false},{"n":"Paycheck 2","a":903,"done":false},{"n":"New item","a":100,"done":true},{"n":"Mariah 1","a":200,"done":false},{"n":"Mariah 2","a":200,"done":false},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200,"done":false},{"n":"Mariah 5","a":200,"done":true},{"n":"New item","a":70,"done":true}],"bills":[{"n":"Phone","a":134,"done":false},{"n":"Car","a":605,"done":true},{"n":"Hair","a":50,"done":false},{"n":"Subs+Apple","a":75,"done":false},{"n":"Affirm","a":40,"done":false},{"n":"Gas","a":150},{"n":"Credit cards","a":112,"done":false},{"n":"Insurance","a":243},{"n":"Collection","a":46,"done":false},{"n":"BNPL","a":87,"done":false},{"n":"New item","a":270,"done":true},{"n":"New item","a":260,"done":true}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200},{"n":"Mariah 5","a":200},{"n":"New item","a":50}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Subs+Apple","a":65},{"n":"Hair","a":110},{"n":"Gas","a":240},{"n":"Fun affrid  ","a":57},{"n":"Collection","a":46},{"n":"cc pay off","a":613},{"n":"cashapp borrow fee","a":30},{"n":"BNPL","a":54},{"n":"New item","a":260}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200},{"n":"New item","a":50}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240},{"n":"New item","a":46},{"n":"New item","a":641},{"n":"New item","a":112}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":50},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Paycheck 3","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200},{"n":"Mariah 5","a":200},{"n":"New item","a":50},{"n":"New item","a":6038},{"n":"New item","a":1000}],"bills":[{"n":"Insurance","a":244},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240},{"n":"New item","a":5000}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200},{"n":"New item","a":50}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200},{"n":"Mariah 5","a":200}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":400},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200}],"bills":[{"n":"Insurance","a":244},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200}],"bills":[{"n":"Insurance","a":244},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Paycheck 3","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200},{"n":"Mariah 5","a":200},{"n":"New item","a":1000},{"n":"New item","a":50}],"bills":[{"n":"Insurance","a":243},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":120},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Child support","a":450},{"n":"Gas","a":250},{"n":"New item","a":50},{"n":"New item","a":2500}]},{"income":[{"n":"Paycheck 1","a":1550},{"n":"Paycheck 2","a":1550},{"n":"Mariah 1","a":200},{"n":"Mariah 2","a":200},{"n":"Mariah 3","a":200},{"n":"Mariah 4","a":200},{"n":"Mariah 5","a":200},{"n":"New item","a":50}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":605},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":400},{"n":"Gas","a":240}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":12000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2085},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075},{"n":"New item","a":2075},{"n":"New item","a":2300}],"bills":[{"n":"Insurance","a":273},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":240},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":1000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":0}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":1000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":1000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075},{"n":"New item","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":1000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":273},{"n":"Car","a":1000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"Fun","a":200}]},{"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075}],"bills":[{"n":"Insurance","a":240},{"n":"Car","a":1000},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Gas","a":240},{"n":"Fun","a":200},{"n":"New item","a":400}]}],"discretionary":[909,0,1192,996,1563,59,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"monthOverrides":[30,598,258,369,1382,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"closedMonths":[true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],"hiddenTabs":[false,false,false],"currentMonthIdx":5,"openMonth":-1,"phase":0,"efTarget":3000,"plasma2":false,"jewelry":false,"lifeActive":false,"lifeMonthLabel":"January 2029","life":{"checking":950,"savings":0,"investments":0,"income":[{"n":"Paycheck 1","a":2075},{"n":"Paycheck 2","a":2075},{"n":"Side income","a":290},{"n":"New item","a":600}],"bills":[{"n":"Insurance","a":240},{"n":"Phone","a":134},{"n":"Student loans","a":390},{"n":"Subs+Apple","a":62},{"n":"Hair","a":110},{"n":"Child support","a":450},{"n":"Gas","a":240},{"n":"New item","a":1000},{"n":"New item","a":100},{"n":"New item","a":500},{"n":"New item","a":200},{"n":"New item","a":200}],"disc":0,"history":[],"efGoal":9000},"__v":"2026-12-V5","due":{"car":{"t":"d","d":2},"phone":{"t":"d","d":30},"insurance":{"t":"d","d":30},"collection":{"t":"d","d":11},"credit cards":{"t":"p","parts":[{"n":"Card","a":25,"o":false,"d":19,"on":""},{"n":"Card","a":62,"o":false,"d":20,"on":""},{"n":"Card","a":25,"o":false,"d":27,"on":""}],"pd":{}},"subs+apple":{"t":"p","parts":[{"n":"Amazon Prime","a":15,"o":false,"d":12,"on":""},{"n":"Amazon","a":5,"o":false,"d":12,"on":""},{"n":"Microsoft","a":10,"o":false,"d":12,"on":""},{"n":"YouTube Music","a":17,"o":false,"d":21,"on":""},{"n":"Amazon","a":13,"o":false,"d":23,"on":""},{"n":"Disney+","a":23,"o":false,"d":24,"on":""}],"pd":{}},"bnpl":{"t":"p","parts":[{"n":"Cash App","a":25,"o":true,"d":null,"on":"2026-12-05"},{"n":"Klarna","a":10.4,"o":true,"d":null,"on":"2026-12-11"},{"n":"Cash App","a":32,"o":true,"d":null,"on":"2026-12-13"},{"n":"Klarna","a":9.43,"o":true,"d":null,"on":"2026-12-18"},{"n":"Klarna","a":10.4,"o":true,"d":null,"on":"2026-12-25"},{"n":"Cash App","a":25,"o":true,"d":null,"on":"2027-01-05"}],"pd":{}},"affirm":{"t":"p","parts":[{"n":"Affirm","a":40,"o":true,"d":null,"on":"2026-12-22"}],"pd":{}},"gas":{"t":"w","w":1,"lp":"","a":50},"+paycheck":{"t":"w","w":2,"lp":"2026-12-11","a":0},"+mariah":{"t":"w","w":1,"lp":"2026-12-11","a":0}},"seedDue":2,"debts":[],"goals":[],"assets":[{"n":"","a":0,"add":0,"k":"c"}],"holds":[],"extra":0,"nwHist":[],"spend":[{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}]};
@@ -1155,7 +1183,7 @@ function syncLife(){
     if (i <= S.currentMonthIdx || S.closedMonths[i]){ S.autoM[i] = false; continue; }
     var sig = mSig(S.months[i]);
     if (sig !== old && sig !== now){ S.autoM[i] = false; continue; }
-    if (sig !== now) S.months[i] = lifeMonth();
+    if (sig !== now) S.months[i] = lifeMonth(i);
   }
   S.lifeSig = now;
 }
@@ -1384,8 +1412,8 @@ function commitDesc(key){
   if (p[0] === 'lifenow') return 'Switched to Life';
   if (p[0] === 'lifeback') return 'Went back to the plan';
   if (p[0] === 'import') return 'Restored from a backup code';
-  if (p[0] === 'addyear') return 'Added ' + meta(S.months.length).y + ' to the plan from the Life month';
-  if (p[0] === 'refill') return 'Refilled the added years from the Life month';
+  if (p[0] === 'addyear') return 'Added ' + meta(S.months.length).y + ' to the plan from my usual month';
+  if (p[0] === 'refill') return 'Refilled the added years from my usual month';
   if (p[0] === 'reset') return 'Reset to the built-in numbers';
   if (p[0] === 'hrestore'){ e = findHist(p[1]); return e ? 'Undo: went back to before "' + e.d + '"' : ''; }
   return '';
@@ -1594,11 +1622,11 @@ function commit(key){
       ui.msg = { where: 'import', text: e.message };
     }
   } else if (p[0] === 'addyear'){
-    if (S.months.length < BASE_COUNT + 36){ var ay = meta(S.months.length).y; syncLife(); if (!Array.isArray(S.autoM)) S.autoM = []; for (var am = 0; am < 12; am++){ S.months.push(lifeMonth()); S.autoM[S.months.length - 1] = true; } S.lifeSig = mSig(S.life); if (!S.lifeActive) S.lifeMonthLabel = meta(S.months.length).label; S = normalize(S); ui.year = ay; ui.msg = { where: 'addyear', ok: true, text: 'Added ' + ay + '. It is on the Plan tab now.' }; }
+    if (S.months.length < maxMonths()){ var ay = meta(S.months.length).y; syncLife(); if (!Array.isArray(S.autoM)) S.autoM = []; for (var am = 0; am < 12 && S.months.length < maxMonths(); am++){ S.months.push(lifeMonth(S.months.length)); S.autoM[S.months.length - 1] = true; } S.lifeSig = mSig(S.life); if (!S.lifeActive) S.lifeMonthLabel = meta(S.months.length).label; S = normalize(S); ui.year = ay; ui.msg = { where: 'addyear', ok: true, text: 'Added ' + ay + '. It is on the Plan tab now.' }; }
   } else if (p[0] === 'refill'){
-    for (var rf = BASE_COUNT; rf < S.months.length; rf++) if (rf > S.currentMonthIdx && !S.closedMonths[rf]){ S.months[rf] = lifeMonth(); if (!Array.isArray(S.autoM)) S.autoM = []; S.autoM[rf] = true; }
+    for (var rf = syncFrom(); rf < S.months.length; rf++) if (rf > S.currentMonthIdx && !S.closedMonths[rf]){ S.months[rf] = lifeMonth(rf); if (!Array.isArray(S.autoM)) S.autoM = []; S.autoM[rf] = true; }
     S.lifeSig = mSig(S.life);
-    S = normalize(S); ui.msg = { where: 'addyear', ok: true, text: 'The added years now match your Life month.' };
+    S = normalize(S); ui.msg = { where: 'addyear', ok: true, text: 'The added years now match your usual month.' };
   } else if (p[0] === 'reset'){
     S = clone(DEFAULTS);
     ui.msg = { where: 'reset', ok: true, text: 'Reset to the built-in numbers.' };
@@ -2255,43 +2283,50 @@ function homeWidgetsHTML(){
       '<div class="hwx"><span>Today ' + money(M.live) + '</span><span>' + MON3[mt.m] + ' ' + dimOf(mt.y, mt.m) + ' ' + money(run) + '</span></div></div>';
   }
   if (rows) h += '<button class="pn card hw" data-act="tab" data-key="due"><h3>Next ' + n + ' bill' + (n === 1 ? '' : 's') + '</h3>' + rows + '</button>';
-  var inc = S.months[c].income, bl = S.months[c].bills, inDone = 0, inAll = 0, outDone = Math.max(0, num(S.discretionary[c])) + paidParts(S, c), outAll = Math.max(0, num(S.discretionary[c]));
+  h += soFarHTML(c, false);
+  return h;
+}
+function soFarHTML(c, tap){
+  var inc = S.months[c].income, bl = S.months[c].bills, inDone = 0, inAll = 0, outDone = Math.max(0, num(S.discretionary[c])) + paidParts(S, c), outAll = Math.max(0, num(S.discretionary[c])), i;
   for (i = 0; i < inc.length; i++){ inAll += num(inc[i].a); if (inc[i].done) inDone += num(inc[i].a); }
   for (i = 0; i < bl.length; i++){ outAll += num(bl[i].a); if (bl[i].done) outDone += num(bl[i].a); }
   var pc = function(a, b){ return b > 0 ? Math.max(0, Math.min(100, a / b * 100)).toFixed(0) : 0; };
-  h += '<div class="pn card hw"><h3>' + meta(c).name + ' so far</h3>' +
+  return (tap ? '<button class="pn card hw" data-act="tab" data-key="month">' : '<div class="pn card hw">') + '<h3>' + meta(c).name + ' so far' + (tap ? '<b class="tot">ends at <span data-k="m.end"></span></b>' : '') + '</h3>' +
     '<div class="hwb"><span>Money in</span><b>' + money(inDone) + ' of ' + money(inAll) + '</b></div><div class="hwbar in"><u style="width:' + pc(inDone, inAll) + '%"></u></div>' +
-    '<div class="hwb"><span>Bills and spending</span><b>' + money(outDone) + ' of ' + money(outAll) + '</b></div><div class="hwbar out"><u style="width:' + pc(outDone, outAll) + '%"></u></div></div>';
-  var last = r.length - 1, hi = 1, pts = '';
-  if (last > c + 1){
-    for (i = c; i <= last; i++) hi = Math.max(hi, r[i].total);
-    for (i = c; i <= last; i++) pts += (i > c ? ' ' : '') + ((i - c) / (last - c) * 300).toFixed(1) + ',' + (62 - Math.max(0, r[i].total) / hi * 56).toFixed(1);
-    h += '<button class="pn card hw" data-act="tab" data-key="plan"><h3>Road to ' + meta(last).label + '<b class="tot">' + money(r[last].total) + '</b></h3>' +
-      '<svg class="hwc" viewBox="0 0 300 66" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '"/></svg>' +
-      '<div class="hwx"><span>' + meta(c).label + '</span><span>Month by month in Plan</span></div></button>';
+    '<div class="hwb"><span>Bills and spending</span><b>' + money(outDone) + ' of ' + money(outAll) + '</b></div><div class="hwbar out"><u style="width:' + pc(outDone, outAll) + '%"></u></div>' + (tap ? '</button>' : '</div>');
+}
+function roadHTML(){
+  var r = calc(S), c = S.currentMonthIdx, last = r.length - 1, hi = 1, pts = '', i;
+  if (last <= c + 1) return '';
+  for (i = c; i <= last; i++) hi = Math.max(hi, r[i].total);
+  for (i = c; i <= last; i++) pts += (i > c ? ' ' : '') + ((i - c) / (last - c) * 300).toFixed(1) + ',' + (62 - Math.max(0, r[i].total) / hi * 56).toFixed(1);
+  return '<button class="pn card hw" data-act="tab" data-key="plan"><h3>Road to ' + meta(last).label + '<b class="tot">' + money(r[last].total) + '</b></h3>' +
+    '<svg class="hwc" viewBox="0 0 300 66" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '"/></svg>' +
+    '<div class="hwx"><span>' + meta(c).label + '</span><span>Month by month in Plan</span></div></button>';
+}
+var RING = ['#ff8a93', '#ffb86b', '#ffe08a', '#8fe0a8', '#8fd0ff', '#b79bff'];
+function spendRingHTML(c){
+  var sp = S.spend[c] || {}, tot = Math.max(0, cents(S.discretionary[c])), known = 0, parts = [], k, segs = '', rows = '', cum = 0;
+  for (k = 0; k < CATS.length; k++){ var a = num(sp[CATS[k]]); if (a > 0){ known += a; parts.push([CATS[k], a, RING[k % RING.length]]); } }
+  if (tot - known > 0.005) parts.push(['No category', cents(tot - known), '#8e8e93']);
+  parts.sort(function(x, y){ return y[1] - x[1]; });
+  for (k = 0; k < parts.length; k++){
+    var pct = tot ? parts[k][1] / tot * 100 : 0;
+    segs += '<circle class="sg" cx="21" cy="21" r="15.915" stroke="' + parts[k][2] + '" stroke-dashoffset="' + (-cum).toFixed(2) + '" style="stroke-dasharray:' + pct.toFixed(2) + ' ' + (100 - pct).toFixed(2) + ';animation-delay:' + (k * 60) + 'ms"/>';
+    rows += '<div class="lr"><i style="background:' + parts[k][2] + '"></i><span>' + parts[k][0] + '</span><b>' + money(parts[k][1]) + '</b></div>';
+    cum += pct;
   }
-  return h;
+  return '<div class="pn card hw"><h3>Where it went<b class="out" data-k="xstat"></b></h3><div class="dn' + (ui.anim ? ' go' : '') + '"><div class="dw"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.915" stroke="rgba(255,255,255,.08)"/>' + segs + '</svg>' +
+    '<div class="dc"><b>' + (parts.length ? Math.round(parts[0][1] / tot * 100) + '%' : '$0') + '</b><i>' + (parts.length ? parts[0][0] : 'logged') + '</i></div></div>' +
+    '<div class="dl">' + (rows || '<p class="xnote" style="margin:0">Nothing logged this month yet.</p>') + '</div></div>' +
+    '<p class="xnote">Tap the plus button to log what you spend, or money you get.</p></div>';
 }
 function quickHTML(){
   var c = S.currentMonthIdx;
   if (S.closedMonths[c]) return '';
   var h = '<div class="tiles"><div class="tile"><span>Still coming</span><b class="in" data-k="m.in"></b></div>' +
     '<div class="tile"><span>Still to pay</span><b class="out" data-k="m.out"></b></div>' +
-    '<div class="tile"><span>Ends at</span><b class="tot" data-k="m.end"></b></div></div>' + nextStripHTML() + homeWidgetsHTML() +
-    '<div class="pn card"><h3>Log spending</h3>' +
-    '<div class="quick"><input class="f am" type="text" inputmode="decimal" value="' + esc(ui.quick) + '" data-f="ui.quick" placeholder="Amount" autocomplete="off">' +
-    '<button class="btn bout" data-act="quick" data-key="spend">Log spend</button></div><div class="cats">';
-  for (var k = 0; k < CATS.length; k++) h += '<button class="' + (ui.cat === CATS[k] ? 'on' : '') + '" data-act="cat" data-key="' + CATS[k] + '">' + CATS[k] + '</button>';
-  h += '</div><div class="kv"><span>Logged this month</span><b class="out" data-k="xstat"></b></div>';
-  var sp = S.spend[c] || {}, tot = Math.max(0, cents(S.discretionary[c])), known = 0, rows = '';
-  for (k = 0; k < CATS.length; k++){
-    var a = num(sp[CATS[k]]);
-    if (!a) continue;
-    known += a;
-    rows += '<div class="cb"><span>' + CATS[k] + '</span><i><u style="width:' + (tot ? Math.min(100, a / tot * 100) : 0) + '%"></u></i><b>' + money(a) + '</b></div>';
-  }
-  if (rows && tot - known > 0.005) rows += '<div class="cb"><span>No category</span><i><u style="width:' + Math.min(100, (tot - known) / tot * 100) + '%"></u></i><b>' + money(tot - known) + '</b></div>';
-  h += rows + '<p class="xnote">Pick a category before you tap, or skip it. Money you get goes in Money in as a line you check off.</p></div>';
+    '<div class="tile"><span>Ends at</span><b class="tot" data-k="m.end"></b></div></div>' + nextStripHTML() + homeWidgetsHTML() + spendRingHTML(c);
   return h;
 }
 function nextStripHTML(){
@@ -2470,7 +2505,7 @@ function dueHTML(){
   for (i = 0; i < M.names.bills.length; i++) ui.rl.push(M.names.bills[i].key);
   for (i = 0; i < M.names.inc.length; i++) ui.rl.push(M.names.inc[i].key);
   if (ui.dseg !== 'cal' && ui.dseg !== 'set') ui.dseg = 'up';
-  var h = '<div class="yhead"><span class="yy">Due</span><span class="chips">' + (M.late ? '<span class="chip late">' + M.late + ' late</span>' : '') +
+  var h = '<div class="yhead"><span class="yy">Bills</span><span class="chips">' + (M.late ? '<span class="chip late">' + M.late + ' late</span>' : '') +
     '<span class="chip ' + (M.soon ? 'am' : 'dim') + '">' + M.soon + ' this week</span></span></div>';
   var till = M.nextPay ? 'Until ' + esc(M.nextPay.n) + ' lands ' + shortDate(M.nextPay.dn) : 'Through ' + shortDate(M.horizon) + '. No payday dates set.';
   h += '<div class="pn card safe"><h3>Safe to spend</h3><div class="big' + (M.safe < 0 ? ' neg' : '') + '">' + money(M.safe) + '</div><div class="till">' + till + '</div>' +
@@ -2497,6 +2532,21 @@ function segHTML(act, cur, items){
 }
 function homeHTML(){
   if (S.lifeActive) return lifeHTML();
+  var c = S.currentMonthIdx, M = dueModel(), t = M.today, i, nx = null, pay = M.nextPay;
+  for (i = 0; i < M.ev.length; i++) if (!M.ev[i].inc && !M.ev[i].paid){ nx = M.ev[i]; break; }
+  var h = '<div class="tiles two"><button class="tile" data-act="tab" data-key="due"><span>Safe to spend</span><b class="' + (M.safe < 0 ? 'out' : 'tot') + '">' + money(M.safe) + '</b><em>' +
+    (pay ? 'until ' + esc(pay.n) + ' lands' : 'through ' + shortDate(M.horizon)) + '</em></button>';
+  if (pay){ var dl = Math.max(0, pay.dn - t); h += '<button class="tile" data-act="tab" data-key="month"><span>Next money in</span><b class="in">+' + money(pay.a) + '</b><em>' + (dl === 0 ? 'today' : 'in ' + dl + ' day' + (dl === 1 ? '' : 's')) + ', ' + shortDate(pay.dn) + '</em></button>'; }
+  else h += '<button class="tile" data-act="goset"><span>Next money in</span><b>No date</b><em>Set a payday date</em></button>';
+  h += '</div>';
+  if (!M.rules) h += '<button class="nx" data-act="goset"><span class="nxl"><i>Due dates</i><b>Add your bill due dates</b></span><span class="nxr"><i>Set up</i></span></button>';
+  else { var st = nx ? evStatus(nx, t) : 'later';
+    h += '<button class="nx ' + st + '" data-act="tab" data-key="due"><span class="nxl"><i>Next bill</i><b>' + (nx ? esc(nx.n) + ' &middot; ' + shortDate(nx.dn) : 'Nothing dated is unpaid') + '</b>' + (nx ? '<em>' + esc(evWords(nx, t)) + '</em>' : '') + '</span>' +
+      '<span class="nxr">' + (nx ? '<i>Amount</i><b style="color:var(--out)">\u2212' + money(nx.a) + '</b>' : '') + '</span></button>'; }
+  return h + soFarHTML(c, true) + roadHTML();
+}
+function monthTabHTML(){
+  if (S.lifeActive) return lifeHTML();
   var c = S.currentMonthIdx;
   return '<div class="yhead"><span class="yy">' + meta(c).name + '</span><span class="lg"><span class="lbl in">In</span><span class="lbl out">Out</span><span class="lbl tot">Balance</span></span></div>' +
     quickHTML() + monthHTML(c);
@@ -2505,7 +2555,7 @@ function planHTML(){
   var ys = planYears(), items = [], k;
   if (ui.year !== 'life' && ys.indexOf(+ui.year) < 0) ui.year = ys.indexOf(meta(S.currentMonthIdx).y) >= 0 ? meta(S.currentMonthIdx).y : (ys.length ? ys[0] : 'life');
   for (k = 0; k < ys.length; k++) items.push([ys[k], String(ys[k])]);
-  items.push(['life', 'Life']);
+  items.push(['life', S.lifeActive ? 'Life' : 'Usual']);
   var h = '<div class="yhead"><span class="yy">Plan</span><span class="lg"><span class="lbl in">In</span><span class="lbl out">Out</span><span class="lbl tot">Balance</span></span></div>' +
     segHTML('year', ui.year, items);
   if (ui.year === 'life') return h + lifeHTML();
@@ -2568,7 +2618,7 @@ function growHTML(){
     '<label class="mvr"><span>From</span><select class="f sel" data-sel="mfrom">' + opts(ui.mfrom) + '</select></label>' +
     '<label class="mvr"><span>To</span><select class="f sel" data-sel="mto">' + opts(ui.mto) + '</select></label>' +
     '<button class="btn pri" data-act="move">Move ' + (num(ui.mv) ? money(Math.abs(num(ui.mv))) : 'money') + '</button>' + msgHTML('move') +
-    '<p class="xnote">Money that leaves checking shows up in this month on Home as a checked line, so your balance and the plan both drop by that amount. ' +
+    '<p class="xnote">Money that leaves checking shows up in this month as a checked line, so your balance and the plan both drop by that amount. ' +
     'To invest, move it to Roth IRA, cash first, then from there to Index funds when you buy.</p></div>';
   h += '<div class="pn card gw"><h3>Growth</h3><div class="seg3 main" style="grid-template-columns:repeat(' + HORIZONS.length + ',1fr)">';
   for (k = 0; k < HORIZONS.length; k++) h += '<button class="' + (S.hz === HORIZONS[k] ? 'on' : '') + '" data-act="hz" data-key="' + HORIZONS[k] + '">' + HORIZONS[k] + (HORIZONS[k] === 1 ? ' year' : ' years') + '</button>';
@@ -2655,7 +2705,7 @@ function importHTML(){
   return h + '</div>';
 }
 function subHead(title, chip){
-  return '<button class="bk" data-act="more" data-key=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>More</button>' +
+  return '<button class="bk" data-act="more" data-key=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Settings</button>' +
     '<div class="yhead"><span class="yy">' + title + '</span>' + (chip ? '<span class="chip dim">' + chip + '</span>' : '') + '</div>';
 }
 function moreHTML(){
@@ -2672,7 +2722,7 @@ function moreHTML(){
     ['look', 'Appearance', (THEMES[prefs.theme] || THEMES.ice).name + ' color, motion ' + (prefs.motion ? 'on' : 'off')],
     ['plan', 'Plan settings', 'Starting balance, years shown, start over']
   ];
-  var h = '<div class="yhead"><span class="yy">More</span></div><div class="pn menu">';
+  var h = '<div class="yhead"><span class="yy">Settings</span></div><div class="pn menu">';
   for (var k = 0; k < items.length; k++){
     h += '<button class="mi" data-act="more" data-key="' + items[k][0] + '"><span><b>' + items[k][1] + '</b><i>' + items[k][2] + '</i></span>' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
@@ -2694,7 +2744,24 @@ function lifeModeHTML(){
   }
   return h + '</div>';
 }
+function syncFrom(){ return BASE_COUNT; }
+function maxMonths(){ return BASE_COUNT + 36; }
+function planAheadHTML(){
+  var n = S.months.length, can = n < maxMonths();
+  if (!can && n <= syncFrom()) return '';
+  return '<div class="pn card"><h3>Plan further ahead</h3><p>Adds one more year to the Plan tab, up to ' + meta(maxMonths() - 1).y + '. Each month is filled from your usual month.</p>' +
+    (can ? twoTap('addyear', 'Add ' + meta(n).y + ' from my usual month', 'pri') : '<p>You are planned through ' + meta(n - 1).y + '.</p>') +
+    (n > syncFrom() ? '<div class="gap"></div>' + twoTap('refill', 'Make every added month follow my usual month again', 'ghost') + '<p class="xnote">This replaces any hand changes in the added years with your usual month.</p>' : '') + msgHTML('addyear') + '</div>';
+}
+function usualHTML(){
+  var L = S.life;
+  return '<div class="pn card"><h3>My usual month</h3><p>What a normal month looks like for you. The years you add are filled from this. Change a number here and those months change with it. A month you change by hand keeps your change.</p></div>' +
+    '<div class="pn card"><h3>In a usual month</h3>' + secHTML('Money in', 'in', 'l.inc') + linesHTML('l.income', 'ldel:income', L.income, 'in', false, false) + '<button class="addl" data-act="ladd" data-key="income">+ add line</button>' +
+    secHTML('Money out', 'out', 'l.out') + linesHTML('l.bills', 'ldel:bills', L.bills, 'out', false, false) + '<button class="addl" data-act="ladd" data-key="bills">+ add line</button>' +
+    secHTML('Summary') + (num(L.disc) > 0 ? '<div class="kv"><span>Logged spending</span>' + extraCtl('l.disc', false) + '</div>' : '') + '<div class="kv"><span>Left over each month</span><b data-k="l.net"></b></div></div>' + planAheadHTML();
+}
 function lifeHTML(){
+  if (!S.lifeActive) return usualHTML();
   var L = S.life;
   var h = '<div class="yhead"><span class="yy sm">' + esc(S.lifeMonthLabel) + '</span><span class="lg"><span class="chip ' +
     (S.lifeActive ? '">Active' : 'dim">Standby') + '</span></span></div>';
@@ -2770,9 +2837,7 @@ function planSetHTML(){
   for (var k = 0; k < ys.length; k++){
     h += '<button class="btn ' + (S.hiddenTabs[k] ? 'ghost' : 'pri') + '" data-act="hide" data-key="' + k + '">' + ys[k] + (S.hiddenTabs[k] ? ' off' : '') + '</button>';
   }
-  h += '</div></div><div class="pn card"><h3>Plan further ahead</h3><p>Adds one more year to the Plan tab, up to 2031. Each month is filled from your Life month. Change Life and those months change with it. A month you change by hand keeps your change and stops following.</p>' +
-    (S.months.length < BASE_COUNT + 36 ? twoTap('addyear', 'Add ' + meta(S.months.length).y + ' from your Life month', 'pri') : '<p>You are planned through ' + meta(S.months.length - 1).y + '.</p>') +
-    (S.months.length > BASE_COUNT ? '<div class="gap"></div>' + twoTap('refill', 'Make every added month follow Life again', 'ghost') + '<p class="xnote">This replaces any hand changes in the added years with your Life month.</p>' : '') + msgHTML('addyear') + '</div>';
+  h += '</div></div>';
   h += '<div class="pn card"><h3>Start over</h3><p>Throws away what is on this phone and reloads the numbers built into the app.</p>' +
     twoTap('reset', 'Reset to built-in numbers', 'ghost') + msgHTML('reset') + '</div>';
   return h;
@@ -2800,12 +2865,13 @@ function histHTML(){
 var ICONS = {
   home: '<path d="M3.5 10.5 12 3.5l8.5 7V19a1.5 1.5 0 0 1-1.5 1.5h-4V15h-6v5.500H5A1.500 1.500 0 0 1 3.500 19z"/>',
   plan: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-  due: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.500V12l3 2"/>',
+  due: '<path d="M6 3.500h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.500h6M9 12.500h6"/>',
   grow: '<path d="M3.500 17l5.500-5.500 4 4L20.500 8"/><path d="M15 8h5.500v5.500"/>',
-  more: '<circle cx="5" cy="12" r="1.500" fill="currentColor"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/><circle cx="19" cy="12" r="1.500" fill="currentColor"/>'
+  month: '<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500V12l6 6"/>',
+  more: '<path d="M4 7.500h9M17.500 7.500H20M4 16.500h2.500M11 16.500h9"/><circle cx="15.250" cy="7.500" r="2.250"/><circle cx="8.750" cy="16.500" r="2.250"/>'
 };
 function tabsAvailable(){
-  return [{ id: 'home', label: 'Home' }, { id: 'plan', label: 'Plan' }, { id: 'due', label: 'Due' }, { id: 'grow', label: 'Wealth' }, { id: 'more', label: 'More' }];
+  return [{ id: 'home', label: 'Home' }, { id: 'month', label: MON3[meta(S.currentMonthIdx).m] }, { id: 'plan', label: 'Plan' }, { id: 'due', label: 'Bills' }, { id: 'grow', label: 'Wealth' }, { id: 'more', label: 'Settings' }];
 }
 function fixTab(){
   var tabs = tabsAvailable(), ok = false;
@@ -2815,6 +2881,7 @@ function fixTab(){
 }
 function buildHTML(){
   fixTab();
+  if (ui.tab === 'month') return monthTabHTML();
   if (ui.tab === 'plan') return planHTML();
   if (ui.tab === 'due') return dueHTML();
   if (ui.tab === 'grow') return growHTML();
@@ -2884,6 +2951,16 @@ function refresh(){
   var v = vals(), els = document.querySelectorAll('[data-k]');
   for (var i = 0; i < els.length; i++){
     var el = els[i], k = el.getAttribute('data-k'), t = v[k];
+    if (k === 'live' && prefs.style === 'o' && t !== undefined){
+      var bm = /^(-?)\$([\d,]+)(\.\d+)?$/.exec(t);
+      if (bm){
+        var bh = (bm[1] ? '\u2212' : '') + '<sup>$</sup>' + bm[2] + (bm[3] ? '<small>' + bm[3] + '</small>' : '');
+        if (el.innerHTML !== bh) el.innerHTML = bh;
+        if (el.setAttribute) el.setAttribute('data-len', bm[2].length <= 3 ? 's' : (bm[2].length <= 5 ? 'm' : 'l'));
+        el.className = 'bal' + (v.tone ? ' warn' : '');
+        continue;
+      }
+    }
     if (t !== undefined && el.textContent !== t) el.textContent = t;
     if (k === 'live') el.className = 'bal' + (v.tone ? ' warn' : '');
     else if (k === 'state') el.className = 'chip st' + (v.tone ? ' am' : '');
@@ -2917,6 +2994,8 @@ function render(){
   var app = document.getElementById('app');
   if (!app) return;
   app.innerHTML = buildHTML();
+  ui.anim = false;
+  var de = document.documentElement; if (de && de.setAttribute) de.setAttribute('data-tab', ui.tab);
   var kpEl = document.getElementById('kp'); if (kpEl) kpEl.innerHTML = kpHTML();
   document.getElementById('nav').innerHTML = navHTML();
   refresh();
@@ -3058,7 +3137,7 @@ function onClick(e){
     return;
   }
   disarm();
-  if (act === 'tab'){ if (ui.tab === key && key === 'more') ui.more = ''; ui.tab = key; ui.msg = null; ui.dedit = null; render(); window.scrollTo(0, 0); return; }
+  if (act === 'tab'){ if (ui.tab === key && key === 'more') ui.more = ''; ui.tab = key; ui.anim = true; ui.msg = null; ui.dedit = null; render(); window.scrollTo(0, 0); return; }
   if (act === 'style'){
     for (var si = 0; si < STYLES.length; si++) if (STYLES[si][0] === key){ prefs.style = key; prefs.theme = STYLES[si][3]; }
     savePrefs(); applyStyle(); applyTheme(); drawStars(); render(); return;

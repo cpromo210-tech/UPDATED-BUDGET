@@ -15,3 +15,6 @@ Before any UI work, load the `frontend-design` skill (also `impeccable`, `ui-ux-
 
 ## Wording
 Plain words. Never call the top number "net worth" and never subtract debt from it. Debts sit at the bottom, labeled as his debt. Card and buy-now-pay-later balances are bills, not debts.
+
+## Public copy (Getby)
+`public/build.py` turns this `index.html` into the public app in the BUDGET-APP repo. It strips every personal number and name, swaps the storage keys to `getby_*`, and adds the first-run questions. Both sites share one web address, so the public file must never contain `niw_tracker`. Change the look here first, then rebuild the public copy. Never hand-edit the public file.

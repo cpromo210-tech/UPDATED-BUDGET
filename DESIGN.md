@@ -2,7 +2,7 @@
 
 Default look: **Black glass** (`data-style="o"`, V26). Black screen, a soft blurred glow behind the live balance, frosted panels with 26px corners, pill buttons, floating pill tab bar. Nine colors: Black plus the eight Command Center colors. The glow colors per theme live in `ORBS`. Older looks (Command Center, Obsidian, Aurora, Champagne) stay selectable.
 
-"I spent" keypad (V26): plus button above the tab bar opens a full-screen keypad (`kpHTML`). Background is the theme color, or black on the Black theme. It reuses the `quick` action, so the math is the same as the Log spending card.
+"I spent" keypad (V26): plus button above the tab bar opens a full-screen keypad (`kpHTML`). Background is the theme color, or black on the Black theme. It reuses the `quick` action, so the math never changed.
 
 ## Colors (from the ADMT Command Center)
 Noir gold (default), Platinum, Oxidized, Blue, Bordeaux, Aubergine, Teal glass, Coral glass. Tokens live in `THEMES` in index.html: `acc` accent, `bg`, `p`/`p2` panel tints, `txt`, `mu` muted, optional `back` backdrop.
@@ -12,7 +12,12 @@ Green (`--in`) and red (`--out`) mean money in and money out only. Late is `--la
 Geist (embedded as "NIW Sans"). Card titles 13px/600 muted. Row names 16px/600. Big numbers tabular.
 
 ## Layout
-- Home is cards, top to bottom: tiles, next due and safe to spend, payday countdown, rest of month line, next 3 bills, month so far, road to the last planned month, log spending, then the current month folded (tap to open).
+- Tabs (V31): Home, the current month (short name, like Dec), Plan, Bills, Wealth, Settings.
+- Home is a snapshot: big live balance with the on track pill, two tiles (safe to spend, next money in), next bill, month so far, road to the last planned month. No inputs on Home.
+- Month tab holds the working view: tiles, next due and safe to spend, payday countdown, rest of month line, next 3 bills, month so far, Where it went (spending ring by category), then the month lines to edit by hand.
+- Logging is only the plus button keypad. The old Log spending card is gone.
+- Plan: years plus Usual. Usual is the usual month. Added years follow it unless a month was changed by hand. Life (the bigger income plan) only shows when Life is active.
+- Settings is a short list of sub pages. Colors live under Appearance.
 - Plan keeps every year month by month, plus Life. Due keeps list, calendar, set dates. Nothing gets removed without the owner asking.
 - Panels: `--glass` fill, `--line` border, 10px radius in the Command Center look. Tap targets 44px or more.
 
