@@ -18,3 +18,6 @@ Geist (embedded as "NIW Sans"). Card titles 13px/600 muted. Row names 16px/600. 
 
 ## Sources of ideas
 Monarch (widget dashboard), Rocket Money (payday countdown, bill calendar), Copilot Money (month line, calm numbers).
+
+
+Added years (V27, V28): Plan settings can add 2029 to 2031. Those months are filled from the Life month and follow it by themselves (`syncLife`, flags in `S.autoM`, last Life signature in `S.lifeSig`). A month changed by hand stops following. Months from the built-in plan (through 2028) never follow Life.
