@@ -60,3 +60,11 @@ Added years (V27, V28): Plan settings can add 2029 to 2031. Those months are fil
 - How last month went: card on Home for the first 10 days, full page in More. `sumSeen` remembers Hide.
 - Split bills: tapping a bill date offers Split into parts, or Edit the parts if already split. Parts that do not add up to the bill offer Make the bill X for this month only.
 - Getby tour: 10 steps, each rings the part it talks about.
+
+## V40 (Getby B10)
+- Date kinds: an open bill shows its kind in one row with Change. Change opens four plain choices with a radio circle: No date, Same day every month, Every week or few weeks, Several dates.
+- Same day every month and split parts use a 1 to 31 day grid, never a calendar wheel.
+- Split parts: one line each (name, day, amount). Tap to edit in a card: name, amount, Every month or Just once, day grid, Remove, Done. A new split starts with the bill as part one on its old day.
+- The bill this month is always the total of its parts (`splitSync`); its amount is read-only in the month. Every month and months ahead keep their own numbers.
+- Set dates groups: Bills due this month and Paydays this month, soonest first with the next date; Paid this month and Starts later stay folded.
+- Upcoming shows part progress once some parts are paid, like BNPL 2 of 5 paid.
