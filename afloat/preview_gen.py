@@ -1,7 +1,7 @@
 import re
 s=open('/home/claude/updated-budget/afloat/index.html').read()
 ff=re.search(r'@font-face\{.*?\}',s,re.S).group(0)
-T={'Noir':('217,196,155','#090909'),'Platinum':('182,200,209','#090b0e'),'Oxidized':('142,181,165','#080c0b'),'Blue':('122,162,255','#050a1c'),
+T={'Black':('255,255,255','#000000'),'Noir':('217,196,155','#090909'),'Platinum':('182,200,209','#090b0e'),'Oxidized':('142,181,165','#080c0b'),'Blue':('122,162,255','#050a1c'),
 'Bordeaux':('189,135,144','#0b090a'),'Aubergine':('185,155,203','#0b090e'),'Teal':('150,214,226','#06262f'),'Coral':('250,176,160','#2a0f12')}
 G={'Teal':'linear-gradient(135deg,#0c5670 0,#2a8aa3 32%,#5aa9bb 58%,#3f93ad 78%,#125f7c 100%)',
 'Coral':'radial-gradient(70% 50% at 10% 2%,#f0625f,rgba(240,98,95,0) 70%),radial-gradient(60% 56% at 98% 28%,#e08a6a,rgba(224,138,106,0) 70%),#5a1f24'}
@@ -22,6 +22,18 @@ body{background:#000;font-family:"NIW Sans",system-ui,sans-serif;color:#fff;-web
 .fl .ref{position:absolute;left:0;top:calc(var(--s)*.62 + 2px);width:var(--s);height:calc(var(--s)*.62);overflow:hidden;transform:scaleY(-1);opacity:.55;filter:blur(3px);
  -webkit-mask-image:repeating-linear-gradient(0deg,#000 0 5px,transparent 5px 9px),linear-gradient(0deg,transparent 30%,#000);-webkit-mask-composite:source-in;mask-composite:intersect}
 .fl .ref b{position:absolute;left:0;top:0;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(70% 70% at 38% 30%,#fff 0,rgb(var(--acc)) 45%,rgba(var(--acc),.4) 100%)}
+
+.drop{position:absolute;left:50%;border-radius:50%;transform:translateX(-50%)}
+.drop .core{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 210deg at 46% 42%,var(--o1),var(--o2),var(--o3),var(--o4),var(--o1));filter:blur(10px) saturate(1.1)}
+.drop .sheen{position:absolute;inset:0;border-radius:50%;background:radial-gradient(60% 50% at 36% 28%,#ffffffd9 0,#ffffff00 60%),radial-gradient(90% 90% at 60% 75%,#00000000 40%,#00000099 100%)}
+.drop .aura{position:absolute;inset:-70%;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--acc),.30),transparent);filter:blur(20px)}
+.floor{position:absolute;left:50%;width:200px;height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(var(--acc),.25),transparent)}
+.pill{display:block;border-radius:999px;padding:18px 22px;font-size:17px;font-weight:500;text-align:left;margin:0 24px 12px}
+.pill.on{background:#fff;color:#000;border-color:#fff}
+.dots{position:absolute;top:64px;left:0;right:0;display:flex;gap:6px;justify-content:center}
+.dots b{width:26px;height:4px;border-radius:4px;background:#ffffff26}.dots b.on{background:#fff}
+.hg{position:absolute;left:50%;top:92px;width:230px;height:230px;transform:translateX(-50%);border-radius:50%;opacity:.5;background:conic-gradient(from 210deg at 46% 42%,var(--o1),var(--o2),var(--o3),var(--o4),var(--o1));filter:blur(46px)}
+.name{position:absolute;top:56px;left:0;right:0;text-align:center;font-size:15px;font-weight:600;color:#a1a1a6}
 .c{position:absolute;left:0;right:0;text-align:center;padding:0 40px}
 .quiet{color:#a1a1a6;font-size:16px;line-height:1.5}
 .lead{font-size:20px;line-height:1.4;font-weight:500;letter-spacing:-.01em}
@@ -47,13 +59,17 @@ body{background:#000;font-family:"NIW Sans",system-ui,sans-serif;color:#fff;-web
 .chips span.on{background:var(--ink);color:var(--kt)}
 .tag{position:absolute;top:50px;left:0;right:0;text-align:center;font-size:15px;font-weight:700;opacity:.75}
 '''
-def v(n): a,b=T[n]; return f'--acc:{a};--bg:{b}'
-def welcome(n): return f'''<div class="ph" style="{v(n)}"><div class="haze"></div><div class="sb"><span>9:41</span><i></i></div>
+def v(n):
+    a,b=T[n]; o=O[n]; return f'--acc:{a};--bg:{b};--o1:{o[0]};--o2:{o[1]};--o3:{o[2]};--o4:{o[3]}'
+def welcome(n,lab=''):
+    lab=f'<div class="name">{n}</div>' if lab else ''
+    return f'''<div class="ph" style="{v(n)}"><div class="haze"></div><div class="sb"><span>9:41</span><i></i></div>
 <div class="c lead" style="top:190px">Know if you will make it to payday.</div>
-<div class="fl" style="--s:150px;top:330px"><div class="glow"></div><div class="top"><b></b></div><div class="line"></div><div class="ref"><b></b></div></div>
+<div class="drop" style="top:330px;width:150px;height:150px"><div class="aura"></div><div class="core"></div><div class="sheen"></div></div>
+<div class="floor" style="top:520px"></div>{lab}
 <div class="c quiet" style="top:590px">I built this when I had nothing and could not see where my money went. It showed me. Now it is yours.</div>
 <div class="tap">Tap to start</div></div>'''
-def home(n): return f'''<div class="ph" style="{v(n)}"><div class="haze"></div><div class="hglow"></div><div class="sb"><span>9:41</span><i></i></div>
+def home(n): return f'''<div class="ph" style="{v(n)}"><div class="haze"></div><div class="hg"></div><div class="sb"><span>9:41</span><i></i></div>
 <div class="c quiet" style="top:96px;font-size:15px;color:#d5d5da">Left until payday</div>
 <div class="c big" style="top:138px"><sup>$</sup>212</div>
 <div class="c" style="top:262px;font-size:17px;font-weight:500">$35 a day for 6 days</div>
@@ -65,7 +81,8 @@ def home(n): return f'''<div class="ph" style="{v(n)}"><div class="haze"></div><
 <div class="fab">+</div><div class="nav glass"><span class="on">Home</span><span>Bills</span><span>More</span></div></div>'''
 def spend(n):
     a,b=T[n]
-    if n in G: st=f'--kb:{G[n]};--ink:#fff;--kt:{b};--chip:#ffffff2e'
+    if n=='Black': st='--kb:#000;--ink:#fff;--kt:#000;--chip:#ffffff24'
+    elif n in G: st=f'--kb:{G[n]};--ink:#fff;--kt:{b};--chip:#ffffff2e'
     else: st=f'--kb:rgb({a});--ink:{b};--kt:#fff;--chip:#0000001f'
     return f'''<div class="ph k" style="{st}"><div class="sb"><span>9:41</span><i></i></div><div class="tag">{n}</div>
 <div class="c" style="top:96px;font-size:16px;font-weight:600;opacity:.7">I spent</div>
@@ -73,10 +90,26 @@ def spend(n):
 <div class="c" style="top:300px;font-size:17px;font-weight:600">Leaves $194. Still $32 a day.</div>
 <div class="keys"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>.</span><span>0</span><span>&lsaquo;</span></div>
 <div class="kb"><div class="chips"><span class="on">Food</span><span>Gas</span><span>Fun</span><span>Other</span></div><span class="kbtn">Take it off</span></div></div>'''
+O={'Black':('#ffffff','#cfd6ff','#f3d6ff','#ffe6cf'),'Noir':('#f3deb0','#ffc79a','#e9b7d6','#fff1d0'),'Platinum':('#d7e6ee','#a9c4ff','#e2d2ff','#ffffff'),
+'Oxidized':('#b9d6c8','#9fc4e6','#e6e0b8','#ffffff'),'Blue':('#7aa2ff','#b79bff','#8fe0ff','#ffffff'),'Bordeaux':('#e3a3ad','#ffbf9e','#d9a8e6','#fff0ea'),
+'Aubergine':('#c9a6e6','#8fa8ff','#ffb3d9','#ffffff'),'Teal':('#96d6e2','#8fb0ff','#c8f0ff','#ffffff'),'Coral':('#ffb0a0','#ffd08a','#ff9ec4','#fff3ea')}
 N=list(T)
 h='<!doctype html><meta charset=utf-8><style>'+ff+css+'</style>'
 h+='<div class="rowx" id="r1">'+welcome('Noir')+home('Noir')+'</div>'
 h+='<div class="rowx" id="r2">'+welcome('Blue')+home('Aubergine')+'</div>'
 h+='<div class="rowx" id="r3">'+''.join(spend(n) for n in N[:4])+'</div>'
 h+='<div class="rowx" id="r4" style="padding-top:0">'+''.join(spend(n) for n in N[4:])+'</div>'
+open('p2.html','w').write(h)
+
+def interview(n): return f'''<div class="ph" style="{v(n)}"><div class="haze"></div><div class="sb"><span>9:41</span><i></i></div>
+<div class="dots"><b class="on"></b><b class="on"></b><b></b></div>
+<div class="drop" style="top:120px;width:64px;height:64px"><div class="aura"></div><div class="core"></div><div class="sheen"></div></div>
+<div class="c" style="top:226px;font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.15">When a bill hits, what happens?</div>
+<div style="position:absolute;top:360px;left:0;right:0"><span class="pill glass">I usually have to move things around</span><span class="pill glass on">I cover it, but nothing is left after</span><span class="pill glass">I cover it and still save some</span><span class="pill glass">I honestly do not know</span></div>
+<div class="c quiet" style="bottom:48px;font-size:14px">3 questions. No sign-up. Stays on this phone.</div></div>'''
+h='<!doctype html><meta charset=utf-8><style>'+ff+css+'</style>'
+h+='<div class="rowx" id="r1">'+welcome('Black')+home('Black')+'</div>'
+h+='<div class="rowx" id="r2">'+interview('Black')+spend('Black')+'</div>'
+h+='<div class="rowx" id="r3">'+''.join(welcome(n,1) for n in N[1:5])+'</div>'
+h+='<div class="rowx" id="r4" style="padding-top:0">'+''.join(welcome(n,1) for n in N[5:])+'</div>'
 open('p2.html','w').write(h)
