@@ -1,0 +1,421 @@
+
+/* ---------- Getby: public-only code. First-run questions, levels, usual-month fill. ---------- */
+var SETUP_KEY = 'getby_setup_v1', OLD_KEY = 'afloat_test_v1', EVERY = 'Everyday spending', GUESS = 'Income, my guess';
+var LEVELS = [
+  ['Stay afloat', 'See what you have, what is due and what is left. Plan 6 months out.'],
+  ['Get ahead', 'Plan 2 years out. Pay down debt and build a cushion.'],
+  ['Build', 'Plan up to 5 years out. Savings and investing too.']
+];
+var GQ = [
+  ['Most months, where does payday find you?', 'No wrong answer. This picks your starting screen.', ['Out of money before it comes', 'Just making it', 'A little left over', 'Saving most months']],
+  ['How do you get paid?', '', ['Every week', 'Every 2 weeks', 'Once a month', 'It changes: tips, gigs, cash']],
+  ['What would help most right now?', '', ['Knowing if I will make it to payday', 'Seeing where my money goes', 'Planning the next few months', 'Paying off debt or saving']]
+];
+var PAYHOW = [['w', 'Every week'], ['2w', 'Every 2 weeks'], ['2m', 'Twice a month'], ['m', 'Once a month'], ['x', 'It changes']];
+var BREP = [['m', 'Every month'], ['2w', 'Every 2 weeks'], ['w', 'Every week'], ['1', 'One time']];
+var BSUG = ['Rent', 'Phone', 'Car', 'Insurance', 'Lights', 'Internet', 'Card', 'Loan'];
+var GSTEPS = ['hi', 'code', 'q0', 'q1', 'q2', 'res', 's1', 's2', 's3', 's4'];
+
+function gsDraft(){ return { n: '', a: '', d: '', rep: 'm', debt: false, left: '', apr: '' }; }
+function gsBlank(){ return { step: 'hi', ans: [-1, -1, -1], level: 0, bal: '', pay: { how: '2w', amt: '', next: '', usual: '', more: '' }, every: '', bills: [], d: gsDraft(), code: '', err: '', kept: false }; }
+function gsStr(v, max){ return String(v == null ? '' : v).slice(0, max || 40); }
+function gsIso(v){ return dnOfIso(v) != null ? String(v) : ''; }
+function gsPick(list, v, dflt){ for (var i = 0; i < list.length; i++) if (list[i][0] === v) return v; return dflt; }
+function gsBill(x){
+  if (!x || typeof x !== 'object') return null;
+  return { n: gsStr(x.n), a: gsStr(x.a, 12), d: gsIso(x.d), rep: gsPick(BREP, x.rep, 'm'), debt: !!x.debt, left: gsStr(x.left, 12), apr: gsStr(x.apr, 6) };
+}
+function gsClean(o){
+  var b = gsBlank(), k;
+  if (!o || typeof o !== 'object') return b;
+  b.step = GSTEPS.indexOf(o.step) >= 0 ? o.step : 'hi';
+  if (Array.isArray(o.ans)) for (k = 0; k < 3; k++) b.ans[k] = clampInt(o.ans[k], 0, 3, -1);
+  b.level = clampInt(o.level, 0, 2, 0);
+  b.bal = gsStr(o.bal, 14);
+  if (o.pay && typeof o.pay === 'object'){
+    b.pay.how = gsPick(PAYHOW, o.pay.how, '2w'); b.pay.amt = gsStr(o.pay.amt, 12); b.pay.next = gsIso(o.pay.next);
+    b.pay.usual = gsStr(o.pay.usual, 12); b.pay.more = gsStr(o.pay.more, 12);
+  }
+  b.every = gsStr(o.every, 12);
+  if (Array.isArray(o.bills)) for (k = 0; k < o.bills.length && k < 100; k++){ var x = gsBill(o.bills[k]); if (x) b.bills.push(x); }
+  b.d = gsBill(o.d) || gsDraft();
+  b.kept = !!o.kept;
+  return b;
+}
+/* Someone who used the first test version keeps their answers: they show up filled in. The old data is never deleted. */
+function gsFromOld(){
+  try {
+    var o = JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+    if (!o || typeof o !== 'object' || o.step !== 'app') return null;
+    var b = gsBlank(), map = { w: 'w', '2w': '2w', m: 'm', x: 'x' }, reps = { '': '1', w: 'w', '2w': '2w', m: 'm' }, k;
+    b.level = clampInt(o.stage, 0, 2, 0);
+    if (Array.isArray(o.ans)) for (k = 0; k < 3; k++) b.ans[k] = clampInt(o.ans[k], 0, 3, -1);
+    b.bal = num(o.bal) ? String(cents(num(o.bal))) : '';
+    if (o.pay && typeof o.pay === 'object'){
+      b.pay.how = map[o.pay.every] || '2w';
+      if (b.pay.how === 'x') b.pay.usual = num(o.pay.amt) ? String(Math.abs(cents(num(o.pay.amt)))) : '';
+      else b.pay.amt = num(o.pay.amt) ? String(Math.abs(cents(num(o.pay.amt)))) : '';
+      var pn = dnOfIso(o.pay.next); b.pay.next = (pn != null && pn >= todayDn()) ? String(o.pay.next) : '';
+    }
+    b.every = num(o.daily) ? String(Math.round(num(o.daily) * 30)) : '';
+    if (Array.isArray(o.bills)) for (k = 0; k < o.bills.length && k < 100; k++){
+      var x = o.bills[k]; if (!x || x.paid) continue;
+      b.bills.push({ n: gsStr(x.n), a: String(Math.abs(cents(num(x.a)))), d: gsIso(x.d), rep: reps[x.rep] || '1', debt: false, left: '', apr: '' });
+    }
+    b.step = 'res'; b.kept = true;
+    return b;
+  } catch (e) { return null; }
+}
+function gsLoad(){
+  try {
+    var raw = localStorage.getItem(SETUP_KEY);
+    if (raw) return gsClean(JSON.parse(raw));
+  } catch (e) {}
+  return gsFromOld() || gsBlank();
+}
+function gsSave(){ try { localStorage.setItem(SETUP_KEY, JSON.stringify(ui.w)); } catch (e) {} }
+function gsPlace(a){
+  var s = Math.max(a[0], 0), w = Math.max(a[2], 0);
+  if (s <= 1 || w === 0) return 0;
+  if (s === 3 && w === 3) return 2;
+  return s >= 2 && w >= 2 ? (s === 3 ? 2 : 1) : (s === 3 ? 1 : (w >= 2 ? 1 : 0));
+}
+function gsOrb(px, bob){ return '<div class="gorb' + (bob ? ' bob' : '') + '" style="--s:' + px + 'px"><i class="au"></i><i class="co"></i><i class="sh"></i></div>'; }
+function gsDots(n, of){ var h = '<div class="dots">'; for (var i = 0; i < of; i++) h += '<u' + (i < n ? ' class="on"' : '') + '></u>'; return h + '</div>'; }
+function gsNextFri(){ var t = todayDn(), n = (5 - dparts(t).w + 7) % 7; return isoOf(t + (n === 0 ? 7 : n)); }
+function gsOrd(d){ var s = (d % 10 === 1 && d !== 11) ? 'st' : (d % 10 === 2 && d !== 12) ? 'nd' : (d % 10 === 3 && d !== 13) ? 'rd' : 'th'; return d + s; }
+function gsWhen(b){
+  var dn = dnOfIso(b.d), rep = '';
+  for (var i = 0; i < BREP.length; i++) if (BREP[i][0] === b.rep) rep = BREP[i][1];
+  return (dn != null ? shortDate(dn) + ' · ' : '') + rep + (b.debt ? ' · debt' + (num(b.left) ? ', ' + money(Math.abs(num(b.left))) + ' left' : '') : '');
+}
+function gsNav(next, label, back, off){
+  return '<div class="sp"></div><button class="gb"' + (off ? ' disabled' : '') + ' data-sa="go" data-sk="' + next + '">' + label + '</button>' +
+    (back ? '<button class="gb gh" data-sa="go" data-sk="' + back + '">Back</button>' : '');
+}
+function gsHTML(){
+  var w = ui.w, st = w.step, h = '<div class="gs">', i;
+  if (st === 'hi'){
+    return h + '<button class="hi" data-sa="go" data-sk="q0"><span class="sp"></span><span class="wm">Getby</span><span class="t">Get by. Then get ahead.</span>' +
+      '<span style="display:block;margin-top:52px">' + gsOrb(150, true) + '</span><span class="floor" style="display:block"></span>' +
+      '<span class="lead" style="display:block;margin-top:30px">I built this when I had nothing and could not see where my money was going. It showed me. Now it is yours.</span>' +
+      '<span class="xs" style="display:block;margin-top:14px">Free. No sign-up. No loans. No bank login. Your numbers stay on this phone.</span><span class="sp"></span><span class="go">Tap to start</span></button>' +
+      '<button class="lk" data-sa="go" data-sk="code">I have a backup code</button></div>';
+  }
+  if (st === 'code'){
+    return h + '<h1>Bring your numbers back</h1><p class="lead">Paste the backup code from your other phone.</p>' +
+      '<textarea class="gin" data-sf="code" placeholder="Paste backup code here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' + esc(w.code) + '</textarea>' +
+      (w.err ? '<p class="err">' + esc(w.err) + '</p>' : '') + '<div class="sp"></div><button class="gb" data-sa="restore">Restore</button><button class="gb gh" data-sa="go" data-sk="hi">Back</button></div>';
+  }
+  if (/^q\d$/.test(st)){
+    var qi = +st.slice(1), q = GQ[qi];
+    h += gsDots(qi + 1, 3) + '<div style="margin-top:34px">' + gsOrb(64) + '</div><h1 class="ctr" style="margin-top:34px">' + q[0] + '</h1>' + (q[1] ? '<p class="lead ctr">' + q[1] + '</p>' : '') + '<div style="margin-top:18px">';
+    for (i = 0; i < 4; i++) h += '<button class="opt' + (w.ans[qi] === i ? ' on' : '') + '" data-sa="ans" data-sk="' + qi + ':' + i + '">' + q[2][i] + '</button>';
+    return h + '</div>' + gsNav(qi < 2 ? 'q' + (qi + 1) : 'res', qi < 2 ? 'Next' : 'See my setup', qi > 0 ? 'q' + (qi - 1) : 'hi', w.ans[qi] < 0) + '</div>';
+  }
+  if (st === 'res'){
+    h += '<p class="xs" style="margin-top:22px">' + (w.kept ? 'We kept your numbers. Check them and go.' : 'Where you are starting') + '</p><h1 style="margin-top:6px">' + LEVELS[w.level][0] + '</h1><p class="lead">' + LEVELS[w.level][1] + '</p>';
+    for (i = 0; i < 3; i++) h += '<button class="lv' + (w.level === i ? ' on' : '') + '" data-sa="level" data-sk="' + i + '"><span class="no"></span><span><b>' + LEVELS[i][0] + '</b><span>' + LEVELS[i][1] + '</span></span></button>';
+    return h + '<p class="xs" style="margin-top:14px">Nobody is behind. This only decides what shows up first. Change it any time in Settings.</p>' + gsNav('s1', 'Next', 'q2') + '</div>';
+  }
+  if (st === 's1'){
+    return h + gsDots(1, 4) + '<h1>How much do you have right now?</h1><p class="lead">What is in your account today. A guess is fine. You can fix it later.</p>' +
+      '<input class="gin" inputmode="decimal" autocomplete="off" placeholder="$0" aria-label="How much you have right now" value="' + esc(w.bal) + '" data-sf="bal">' +
+      gsNav('s2', 'Next', 'res') + '</div>';
+  }
+  if (st === 's2'){
+    h += gsDots(2, 4) + '<h1>How do you get paid?</h1><div class="gchips">';
+    for (i = 0; i < PAYHOW.length; i++) h += '<button class="gch' + (w.pay.how === PAYHOW[i][0] ? ' on' : '') + '" data-sa="how" data-sk="' + PAYHOW[i][0] + '">' + PAYHOW[i][1] + '</button>';
+    h += '</div>';
+    if (w.pay.how === 'x'){
+      h += '<label class="gl">About how much comes in during a usual month?</label><input class="gin" inputmode="decimal" autocomplete="off" placeholder="$0" value="' + esc(w.pay.usual) + '" data-sf="pay.usual">' +
+        '<label class="gl">How much more do you expect this month?</label><input class="gin" inputmode="decimal" autocomplete="off" placeholder="$0" value="' + esc(w.pay.more) + '" data-sf="pay.more">' +
+        '<p class="xs" style="margin-top:12px">Guess low. Each time money comes in, tap the plus button and I got. Your guess shrinks by itself.</p>';
+    } else {
+      h += '<label class="gl">How much is one paycheck?</label><input class="gin" inputmode="decimal" autocomplete="off" placeholder="$0" value="' + esc(w.pay.amt) + '" data-sf="pay.amt">' +
+        '<label class="gl">When is your next payday?</label><input class="gin t" type="date" value="' + esc(w.pay.next || gsNextFri()) + '" data-sf="pay.next">';
+    }
+    return h + gsNav('s3', 'Next', 's1') + '</div>';
+  }
+  if (st === 's3'){
+    var d = w.d;
+    h += gsDots(3, 4) + '<h1>What do you have to pay?</h1><p class="lead">Rent, phone, car, cards, loans. Add what you know. You can add the rest later.</p>';
+    if (w.bills.length){
+      h += '<div class="gpn">';
+      for (i = 0; i < w.bills.length; i++) h += '<div class="br"><span><b>' + esc(w.bills[i].n || 'Bill') + '</b><i>' + esc(gsWhen(w.bills[i])) + '</i></span><em>' + money(Math.abs(num(w.bills[i].a))) + '</em>' +
+        '<button data-sa="bdel" data-sk="' + i + '" aria-label="Remove ' + esc(w.bills[i].n || 'bill') + '">&times;</button></div>';
+      h += '</div>';
+    }
+    h += '<div class="gpn pad"><label class="gl" style="margin-top:0">Name</label><input class="gin t" type="text" autocomplete="off" placeholder="Like Rent" value="' + esc(d.n) + '" data-sf="d.n"><div class="gchips">';
+    for (i = 0; i < BSUG.length; i++) h += '<button class="gch sg" data-sa="sug" data-sk="' + BSUG[i] + '">' + BSUG[i] + '</button>';
+    h += '</div><label class="gl">How much each time?</label><input class="gin t" inputmode="decimal" autocomplete="off" placeholder="$0" value="' + esc(d.a) + '" data-sf="d.a">' +
+      '<label class="gl">When is it due next?</label><input class="gin t" type="date" value="' + esc(d.d) + '" data-sf="d.d">' +
+      '<label class="gl">How often?</label><div class="gchips">';
+    for (i = 0; i < BREP.length; i++) h += '<button class="gch' + (d.rep === BREP[i][0] ? ' on' : '') + '" data-sa="rep" data-sk="' + BREP[i][0] + '">' + BREP[i][1] + '</button>';
+    h += '</div><button class="tg' + (d.debt ? ' on' : '') + '" data-sa="debt" aria-pressed="' + (d.debt ? 'true' : 'false') + '"><u>' + (d.debt ? '&#10003;' : '') + '</u>This is a debt: a loan, a card or pay-later</button>';
+    if (d.debt) h += '<label class="gl">How much is left to pay off?</label><input class="gin t" inputmode="decimal" autocomplete="off" placeholder="$0" value="' + esc(d.left) + '" data-sf="d.left">' +
+      '<label class="gl">Interest rate, % a year. Skip it if you do not know.</label><input class="gin t" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(d.apr) + '" data-sf="d.apr">';
+    h += (w.err ? '<p class="err">' + esc(w.err) + '</p>' : '') + '<button class="gb gh sm" style="margin-top:16px" data-sa="badd">Add this bill</button></div>';
+    return h + gsNav('s4', w.bills.length || String(d.n).trim() ? 'Next' : 'Skip for now', 's2') + '</div>';
+  }
+  if (st === 's4'){
+    return h + gsDots(4, 4) + '<h1>What about everything else?</h1><p class="lead">Food, gas, fun. About how much do you spend on those in a month? This keeps your plan honest.</p>' +
+      '<input class="gin" inputmode="decimal" autocomplete="off" placeholder="$0" aria-label="Everyday spending in a month" value="' + esc(w.every) + '" data-sf="every">' +
+      '<p class="xs" style="margin-top:12px">Not sure? Leave it empty. The app learns it as you log what you spend.</p>' +
+      '<div class="sp"></div><button class="gb" data-sa="finish">Show me my money</button><button class="gb gh" data-sa="go" data-sk="s3">Back</button></div>';
+  }
+  w.step = 'hi';
+  return gsHTML();
+}
+function gsAddBill(){
+  var w = ui.w, d = w.d, name = String(d.n).trim(), amt = Math.abs(num(d.a));
+  if (!name && !amt) return true;
+  if (!name || !amt){ w.err = 'Type a name and an amount.'; return false; }
+  w.bills.push({ n: name.slice(0, 40), a: String(cents(amt)), d: gsIso(d.d), rep: d.rep, debt: !!d.debt, left: d.debt ? String(d.left) : '', apr: d.debt ? String(d.apr) : '' });
+  w.d = gsDraft(); w.err = '';
+  return true;
+}
+function gsUnique(name, used, inc){
+  var base = name, n = 2;
+  while (!ruleKey(name, inc) || used[ruleKey(name, inc)]){ name = (ruleKey(base, inc) ? base : 'Bill') + ' ' + (inc ? '(' + n + ')' : n); n++; if (n > 99) break; }
+  used[ruleKey(name, inc)] = 1;
+  return name;
+}
+/* Turns the answers into the same kind of plan the tracker has always used. */
+function gsBuild(w, t){
+  var p = dparts(t), dim = dimOf(p.y, p.m), mEnd = dnum(p.y, p.m, dim), k, d;
+  var src = clone(RAW_DEFAULTS), cur = { income: [], bills: [] }, life = { income: [], bills: [] }, due = {}, debts = [], once = [], used = {};
+  var amt = Math.abs(cents(num(w.pay.amt))), how = w.pay.how, next = dnOfIso(w.pay.next);
+  if (next == null) next = dnOfIso(gsNextFri());
+  if (next < t) next = t;
+  if (how === 'x'){
+    if (num(w.pay.usual)) life.income.push({ n: GUESS, a: Math.abs(cents(num(w.pay.usual))) });
+    if (num(w.pay.more)) cur.income.push({ n: GUESS, a: Math.abs(cents(num(w.pay.more))), done: false });
+  } else if (amt){
+    if (how === 'w' || how === '2w'){
+      var per = how === 'w' ? WEEK : 2 * WEEK, typ = how === 'w' ? 4 : 2, n = 0;
+      due['+paycheck'] = { t: 'w', w: per / WEEK, lp: isoOf(next), a: 0 };
+      for (k = 1; k <= typ; k++) life.income.push({ n: 'Paycheck ' + k, a: amt });
+      for (d = next; d <= mEnd; d += per) cur.income.push({ n: 'Paycheck ' + (++n), a: amt, done: false });
+    } else {
+      var days = [dparts(next).d];
+      if (how === '2m') days.push(days[0] <= 15 ? days[0] + 15 : days[0] - 15);
+      days.sort(function(a, b){ return a - b; });
+      for (k = 0; k < days.length; k++){
+        var pn = days.length > 1 ? 'Paycheck (' + gsOrd(days[k]) + ')' : 'Paycheck';
+        due[ruleKey(pn, true)] = { t: 'd', d: days[k] };
+        life.income.push({ n: pn, a: amt });
+        if (dnum(p.y, p.m, Math.min(days[k], dim)) >= t) cur.income.push({ n: pn, a: amt, done: false });
+      }
+    }
+  }
+  for (k = 0; k < w.bills.length; k++){
+    var b = w.bills[k], a = Math.abs(cents(num(b.a))), dn = dnOfIso(b.d), name = gsUnique(String(b.n).trim() || 'Bill', used, false), key = ruleKey(name, false), monthly = a;
+    if (!a) continue;
+    if (b.rep === '1'){
+      if (dn == null || dn <= mEnd){ var one = { n: name, a: a, done: false }; if (dn != null && dn >= dnum(p.y, p.m, 1)) one.on = isoOf(dn); cur.bills.push(one); }
+      else once.push({ n: name, a: a, on: isoOf(dn) });
+    } else if (b.rep === 'm'){
+      life.bills.push({ n: name, a: a });
+      if (dn != null) due[key] = { t: 'd', d: dparts(dn).d };
+      if (dn == null || dn <= mEnd) cur.bills.push({ n: name, a: a, done: false });
+    } else {
+      var bw = b.rep === 'w' ? 1 : 2, left = 0;
+      monthly = cents(a * (bw === 1 ? 4 : 2));
+      life.bills.push({ n: name, a: monthly });
+      due[key] = { t: 'w', w: bw, lp: '', a: a };
+      for (d = (dn != null && dn >= t) ? dn : t; d <= mEnd; d += bw * WEEK) left++;
+      if (left) cur.bills.push({ n: name, a: cents(a * left), done: false });
+    }
+    if (b.debt) debts.push({ n: name, bal: Math.abs(cents(num(b.left))), apr: Math.min(Math.abs(num(b.apr)), 99), pay: b.rep === '1' ? 0 : monthly, start: '', lumps: [] });
+  }
+  var ev = Math.abs(cents(num(w.every)));
+  if (ev){
+    life.bills.push({ n: EVERY, a: ev });
+    cur.bills.push({ n: EVERY, a: Math.round(ev * (mEnd - t + 1) / dim), done: false });
+  }
+  src.sy = p.y; src.sm = p.m; src.setupDone = true; src.level = clampInt(w.level, 0, 2, 0);
+  src.junEnd = cents(num(w.bal));
+  src.months = [cur]; src.currentMonthIdx = 0; src.openMonth = -1;
+  src.life = { checking: 0, savings: 0, investments: 0, income: life.income, bills: life.bills, disc: 0, history: [], efGoal: 0 };
+  src.due = due; src.debts = debts; src.once = once; src.autoM = [false]; src.autoSig = [];
+  return src;
+}
+function gsFinish(){
+  var t = todayDn();
+  S = normalize(gsBuild(ui.w, t));
+  ensureHorizon();
+  hist = [];
+  try { localStorage.removeItem(HIST_KEY); localStorage.removeItem(SETUP_KEY); } catch (e) {}
+  ui.w = null; ui.tab = 'home'; ui.year = null; ui.more = ''; ui.msg = null;
+  save();
+}
+function pubSetup(app){
+  var de = document.documentElement;
+  if (S.setupDone){ if (de && de.removeAttribute) de.removeAttribute('data-setup'); return false; }
+  if (!ui.w) ui.w = gsLoad();
+  if (de && de.setAttribute) de.setAttribute('data-setup', '1');
+  app.innerHTML = gsHTML();
+  var kpEl = document.getElementById('kp'); if (kpEl) kpEl.innerHTML = '';
+  var nv = document.getElementById('nav'); if (nv) nv.innerHTML = '';
+  return true;
+}
+function pubClick(e){
+  if (S.setupDone || !ui.w) return;
+  var el = e.target;
+  while (el && el !== document.body && !(el.getAttribute && el.getAttribute('data-sa'))) el = el.parentNode;
+  if (!el || el === document.body || el.disabled) return;
+  var a = el.getAttribute('data-sa'), k = el.getAttribute('data-sk') || '', w = ui.w, p = k.split(':'), top = false;
+  if (a === 'go'){
+    if (w.step === 's3' && k === 's4' && !gsAddBill()){ render(); return; }
+    if (GSTEPS.indexOf(k) >= 0){ w.step = k; w.err = ''; top = true; }
+    if (k === 'res' && !w.kept) w.level = gsPlace(w.ans);
+    if (k === 's2' && w.ans[1] >= 0 && !w.pay.amt && !w.pay.usual) w.pay.how = ['w', '2w', 'm', 'x'][w.ans[1]];
+  }
+  else if (a === 'ans'){ w.ans[clampInt(p[0], 0, 2, 0)] = clampInt(p[1], 0, 3, 0); }
+  else if (a === 'level'){ w.level = clampInt(k, 0, 2, 0); }
+  else if (a === 'how'){ w.pay.how = gsPick(PAYHOW, k, '2w'); }
+  else if (a === 'rep'){ w.d.rep = gsPick(BREP, k, 'm'); }
+  else if (a === 'sug'){ w.d.n = k; }
+  else if (a === 'debt'){ w.d.debt = !w.d.debt; }
+  else if (a === 'badd'){ if (!String(w.d.n).trim() && !num(w.d.a)) w.err = 'Type a name and an amount.'; else gsAddBill(); }
+  else if (a === 'bdel'){ w.bills.splice(+k, 1); }
+  else if (a === 'restore'){
+    try { var got = decodeCode(w.code); if (!got.setupDone) throw new Error('That code has no plan in it yet.'); S = got; ui.w = null; ui.tab = 'home'; try { localStorage.removeItem(SETUP_KEY); } catch (e2) {} save(); render(); window.scrollTo(0, 0); return; }
+    catch (err) { w.err = err.message; }
+  }
+  else if (a === 'finish'){ gsFinish(); render(); window.scrollTo(0, 0); return; }
+  gsSave();
+  render();
+  if (top) window.scrollTo(0, 0);
+}
+function pubInput(e){
+  if (S.setupDone || !ui.w) return;
+  var el = e.target, f = el && el.getAttribute && el.getAttribute('data-sf');
+  if (!f) return;
+  var w = ui.w, v = String(el.value == null ? '' : el.value).slice(0, f === 'code' ? 400000 : 40), p = f.split('.');
+  if (p.length === 1) w[f] = v;
+  else if (p[0] === 'pay' && Object.prototype.hasOwnProperty.call(w.pay, p[1])) w.pay[p[1]] = v;
+  else if (p[0] === 'd' && Object.prototype.hasOwnProperty.call(w.d, p[1]) && p[1] !== 'debt') w.d[p[1]] = v;
+  if (f !== 'code') gsSave();
+}
+
+/* ---------- usual month fills every month ahead ---------- */
+function occIn(i, base, per){
+  var mt = meta(i), first = dnum(mt.y, mt.m, 1), end = first + dimOf(mt.y, mt.m) - 1, n = 0;
+  for (var d = base + Math.ceil((first - base) / per) * per; d <= end; d += per) n++;
+  return n;
+}
+function mSig(m){ var f = function(a){ var o = []; for (var i = 0; i < a.length; i++) o.push([a[i].n, num(a[i].a)]); return o; }; return JSON.stringify([f(m.income || []), f(m.bills || [])]); }
+function lifeMonth(i){
+  var L = S.life, out = { income: [], bills: [] }, seen = {}, j, q, key, r;
+  if (typeof i !== 'number') i = S.months.length;
+  for (j = 0; j < L.income.length; j++){
+    key = ruleKey(L.income[j].n, true); r = key ? S.due[key] : null;
+    if (r && r.t === 'w' && dnOfIso(r.lp) != null){
+      if (seen[key]) continue;
+      seen[key] = 1;
+      var grp = [];
+      for (q = j; q < L.income.length; q++) if (ruleKey(L.income[q].n, true) === key) grp.push(L.income[q]);
+      var cnt = occIn(i, dnOfIso(r.lp), r.w * WEEK), base = String(grp[0].n).trim().replace(/\s+\d+$/, '');
+      for (q = 0; q < cnt; q++) out.income.push({ n: base + ' ' + (q + 1), a: num(grp[Math.min(q, grp.length - 1)].a) });
+      continue;
+    }
+    out.income.push({ n: L.income[j].n, a: num(L.income[j].a) });
+  }
+  for (j = 0; j < L.bills.length; j++) out.bills.push({ n: L.bills[j].n, a: num(L.bills[j].a) });
+  var mt = meta(i), on = Array.isArray(S.once) ? S.once : [];
+  for (j = 0; j < on.length; j++){
+    var dn = on[j] ? dnOfIso(on[j].on) : null, dp = dn == null ? null : dparts(dn);
+    if (dp && dp.y === mt.y && dp.m === mt.m) out.bills.push({ n: String(on[j].n), a: num(on[j].a), on: on[j].on });
+  }
+  return out;
+}
+function syncLife(){
+  if (!S || !S.months || !S.life || !S.setupDone) return;
+  if (!Array.isArray(S.autoM)) S.autoM = [];
+  if (!Array.isArray(S.autoSig)) S.autoSig = [];
+  for (var i = 0; i < S.months.length; i++){
+    if (!S.autoM[i]) continue;
+    if (i <= S.currentMonthIdx || S.closedMonths[i]){ S.autoM[i] = false; continue; }
+    var sig = mSig(S.months[i]), want = lifeMonth(i), ws = mSig(want);
+    if (sig !== ws){
+      if (S.autoSig[i] && sig !== S.autoSig[i]){ S.autoM[i] = false; continue; }
+      S.months[i] = want;
+    }
+    S.autoSig[i] = ws;
+  }
+  S.lifeSig = mSig(S.life);
+}
+function toDec(n){ var g = 0; while (meta(n - 1).m !== MONTH_NAMES.length - 1 && g++ < 12) n++; return n; }
+function syncFrom(){ return S.currentMonthIdx + 1; }
+function maxMonths(){ var c = S.currentMonthIdx; return S.level === 0 ? c + 6 : toDec(c + (S.level === 1 ? 24 : 60)); }
+function horizonMin(){ var c = S.currentMonthIdx; return S.level === 0 ? c + 6 : toDec(c + 24); }
+/* The plan never runs out: as months pass, new ones are added from the usual month. */
+function ensureHorizon(){
+  if (!S || !S.setupDone || S.lifeActive) return;
+  var need = horizonMin();
+  if (!Array.isArray(S.autoM)) S.autoM = [];
+  while (S.months.length < need){
+    S.months.push(lifeMonth(S.months.length));
+    S.autoM[S.months.length - 1] = true;
+    S.discretionary.push(0); S.monthOverrides.push(null); S.closedMonths.push(false); S.spend.push({});
+  }
+  var ys = yearList(S.months.length).length;
+  while (S.hiddenTabs.length < ys) S.hiddenTabs.push(false);
+  S.lifeMonthLabel = meta(S.months.length).label;
+}
+function pubEat(c, kind, amt){
+  var arr = S.months[c][kind], name = kind === 'bills' ? EVERY : GUESS;
+  for (var i = 0; i < arr.length; i++) if (!arr[i].done && String(arr[i].n).trim() === name){ arr[i].a = cents(Math.max(0, num(arr[i].a) - amt)); return; }
+}
+function pubLoose(l){ return String(l.n).trim() === EVERY; }
+
+/* ---------- levels, debt page, tips ---------- */
+function planAheadHTML(){
+  var n = S.months.length, can = S.level === 2 && n < maxMonths();
+  var h = '<div class="pn card"><h3>How far your plan goes</h3><p>You are planned through ' + meta(n - 1).label + '. Every month ahead is filled from your usual month.</p>';
+  if (can) h += twoTap('addyear', 'Add ' + meta(n).y + ' from my usual month', 'pri') + '<div class="gap"></div>';
+  else if (S.level < 2) h += '<p class="xnote">' + (S.level === 0 ? 'Get ahead plans 2 years out. Build plans up to 5.' : 'Build plans up to 5 years out.') + ' Change your level in Settings any time.</p>';
+  return h + twoTap('refill', 'Make every month ahead follow my usual month again', 'ghost') + '<p class="xnote">This replaces any hand changes in the months ahead with your usual month.</p>' + msgHTML('addyear') + '</div>';
+}
+function dtiInfo(){
+  var pay = 0, inc = sum(S.life.income);
+  for (var k = 0; k < S.debts.length; k++) if (S.debts[k].bal > 0) pay += num(S.debts[k].pay);
+  var pct = inc > 0 ? Math.round(pay / inc * 100) : null;
+  return { pay: pay, inc: inc, pct: pct };
+}
+function dtiHTML(){
+  if (!S.debts.length) return '<div class="pn card"><h3>No debt listed</h3><p style="margin:0">If you owe on a loan, a card or pay-later, add it below. You will see when it ends and what it costs.</p></div>';
+  return '<div class="pn card"><h3>Debt to income</h3><div class="kv"><span>Debt payments each month</span><b class="out" data-k="dti.pay"></b></div>' +
+    '<div class="kv"><span>Usual income each month</span><b class="in" data-k="dti.inc"></b></div><div class="kv"><span>Share of your income</span><b data-k="dti.pct"></b></div>' +
+    '<p class="xnote" data-k="dti.note"></p></div>';
+}
+function dtiVals(v){
+  var d = dtiInfo();
+  v['dti.pay'] = money(d.pay); v['dti.inc'] = money(d.inc); v['dti.pct'] = d.pct == null ? 'Add your income in Plan, Usual' : d.pct + '%';
+  v['dti.note'] = d.pct == null ? '' : (d.pct <= 36 ? 'Many lenders like to see 36% or less. You are there.' : 'Many lenders like to see 36% or less. Every extra dollar toward debt moves this down.');
+}
+function debtTabHTML(){ return '<div class="yhead"><span class="yy">Debt</span></div>' + debtSecHTML(); }
+function levelHTML(){
+  var h = subHead('My level') + '<div class="pn card"><h3>Where you are</h3><p>This decides how far your plan goes and what shows up. Nothing is deleted when you switch.</p><div class="stl lvl">';
+  for (var k = 0; k < LEVELS.length; k++) h += '<button class="' + (S.level === k ? 'on' : '') + '" data-act="level" data-key="' + k + '"><b>' + LEVELS[k][0] + '</b><i>' + LEVELS[k][1] + '</i></button>';
+  return h + '</div></div>';
+}
+function tipHTML(){
+  if (S.tipOff) return '';
+  return '<div class="pn card tipc"><h3>You are set</h3><p>Tap the plus button every time you spend or get money. Tap ' + MON3[meta(S.currentMonthIdx).m] + ' to see this month and check off bills. Plan shows the months ahead.</p>' +
+    '<button class="btn" data-act="tipoff">Got it</button></div>';
+}
+function pubAct(act, key){
+  if (act === 'level'){
+    var lv = clampInt(key, 0, 2, S.level);
+    if (lv !== S.level){ record('Changed level to ' + LEVELS[lv][0]); S.level = lv; ensureHorizon(); save(); settle(); }
+    render(); return true;
+  }
+  if (act === 'tipoff'){ S.tipOff = true; save(); render(); return true; }
+  return false;
+}
+document.body.addEventListener('click', pubClick);
+document.body.addEventListener('input', pubInput);
+document.body.addEventListener('change', pubInput);

@@ -1,0 +1,65 @@
+/* Getby first-run screens. Only in the public build. */
+html[data-setup] #hero,html[data-setup] #nav,html[data-setup] #kp{display:none}
+html[data-setup] main{padding:calc(var(--st) + 18px) calc(var(--sr) + 20px) calc(var(--sb) + 24px) calc(var(--sl) + 20px)}
+html[data-setup] body{background:radial-gradient(120% 60% at 50% 108%,rgba(var(--iceA),.12),transparent 60%) fixed,#000}
+.gs{display:flex;flex-direction:column;min-height:calc(100vh - var(--st) - var(--sb) - 42px);min-height:calc(100dvh - var(--st) - var(--sb) - 42px);color:#fff}
+.gs h1{font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.15;margin:26px 0 0}
+.gs .lead{color:#a1a1a6;margin:10px 0 0;line-height:1.5;font-size:16px}
+.gs .xs{font-size:13px;color:#a1a1a6;line-height:1.45}
+.gs .ctr{text-align:center}
+.gs .sp{flex:1;min-height:18px}
+.gs .gorb{position:relative;width:var(--s);height:var(--s);margin:0 auto;border-radius:50%}
+.gs .gorb i{position:absolute;inset:0;border-radius:50%}
+.gs .gorb .co{background:conic-gradient(from 210deg at 46% 42%,var(--o1,#fff),var(--o2,#cfd6ff),var(--o3,#f3d6ff),var(--o4,#ffe6cf),var(--o1,#fff));filter:blur(calc(var(--s)/15)) saturate(1.1)}
+.gs .gorb .sh{background:radial-gradient(60% 50% at 36% 28%,rgba(255,255,255,.85) 0,rgba(255,255,255,0) 60%),radial-gradient(90% 90% at 60% 75%,rgba(0,0,0,0) 40%,rgba(0,0,0,.6) 100%)}
+.gs .gorb .au{inset:-70%;background:radial-gradient(closest-side,rgba(var(--iceA),.3),transparent);filter:blur(20px)}
+.gs .gorb.bob{animation:gsbob 6s ease-in-out infinite}
+@keyframes gsbob{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.gs .gorb.bob{animation:none}}
+.gs .floor{width:200px;height:26px;margin:22px auto 0;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--iceA),.25),transparent)}
+.gs .hi{display:flex;flex-direction:column;flex:1;text-align:center;background:none;border:0;width:100%;padding:0 6px;color:inherit;font:inherit}
+.gs .hi .wm{font-size:15px;font-weight:700;letter-spacing:.02em;color:#a1a1a6;margin-bottom:14px}
+.gs .hi .t{font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.4}
+.gs .hi .go{color:#fff;font-size:15px;font-weight:600;padding:14px}
+.gs .gb{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border-radius:999px;border:0;background:#fff;color:#000;font:inherit;font-weight:600;font-size:17px;padding:0 18px;margin-top:10px;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.gs .gb:active,.gs .opt:active,.gs .gch:active{transform:scale(.97)}
+.gs .gb.gh{background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.14)}
+.gs .gb.sm{min-height:48px;font-size:15px}
+.gs .gb:disabled{opacity:.4}
+.gs .lk{background:none;border:0;color:#a1a1a6;font:inherit;font-size:14px;text-decoration:underline;padding:14px;min-height:44px;align-self:center}
+.gs .gin{display:block;width:100%;height:64px;border-radius:20px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;padding:0 18px;font:inherit;font-weight:600;font-size:30px;margin-top:14px;-webkit-appearance:none;appearance:none}
+.gs .gin.t{font-size:18px;height:56px;font-weight:500}
+.gs textarea.gin{height:120px;padding:14px 18px;font-size:14px;font-weight:400}
+.gs .gin:focus,.gs .gb:focus-visible,.gs .opt:focus-visible,.gs .gch:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.gs .gl{display:block;margin-top:20px;font-size:14px;font-weight:600;color:#a1a1a6}
+.gs .dots{display:flex;gap:6px;justify-content:center}
+.gs .dots u{width:26px;height:4px;border-radius:4px;background:rgba(255,255,255,.15);text-decoration:none}
+.gs .dots u.on{background:#fff}
+.gs .opt{display:block;width:100%;text-align:left;min-height:60px;padding:17px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.15);margin-top:12px;font:inherit;font-size:17px;font-weight:500;color:#fff;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.gs .opt.on{background:#fff;color:#000;border-color:#fff}
+.gs .gchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.gs .gch{min-height:46px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);font:inherit;font-size:15px;font-weight:500;color:#fff;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.gs .gch.on{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.gs .gch.sg{min-height:40px;font-size:14px;color:#c7c7cc}
+.gs .gpn{border-radius:24px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);padding:6px 16px;margin-top:16px}
+.gs .gpn.pad{padding:16px}
+.gs .lv{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;padding:14px;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);margin-top:10px;font:inherit;color:#fff}
+.gs .lv.on{border-color:#fff}
+.gs .lv .no{width:26px;height:26px;border-radius:50%;border:1.5px solid #a1a1a6;flex:none}
+.gs .lv.on .no{border-color:#fff;background:radial-gradient(#fff 45%,transparent 50%)}
+.gs .lv b{display:block;font-size:17px;font-weight:600}
+.gs .lv span span{font-size:14px;color:#a1a1a6;line-height:1.4}
+.gs .br{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.gs .br:last-child{border-bottom:0}
+.gs .br span{flex:1;min-width:0}
+.gs .br span b{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs .br span i{display:block;font-style:normal;font-size:13px;color:#a1a1a6;margin-top:2px}
+.gs .br em{font-style:normal;font-weight:600;font-size:16px;color:var(--out)}
+.gs .br button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:20px;flex:none}
+.gs .tg{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin-top:16px;padding:0 16px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font:inherit;font-size:15px;font-weight:500;color:#fff;text-align:left}
+.gs .tg u{width:24px;height:24px;border-radius:7px;border:1.5px solid #a1a1a6;flex:none;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:15px;color:#000}
+.gs .tg.on u{background:#fff;border-color:#fff}
+.gs .err{color:#ffb86b;font-size:14px;margin:12px 0 0}
+.tipc{position:relative}
+.tipc p{margin:0 0 12px}
+.lvl button{width:100%}
