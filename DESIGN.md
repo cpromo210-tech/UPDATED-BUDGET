@@ -73,3 +73,9 @@ Added years (V27, V28): Plan settings can add 2029 to 2031. Those months are fil
 - Months filled from Every month count on the real calendar: a bill every week or few weeks with an amount each time costs that amount times the times it falls in the month (Last paid sets the weekday; with none, weekly counts Mondays). A split bill costs the total of its parts that month (`ruleMonthAmt`, used inside `lifeMonth`).
 - Months typed by hand keep their numbers. The current month keeps its weekly budget; split bills there follow their parts (`splitSync`).
 - Checked against the real calendar for every month 2026 to 2031: first weekday, month length, leap years, Fridays, Mondays and every-2-weeks counts.
+
+## V42 (Getby B12)
+- A split bill always equals the total of its parts, in every month from this one on, typed months included (`splitAll`, run on every save and at boot). Add a part and every month ahead moves with it. Paid lines and lines with their own date stay as they are.
+- Split amounts are read-only in every month ahead. Change the parts instead.
+- The parts list ends with Each month $X (the monthly parts). With once parts, it also shows This month or In {Month}.
+- Activity logs the first fix: Split bills now equal their parts in every month.
