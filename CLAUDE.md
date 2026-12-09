@@ -1,6 +1,6 @@
 # Money tracker: rules for any AI working here
 
-Start with HANDOFF.md: what is live, what is waiting, and how a push to `main` publishes both apps.
+Start with HANDOFF.md: what is live, what is waiting, and how a merge to `main` publishes both apps (the tracker right away, Getby within 10 minutes).
 
 Before any UI work, load the `frontend-design` skill (also `impeccable`, `ui-ux-pro-max`, `emil-design-eng` when available) and read DESIGN.md if it exists.
 

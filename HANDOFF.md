@@ -5,8 +5,10 @@ Read CLAUDE.md first. Then this. Then DESIGN.md for the look and the history of 
 ## How it ships
 - This repo is the owner's tracker. GitHub Pages publishes `index.html` from `main`.
 - Getby (the public app) is built from this repo by `public/build.py` and lives in the BUDGET-APP repo.
-- `.github/workflows/deploy.yml` runs on every push to `main`: tracker tests, Getby build, Getby tests, then it pushes the built Getby to BUDGET-APP. A failed test stops the publish. It needs the `BUDGET_APP_TOKEN` secret.
-- Never hand-edit BUDGET-APP. Change this repo and let the workflow build it.
+- `.github/workflows/deploy.yml` here tests both apps on every push and pull request.
+- BUDGET-APP's `.github/workflows/rebuild.yml` checks this repo every 10 minutes. It runs the same tests, builds Getby, publishes only if something changed, and starts the Pages build. A failed test stops the publish. No keys or secrets. To publish right away, run that workflow by hand (workflow_dispatch).
+- So: merge to `main` here, and the tracker is live in about a minute, Getby within about 10.
+- Never hand-edit BUDGET-APP's index.html. Change this repo and let the workflow build it.
 
 ## How to work
 1. Work on a branch. Never commit straight to `main` unless the owner says ship.
