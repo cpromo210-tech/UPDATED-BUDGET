@@ -10,6 +10,17 @@ Read CLAUDE.md first. Then this. Then `docs/ROADMAP.md` for the plans (sign-in, 
 - So: merge to `main` here, and the tracker is live in about a minute, Getby within about 10.
 - Never hand-edit BUDGET-APP's index.html. Change this repo and let the workflow build it.
 
+## First task: test-ship Getby B14 (Getby only)
+The owner wants to prove the Claude Code flow works. When he says "test-ship B14" or "ship getby-b14":
+1. `git fetch`, check out `main`, then `git merge getby-b14`. It merges cleanly. The tracker's `index.html` does not change, so the owner's app stays V43 and needs no restore codes.
+2. Run `node tests/app.test.js`. Build with `python3 public/build.py index.html /tmp/getby.html` and run `node public/test.js /tmp/getby.html`. Both must say ALL PASS.
+3. Push `main`. Keep `keep-B13` in BUDGET-APP as the rollback (point it at BUDGET-APP's current `main` before the rebuild runs).
+4. Start BUDGET-APP's rebuild right away: `gh api -X POST repos/cpromo210-tech/BUDGET-APP/actions/workflows/rebuild.yml/dispatches -f ref=main`. Or wait up to 10 minutes.
+5. Check that it worked: BUDGET-APP's latest commit says "Getby: rebuilt from UPDATED-BUDGET", its `index.html` contains `Getby B14`, and the Pages build finished.
+6. Tell the owner to open Getby in a Safari private tab to see the new first run. On his normal Getby, setup is already done, so the interview won't show again. Never tell him to tap Start over: it clears the phone.
+
+What B14 does: a one-line reaction to every answer, a goal screen (make it to every payday, save $X this month, pay down debt) that stays on Home with progress, and a live Safe to spend line during setup.
+
 ## Getby-only features (like sign-in)
 - Getby-only code lives in `public/setup.js` and `public/setup.css` (first run, tour, levels, goal). The sign-in preview lives in `public/accounts.js` and `public/accounts.css`.
 - To ship a Getby-only feature, change those files here and merge to `main`. The tracker stays the same; Getby rebuilds with the feature. Shared features go in `index.html` and reach both apps.
