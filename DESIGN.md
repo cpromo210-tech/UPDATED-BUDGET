@@ -40,3 +40,8 @@ Added years (V27, V28): Plan settings can add 2029 to 2031. Those months are fil
 - Starts and Ends sit behind a Starts later or ends toggle on each Every month line. It opens by itself when a month is set.
 - Leftover money (`S.autoAlloc`, flag `alloc1`): off by default. When a month closes with money left, up to a set amount moves to a chosen account through the same path as Move money (a To line in the month). Never more than is left, once per month (`autoAlloc.done`).
 - Getby only: a five-step welcome tour after the starting questions (`tourOff`, flag `tour1`; people already using it never see it). Settings has Show the tour again. No video.
+
+## V36 (Getby B6)
+- Switching a date type keeps the old setting (`dueWas`). Tapping the old type again brings it back exactly, so a stray tap never loses a split.
+- A line's own date in a month ahead only counts inside that month (`lineOn`). Date pickers on a line stay inside its month, and an out-of-month date is refused.
+- One time (`fix13`, private only): Phone, Subs+Apple and Paycheck dates that had been reset to a blank monthly date go back to what they were.
