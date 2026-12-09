@@ -51,3 +51,12 @@ Added years (V27, V28): Plan settings can add 2029 to 2031. Those months are fil
 
 ## V38 (Getby B8)
 - A bill split into parts always uses the parts dates. A one-line date on a split bill is ignored and refused (`billOn`). One time (`fix15`): one-line dates on split bills in this month and later are dropped.
+
+## V39 (Getby B9)
+- Bottom bar: Home, month, Plan, Bills, More. More opens a push-over menu: Wealth or Debt, What if, How last month went, Activity, Backup, Something looks wrong, Settings (Getby adds Show the tour again). Swipe in from the left edge opens it in the home-screen app.
+- The plus button grows into a menu: I spent, I got, Move money.
+- The bar shrinks while scrolling down. The active tab icon pops once on change (off when motion is off).
+- What if: try more or less pay, a new bill, dropping a bill, a one-time amount. Keep it adds lines to Every month with start and end months. Hand-typed months keep their numbers.
+- How last month went: card on Home for the first 10 days, full page in More. `sumSeen` remembers Hide.
+- Split bills: tapping a bill date offers Split into parts, or Edit the parts if already split. Parts that do not add up to the bill offer Make the bill X for this month only.
+- Getby tour: 10 steps, each rings the part it talks about.

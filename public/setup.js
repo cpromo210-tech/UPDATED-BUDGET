@@ -404,40 +404,62 @@ function levelHTML(){
   for (var k = 0; k < LEVELS.length; k++) h += '<button class="' + (S.level === k ? 'on' : '') + '" data-act="level" data-key="' + k + '"><b>' + LEVELS[k][0] + '</b><i>' + LEVELS[k][1] + '</i></button>';
   return h + '</div></div>';
 }
-function tipHTML(){
-  if (S.tipOff) return '';
-  return '<div class="pn card tipc"><h3>You are set</h3><p>Tap the plus button every time you spend or get money. Tap ' + MON3[meta(S.currentMonthIdx).m] + ' to see this month and check off bills. Plan shows the months ahead.</p>' +
-    '<button class="btn" data-act="tipoff">Got it</button></div>';
-}
-/* ---------- welcome tour: five steps after the starting questions, skippable ---------- */
+/* The old tip card is replaced by the tour. */
+function tipHTML(){ return ''; }
+/* ---------- welcome tour: a step for each part of the app, skippable at every step ---------- */
 var TOUR = [
-  ['home', 'Home', 'Your balance and what is left this month. Tap the plus button when you spend or get money.'],
-  ['set', 'Set dates', 'Add each bill once. It repeats on its date.'],
-  ['life', 'Every month', 'Your usual month. The plan fills ahead from it.'],
-  ['up', 'Bills', 'See what is due and what is safe to spend.'],
-  ['more', 'Settings', 'Change your level, backup and look here.']
+  ['home', 'Your money', 'This is what you have right now. Safe to spend is what is left after the bills due before payday.', '#hero', ''],
+  ['plus', 'The plus button', 'Tap it every time you spend or get money. It takes a few seconds and keeps your balance true.', '.fab', 'top'],
+  ['month', 'This month', 'Every bill and paycheck this month. Tap the circle next to one when it is paid.', '#nav [data-key="month"]', 'top'],
+  ['up', 'Bills', 'What is due next, and how much is safe to spend until payday.', '.card.safe', ''],
+  ['cal', 'Calendar', 'Every bill on the day it is due. Tap a day to see what is on it.', '.seg3.main', ''],
+  ['set', 'Set dates', 'Add each bill once with its date. It repeats on its own.', '.seg3.main', ''],
+  ['split', 'Split a bill', 'One bill with several dates, like subscriptions? Open it here and pick Split into parts. Each part gets its own day.', '.rc', ''],
+  ['life', 'Every month', 'Your normal month. Every month ahead fills in from it. Change it here and the months ahead change too.', '', ''],
+  ['plan', 'Plan ahead', 'See how each month ends, as far out as your level plans.', '', ''],
+  ['menu', 'More', 'What if, how last month went, your backup, and help if something looks wrong.', '#drw', '']
 ];
 function tourGo(i){
   var st = TOUR[i][0];
-  ui.tour = i; ui.more = ''; ui.msg = null;
-  if (st === 'home') ui.tab = 'home';
-  else if (st === 'set'){ ui.tab = 'due'; ui.dseg = 'set'; }
+  ui.tour = i; ui.more = ''; ui.msg = null; ui.drw = false; ui.pm = false; ui.kp = false; ui.ropen = null;
+  if (st === 'home' || st === 'plus') ui.tab = 'home';
+  else if (st === 'month') ui.tab = 'month';
+  else if (st === 'up' || st === 'cal' || st === 'set' || st === 'split'){ ui.tab = 'due'; ui.dseg = st === 'up' ? 'up' : st === 'cal' ? 'cal' : 'set'; }
   else if (st === 'life'){ ui.tab = 'plan'; ui.year = 'life'; }
-  else if (st === 'up'){ ui.tab = 'due'; ui.dseg = 'up'; }
-  else ui.tab = 'more';
+  else if (st === 'plan'){ ui.tab = 'plan'; ui.year = null; }
+  else ui.drw = true;
 }
 function tourFlag(on){ var de = document.documentElement; if (!de) return; if (on){ if (de.setAttribute) de.setAttribute('data-tour', '1'); } else if (de.removeAttribute) de.removeAttribute('data-tour'); }
 function tourHTML(){
   if (!S || S.tourOff || !S.setupDone){ tourFlag(false); return ''; }
   tourFlag(true);
   if (ui.tour == null || !TOUR[ui.tour]) ui.tour = 0;
-  var i = ui.tour, t = TOUR[i], last = i === TOUR.length - 1, h = '<div class="tourS" aria-hidden="true"></div><div class="pn card tour" role="dialog" aria-label="Welcome tour"><div class="tdots">';
+  var i = ui.tour, t = TOUR[i], last = i === TOUR.length - 1, h = '<div class="tourS" aria-hidden="true"></div><div class="pn card tour' + (t[4] ? ' ' + t[4] : '') + '" role="dialog" aria-label="Welcome tour"><div class="tdots">';
   for (var k = 0; k < TOUR.length; k++) h += '<u' + (k === i ? ' class="on"' : '') + '></u>';
   return h + '<span class="tno">' + (i + 1) + ' of ' + TOUR.length + '</span></div><h3>' + t[1] + '</h3><p>' + t[2] + '</p><div class="tbtn">' +
     (last ? '' : '<button class="btn ghost" data-act="tour" data-key="skip">Skip</button>') +
     '<button class="btn pri" data-act="tour" data-key="next">' + (last ? 'Done' : 'Next') + '</button></div></div>';
 }
-function tourEnd(){ S.tourOff = true; ui.tour = null; ui.tab = 'home'; ui.more = ''; save(); }
+/* Rings the part of the screen each step talks about. */
+function tourMark(){
+  if (!document.querySelectorAll) return;
+  /* The card lives at the page level so it sits above the header and the bottom bar. */
+  var gone = document.querySelectorAll('body > .tour');
+  for (var g = 0; g < gone.length; g++) gone[g].parentNode.removeChild(gone[g]);
+  var card = document.querySelector('#app .tour');
+  if (card && document.body.appendChild) document.body.appendChild(card);
+  var old = document.querySelectorAll('.thl,.thlp');
+  for (var q = 0; q < old.length; q++){ old[q].classList.remove('thl'); old[q].classList.remove('thlp'); }
+  if (!S || S.tourOff || !S.setupDone || ui.tour == null || !TOUR[ui.tour] || !TOUR[ui.tour][3]) return;
+  var el = document.querySelector(TOUR[ui.tour][3]);
+  if (!el) return;
+  el.classList.add('thl');
+  var nv = document.getElementById('nav');
+  if (nv && nv.contains(el)) nv.classList.add('thlp');
+  var main = document.querySelector('main');
+  if (main && main.contains(el) && el.getBoundingClientRect){ var r = el.getBoundingClientRect(); window.scrollTo(0, Math.max(0, (window.pageYOffset || 0) + r.top - 170)); }
+}
+function tourEnd(){ S.tourOff = true; ui.tour = null; ui.tab = 'home'; ui.more = ''; ui.drw = false; save(); }
 function pubAct(act, key){
   if (act === 'tour'){
     if (key === 'next' && ui.tour != null && ui.tour < TOUR.length - 1) tourGo(ui.tour + 1);
