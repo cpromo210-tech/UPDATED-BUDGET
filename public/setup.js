@@ -311,19 +311,20 @@ function lifeMonth(i){
   var L = S.life, out = { income: [], bills: [] }, seen = {}, j, q, key, r;
   if (typeof i !== 'number') i = S.months.length;
   for (j = 0; j < L.income.length; j++){
+    if (!lifeOn(L.income[j], i)) continue;
     key = ruleKey(L.income[j].n, true); r = key ? S.due[key] : null;
     if (r && r.t === 'w' && dnOfIso(r.lp) != null){
       if (seen[key]) continue;
       seen[key] = 1;
       var grp = [];
-      for (q = j; q < L.income.length; q++) if (ruleKey(L.income[q].n, true) === key) grp.push(L.income[q]);
+      for (q = j; q < L.income.length; q++) if (ruleKey(L.income[q].n, true) === key && lifeOn(L.income[q], i)) grp.push(L.income[q]);
       var cnt = occIn(i, dnOfIso(r.lp), r.w * WEEK), base = String(grp[0].n).trim().replace(/\s+\d+$/, '');
       for (q = 0; q < cnt; q++) out.income.push({ n: base + ' ' + (q + 1), a: num(grp[Math.min(q, grp.length - 1)].a) });
       continue;
     }
     out.income.push({ n: L.income[j].n, a: num(L.income[j].a) });
   }
-  for (j = 0; j < L.bills.length; j++) out.bills.push({ n: L.bills[j].n, a: num(L.bills[j].a) });
+  for (j = 0; j < L.bills.length; j++) if (lifeOn(L.bills[j], i)) out.bills.push({ n: L.bills[j].n, a: num(L.bills[j].a) });
   var mt = meta(i), on = Array.isArray(S.once) ? S.once : [];
   for (j = 0; j < on.length; j++){
     var dn = on[j] ? dnOfIso(on[j].on) : null, dp = dn == null ? null : dparts(dn);

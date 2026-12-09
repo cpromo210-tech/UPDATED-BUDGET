@@ -30,3 +30,7 @@ Added years (V27, V28): Plan settings can add 2029 to 2031. Those months are fil
 ## V32
 - The glow behind the balance sits behind the whole page (`body:before`), not inside the header, so it never gets cut at the header edge. The header is clear at rest and turns to frosted glass with a hairline once you scroll.
 - The app follows the calendar (`autoRoll`). First open in a new month seals the old month at the live balance, moves on, and shows one card on Home to confirm the balance and move any unchecked bills. Undoing the move or reopening the month holds it (`rollHold`).
+
+## V34
+- Set dates lists what is in this month. Bills and paydays that first show up in a later month fold under one row, Not due this month, each marked with the month it comes up.
+- Usual: every named line shows its date under it. Tap it for the same date choices as Set dates, plus Starts and Ends months (`from`, `to` on the usual line). Months filled from the usual month only get a line inside its window (`lifeOn`). `autoSig` remembers what each following month was filled with.
