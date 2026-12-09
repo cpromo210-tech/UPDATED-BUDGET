@@ -12,7 +12,7 @@ import json, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B6'
+VERSION = 'Getby B7'
 
 
 def rep(old, new, count=1):
@@ -69,6 +69,7 @@ cut("/* Nate's own dates", "function fixDue(src){", "function seedDates(o){ o.du
 resub(r"\n  else if \(src\.seedDue === 1 && o\.due\['\+mariah'\][^\n]*", "")
 cut("  /* One time (Dec 2 2026):", "  o.fix11 = 1;\n")
 cut("  /* One time (V36): three dates", "  o.fix13 = 1;\n")
+cut("  /* One time (V37): Subs+Apple", "  o.fix14 = 1;\n")
 rep("{ id: 'fid', n: 'HYS', g: 'save', k: 'c', apr: 3.85, note: 'High-yield savings. Earns interest, not for spending.' }",
     "{ id: 'fid', n: 'HYS', g: 'save', k: 'c', note: 'High-yield savings. Earns interest, not for spending.' }")
 rep("'fidelity cash': 'fid', 'fidelity cash management': 'fid', ", "")

@@ -45,3 +45,6 @@ Added years (V27, V28): Plan settings can add 2029 to 2031. Those months are fil
 - Switching a date type keeps the old setting (`dueWas`). Tapping the old type again brings it back exactly, so a stray tap never loses a split.
 - A line's own date in a month ahead only counts inside that month (`lineOn`). Date pickers on a line stay inside its month, and an out-of-month date is refused.
 - One time (`fix13`, private only): Phone, Subs+Apple and Paycheck dates that had been reset to a blank monthly date go back to what they were.
+
+## V37
+- One time (`fix14`, private only): if Subs+Apple is not a split, or the paycheck does not repeat, they go back to the split and every-2-weeks schedule.
