@@ -12,7 +12,7 @@ import json, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B10'
+VERSION = 'Getby B11'
 
 
 def rep(old, new, count=1):
@@ -105,7 +105,7 @@ rep("function save(){\n  syncLife();", "function save(){\n  ensureHorizon();\n  
 rep("var S = load();\nsyncLife();", "var S = load();\nensureHorizon();\nsyncLife();")
 rep("function syncFrom(){ return BASE_COUNT; }\nfunction maxMonths(){ return BASE_COUNT + 36; }\n", "")
 cut("function planAheadHTML(){", "msgHTML('addyear') + '</div>';\n}\n")
-cut("function lifeMonth(i){", "bills: cp(S.life.bills) };\n}\n")
+cut("function lifeMonth(i){", "bills: cp(S.life.bills, true) };\n}\n")
 
 # ---- 7. logging eats the everyday budget and the income guess; the everyday line never counts against safe to spend ----
 rep("a: cents(amt), done: true }); ui.quick = ''; ui.cat = ''; ui.kp = false;",

@@ -325,7 +325,8 @@ function lifeMonth(i){
     }
     out.income.push({ n: L.income[j].n, a: num(L.income[j].a) });
   }
-  for (j = 0; j < L.bills.length; j++) if (lifeOn(L.bills[j], i)) out.bills.push({ n: L.bills[j].n, a: num(L.bills[j].a) });
+  var dseen = {};
+  for (j = 0; j < L.bills.length; j++) if (lifeOn(L.bills[j], i)){ var dk = ruleKey(L.bills[j].n, false), da = dk && !dseen[dk] ? ruleMonthAmt(dk, i) : null; if (dk) dseen[dk] = 1; out.bills.push({ n: L.bills[j].n, a: da != null ? da : num(L.bills[j].a) }); }
   var mt = meta(i), on = Array.isArray(S.once) ? S.once : [];
   for (j = 0; j < on.length; j++){
     var dn = on[j] ? dnOfIso(on[j].on) : null, dp = dn == null ? null : dparts(dn);

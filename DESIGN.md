@@ -68,3 +68,8 @@ Added years (V27, V28): Plan settings can add 2029 to 2031. Those months are fil
 - The bill this month is always the total of its parts (`splitSync`); its amount is read-only in the month. Every month and months ahead keep their own numbers.
 - Set dates groups: Bills due this month and Paydays this month, soonest first with the next date; Paid this month and Starts later stay folded.
 - Upcoming shows part progress once some parts are paid, like BNPL 2 of 5 paid.
+
+## V41 (Getby B11)
+- Months filled from Every month count on the real calendar: a bill every week or few weeks with an amount each time costs that amount times the times it falls in the month (Last paid sets the weekday; with none, weekly counts Mondays). A split bill costs the total of its parts that month (`ruleMonthAmt`, used inside `lifeMonth`).
+- Months typed by hand keep their numbers. The current month keeps its weekly budget; split bills there follow their parts (`splitSync`).
+- Checked against the real calendar for every month 2026 to 2031: first weekday, month length, leap years, Fridays, Mondays and every-2-weeks counts.
