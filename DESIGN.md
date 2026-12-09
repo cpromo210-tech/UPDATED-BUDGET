@@ -1,6 +1,8 @@
 # Design
 
-Default look: **Command Center** (`data-style="g"`). Glass panels on a soft color glow. Older looks (Obsidian, Aurora, Champagne) stay selectable.
+Default look: **Black glass** (`data-style="o"`, V26). Black screen, a soft blurred glow behind the live balance, frosted panels with 26px corners, pill buttons, floating pill tab bar. Nine colors: Black plus the eight Command Center colors. The glow colors per theme live in `ORBS`. Older looks (Command Center, Obsidian, Aurora, Champagne) stay selectable.
+
+"I spent" keypad (V26): plus button above the tab bar opens a full-screen keypad (`kpHTML`). Background is the theme color, or black on the Black theme. It reuses the `quick` action, so the math is the same as the Log spending card.
 
 ## Colors (from the ADMT Command Center)
 Noir gold (default), Platinum, Oxidized, Blue, Bordeaux, Aubergine, Teal glass, Coral glass. Tokens live in `THEMES` in index.html: `acc` accent, `bg`, `p`/`p2` panel tints, `txt`, `mu` muted, optional `back` backdrop.
