@@ -1,6 +1,6 @@
 # Handoff: where things stand
 
-Read CLAUDE.md first. Then this. Then DESIGN.md for the look and the history of each version.
+Read CLAUDE.md first. Then this. Then `docs/ROADMAP.md` for the plans (sign-in, Cloudflare, visitor counter, privacy page, App Store). DESIGN.md has the look and the history of each version.
 
 ## How it ships
 - This repo is the owner's tracker. GitHub Pages publishes `index.html` from `main`.
@@ -9,6 +9,11 @@ Read CLAUDE.md first. Then this. Then DESIGN.md for the look and the history of 
 - BUDGET-APP's `.github/workflows/rebuild.yml` checks this repo every 10 minutes. It runs the same tests, builds Getby, publishes only if something changed, and starts the Pages build. A failed test stops the publish. No keys or secrets. To publish right away, run that workflow by hand (workflow_dispatch).
 - So: merge to `main` here, and the tracker is live in about a minute, Getby within about 10.
 - Never hand-edit BUDGET-APP's index.html. Change this repo and let the workflow build it.
+
+## Getby-only features (like sign-in)
+- Getby-only code lives in `public/setup.js` and `public/setup.css` (first run, tour, levels, goal). The sign-in preview lives in `public/accounts.js` and `public/accounts.css`.
+- To ship a Getby-only feature, change those files here and merge to `main`. The tracker stays the same; Getby rebuilds with the feature. Shared features go in `index.html` and reach both apps.
+- When the owner says "put sign-in on Getby": follow `docs/ROADMAP.md` section 1. Ask him to set up the accounts it needs first, and keep the private tracker offline.
 
 ## How to work
 1. Work on a branch. Never commit straight to `main` unless the owner says ship.
@@ -34,6 +39,5 @@ Read CLAUDE.md first. Then this. Then DESIGN.md for the look and the history of 
 - Getby must stay simple for new users. The owner's split and future-bill setup is his alone.
 - Plain words, short active sentences, no em dashes in the UI.
 
-## Next ideas
-- Custom domain on Cloudflare, then accounts.
-- A user counter for Getby.
+## Next
+See `docs/ROADMAP.md`. Order: ship B14, visitor counter, Cloudflare domain, privacy page, sign-in, maybe the App Store.
