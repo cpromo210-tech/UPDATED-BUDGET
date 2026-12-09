@@ -248,6 +248,7 @@ function gsFinish(){
   hist = [];
   try { localStorage.removeItem(HIST_KEY); localStorage.removeItem(SETUP_KEY); } catch (e) {}
   ui.w = null; ui.tab = 'home'; ui.year = null; ui.more = ''; ui.msg = null;
+  S.tipOff = true; S.tourOff = false; ui.tour = 0;
   save();
 }
 function pubSetup(app){
@@ -375,10 +376,10 @@ function pubLoose(l){ return String(l.n).trim() === EVERY; }
 /* ---------- levels, debt page, tips ---------- */
 function planAheadHTML(){
   var n = S.months.length, can = S.level === 2 && n < maxMonths();
-  var h = '<div class="pn card"><h3>How far your plan goes</h3><p>You are planned through ' + meta(n - 1).label + '. Every month ahead is filled from your usual month.</p>';
-  if (can) h += twoTap('addyear', 'Add ' + meta(n).y + ' from my usual month', 'pri') + '<div class="gap"></div>';
-  else if (S.level < 2) h += '<p class="xnote">' + (S.level === 0 ? 'Get ahead plans 2 years out. Build plans up to 5.' : 'Build plans up to 5 years out.') + ' Change your level in Settings any time.</p>';
-  return h + twoTap('refill', 'Make every month ahead follow my usual month again', 'ghost') + '<p class="xnote">This replaces any hand changes in the months ahead with your usual month.</p>' + msgHTML('addyear') + '</div>';
+  var h = '<div class="pn card"><h3>Plan ahead</h3><p>You are planned through ' + meta(n - 1).label + '.</p>';
+  if (can) h += twoTap('addyear', 'Add ' + meta(n).y, 'pri') + '<div class="gap"></div>';
+  else if (S.level < 2) h += '<p class="xnote">' + (S.level === 0 ? 'Get ahead plans 2 years out. Build plans 5.' : 'Build plans 5 years out.') + ' Change in Settings.</p>';
+  return h + twoTap('refill', 'Reset to my usual month', 'ghost') + '<p class="xnote">Replaces hand changes in these months.</p>' + msgHTML('addyear') + '</div>';
 }
 function dtiInfo(){
   var pay = 0, inc = sum(S.life.income);
@@ -394,7 +395,7 @@ function dtiHTML(){
 }
 function dtiVals(v){
   var d = dtiInfo();
-  v['dti.pay'] = money(d.pay); v['dti.inc'] = money(d.inc); v['dti.pct'] = d.pct == null ? 'Add your income in Plan, Usual' : d.pct + '%';
+  v['dti.pay'] = money(d.pay); v['dti.inc'] = money(d.inc); v['dti.pct'] = d.pct == null ? 'Add your income in Plan, Every month' : d.pct + '%';
   v['dti.note'] = d.pct == null ? '' : (d.pct <= 36 ? 'Many lenders like to see 36% or less. You are there.' : 'Many lenders like to see 36% or less. Every extra dollar toward debt moves this down.');
 }
 function debtTabHTML(){ return '<div class="yhead"><span class="yy">Debt</span></div>' + debtSecHTML(); }
@@ -408,7 +409,42 @@ function tipHTML(){
   return '<div class="pn card tipc"><h3>You are set</h3><p>Tap the plus button every time you spend or get money. Tap ' + MON3[meta(S.currentMonthIdx).m] + ' to see this month and check off bills. Plan shows the months ahead.</p>' +
     '<button class="btn" data-act="tipoff">Got it</button></div>';
 }
+/* ---------- welcome tour: five steps after the starting questions, skippable ---------- */
+var TOUR = [
+  ['home', 'Home', 'Your balance and what is left this month. Tap the plus button when you spend or get money.'],
+  ['set', 'Set dates', 'Add each bill once. It repeats on its date.'],
+  ['life', 'Every month', 'Your usual month. The plan fills ahead from it.'],
+  ['up', 'Bills', 'See what is due and what is safe to spend.'],
+  ['more', 'Settings', 'Change your level, backup and look here.']
+];
+function tourGo(i){
+  var st = TOUR[i][0];
+  ui.tour = i; ui.more = ''; ui.msg = null;
+  if (st === 'home') ui.tab = 'home';
+  else if (st === 'set'){ ui.tab = 'due'; ui.dseg = 'set'; }
+  else if (st === 'life'){ ui.tab = 'plan'; ui.year = 'life'; }
+  else if (st === 'up'){ ui.tab = 'due'; ui.dseg = 'up'; }
+  else ui.tab = 'more';
+}
+function tourFlag(on){ var de = document.documentElement; if (!de) return; if (on){ if (de.setAttribute) de.setAttribute('data-tour', '1'); } else if (de.removeAttribute) de.removeAttribute('data-tour'); }
+function tourHTML(){
+  if (!S || S.tourOff || !S.setupDone){ tourFlag(false); return ''; }
+  tourFlag(true);
+  if (ui.tour == null || !TOUR[ui.tour]) ui.tour = 0;
+  var i = ui.tour, t = TOUR[i], last = i === TOUR.length - 1, h = '<div class="tourS" aria-hidden="true"></div><div class="pn card tour" role="dialog" aria-label="Welcome tour"><div class="tdots">';
+  for (var k = 0; k < TOUR.length; k++) h += '<u' + (k === i ? ' class="on"' : '') + '></u>';
+  return h + '<span class="tno">' + (i + 1) + ' of ' + TOUR.length + '</span></div><h3>' + t[1] + '</h3><p>' + t[2] + '</p><div class="tbtn">' +
+    (last ? '' : '<button class="btn ghost" data-act="tour" data-key="skip">Skip</button>') +
+    '<button class="btn pri" data-act="tour" data-key="next">' + (last ? 'Done' : 'Next') + '</button></div></div>';
+}
+function tourEnd(){ S.tourOff = true; ui.tour = null; ui.tab = 'home'; ui.more = ''; save(); }
 function pubAct(act, key){
+  if (act === 'tour'){
+    if (key === 'next' && ui.tour != null && ui.tour < TOUR.length - 1) tourGo(ui.tour + 1);
+    else tourEnd();
+    render(); return true;
+  }
+  if (act === 'more' && key === 'tour'){ S.tourOff = false; tourGo(0); save(); render(); return true; }
   if (act === 'level'){
     var lv = clampInt(key, 0, 2, S.level);
     if (lv !== S.level){ record('Changed level to ' + LEVELS[lv][0]); S.level = lv; ensureHorizon(); save(); settle(); }

@@ -64,3 +64,19 @@ html[data-setup] body{background:radial-gradient(120% 60% at 50% 108%,rgba(var(-
 .tipc{position:relative}
 .tipc p{margin:0 0 12px}
 .lvl button{width:100%}
+/* welcome tour */
+.tourS{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.42)}
+.pn.card.tour{position:fixed;left:calc(var(--sl) + 14px);right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 104px);z-index:9;margin:0;max-width:520px;margin-inline:auto;animation:tourIn 240ms cubic-bezier(.23,1,.32,1) both}
+.tour h3{margin-top:10px}
+.tour p{margin:6px 0 0}
+.tdots{display:flex;align-items:center;gap:6px}
+.tdots u{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.22);text-decoration:none}
+.tdots u.on{width:18px;background:var(--text)}
+.tno{margin-left:auto;font-size:13px;color:var(--mute)}
+.tbtn{display:flex;gap:10px;margin-top:16px}
+.tbtn .btn{flex:1;margin:0}
+@keyframes tourIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pn.card.tour{animation:none}}
+html[data-tour] #kp{display:none}
+html[data-tour] #nav{opacity:.45;pointer-events:none}
+html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}

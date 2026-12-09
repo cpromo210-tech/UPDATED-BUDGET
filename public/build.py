@@ -12,7 +12,7 @@ import json, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B4'
+VERSION = 'Getby B5'
 
 
 def rep(old, new, count=1):
@@ -88,6 +88,7 @@ rep("function normalize(src){\n  var o = {}, k;\n",
     "  if (src && src.sy != null && isFinite(+src.sy) && isFinite(+src.sm)){ START_YEAR = Math.round(+src.sy); START_MONTH = Math.min(11, Math.max(0, Math.round(+src.sm))); }\n")
 rep("  o.__v = DATA_VERSION;\n  return o;\n",
     "  o.sy = START_YEAR; o.sm = START_MONTH; o.setupDone = !!src.setupDone; o.level = clampInt(src.level, 0, 2, 0); o.tipOff = !!src.tipOff;\n"
+    "  o.tourOff = src.tour1 ? !!src.tourOff : true; o.tour1 = 1;\n"
     "  o.once = [];\n"
     "  if (Array.isArray(src.once)) for (var oi = 0; oi < src.once.length && oi < 200; oi++){ var ox = src.once[oi]; if (ox && typeof ox === 'object' && dnOfIso(ox.on) != null) o.once.push({ n: String(ox.n == null ? '' : ox.n).slice(0, 40), a: Math.abs(num(ox.a)), on: String(ox.on) }); }\n"
     "  o.autoM = Array.isArray(src.autoM) ? src.autoM.map(Boolean) : [];\n"
@@ -103,8 +104,6 @@ rep("var S = load();\nsyncLife();", "var S = load();\nensureHorizon();\nsyncLife
 rep("function syncFrom(){ return BASE_COUNT; }\nfunction maxMonths(){ return BASE_COUNT + 36; }\n", "")
 cut("function planAheadHTML(){", "msgHTML('addyear') + '</div>';\n}\n")
 cut("function lifeMonth(i){", "bills: cp(S.life.bills) };\n}\n")
-rep("The years you add are filled from this. Change a number here and those months change with it.",
-    "Every month ahead is filled from this. Change a number here and those months change with it.")
 
 # ---- 7. logging eats the everyday budget and the income guess; the everyday line never counts against safe to spend ----
 rep("a: cents(amt), done: true }); ui.quick = ''; ui.cat = ''; ui.kp = false;",
@@ -129,6 +128,9 @@ rep("  return h + soFarHTML(c, true) + roadHTML();", "  return tipHTML() + h + s
 # ---- 9. first-run screens take over until the questions are answered ----
 rep("  var app = document.getElementById('app');\n  if (!app) return;\n  app.innerHTML = buildHTML();",
     "  var app = document.getElementById('app');\n  if (!app) return;\n  if (pubSetup(app)) return;\n  app.innerHTML = buildHTML();")
+rep("  app.innerHTML = buildHTML();\n  ui.anim = false;", "  app.innerHTML = buildHTML() + tourHTML();\n  ui.anim = false;")
+rep("    ['plan', 'Plan settings', 'Starting balance, years shown, start over']\n",
+    "    ['plan', 'Plan settings', 'Starting balance, years shown, start over'],\n    ['tour', 'Show the tour again', 'A quick look at each tab']\n")
 
 # ---- 10. wording ----
 rep("Throws away what is on this phone and reloads the numbers built into the app.",
@@ -151,7 +153,7 @@ s = s.replace('</style>\n</head>', css + '</style>\n</head>')
 assert s.count('\nboot();\n') == 1
 s = s.replace('\nboot();\n', js + '\nboot();\n')
 
-rep("  module.exports = {\n", "  module.exports = {\n    gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render,\n")
+rep("  module.exports = {\n", "  module.exports = {\n    gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,\n")
 
 # ---- 12. privacy check: nothing personal, no private storage key ----
 body = re.sub(r'base64,[A-Za-z0-9+/=]+', 'base64,X', s)

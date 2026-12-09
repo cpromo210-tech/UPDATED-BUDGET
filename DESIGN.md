@@ -34,3 +34,9 @@ Added years (V27, V28): Plan settings can add 2029 to 2031. Those months are fil
 ## V34
 - Set dates lists what is in this month. Bills and paydays that first show up in a later month fold under one row, Not due this month, each marked with the month it comes up.
 - Usual: every named line shows its date under it. Tap it for the same date choices as Set dates, plus Starts and Ends months (`from`, `to` on the usual line). Months filled from the usual month only get a line inside its window (`lifeOn`). `autoSig` remembers what each following month was filled with.
+
+## V35 (Getby B5)
+- The Usual tab is called Every month. The Plan ahead card is short: Add {year} and Reset to my usual month.
+- Starts and Ends sit behind a Starts later or ends toggle on each Every month line. It opens by itself when a month is set.
+- Leftover money (`S.autoAlloc`, flag `alloc1`): off by default. When a month closes with money left, up to a set amount moves to a chosen account through the same path as Move money (a To line in the month). Never more than is left, once per month (`autoAlloc.done`).
+- Getby only: a five-step welcome tour after the starting questions (`tourOff`, flag `tour1`; people already using it never see it). Settings has Show the tour again. No video.
