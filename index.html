@@ -522,6 +522,32 @@ html[data-style="b"] .addl{border-color:rgba(255,255,255,.3);color:#d5dbea}
 html[data-style="c"]{--disp:"NIW Instrument",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--text:#f3ede2;--mute:#a79f90;--dim:#786f61;--in:#9fd8b7;--out:#eb9f98;--inA:159,216,183;--outA:235,159,152;--line:rgba(222,198,160,.2)}
 html[data-style="c"] body{background:radial-gradient(100% 46% at 50% -6%,rgba(222,198,160,.2),rgba(222,198,160,0) 70%),#0a0806 fixed}
 html[data-style="c"] #stars{display:none}
+/* Black glass look: black screen, soft glow behind the balance, frosted panels, pill buttons, nine colors */
+html[data-style="o"]{--text:#fff;--mute:#a1a1a6;--dim:#8e8e93;--glass:rgba(255,255,255,.05);--glass2:rgba(255,255,255,.12);--line:rgba(255,255,255,.14);--hair:rgba(255,255,255,.14);--field:rgba(255,255,255,.06)}
+html[data-style="o"] body{background:radial-gradient(120% 60% at 50% 108%,rgba(var(--iceA),.10),transparent 60%) fixed,rgb(var(--oBgA))}
+html[data-style="o"] #stars,html[data-style="o"] #orb{display:none}
+html[data-style="o"] #hero{background:rgba(var(--oBgA),.62);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border-bottom:1px solid rgba(255,255,255,.08)}
+html[data-style="o"] .hin:before{content:"";position:absolute;left:50%;top:calc(var(--st) + 14px);width:210px;height:170px;margin-left:-105px;border-radius:50%;opacity:.5;pointer-events:none;
+  background:conic-gradient(from 210deg at 46% 42%,var(--o1),var(--o2),var(--o3),var(--o4),var(--o1));filter:blur(44px);transition:opacity .28s}
+html[data-style="o"] #hero.mini .hin:before{opacity:.22}
+html[data-style="o"] .hin>*{position:relative}
+html[data-style="o"] .bal{color:#fff;font-weight:700;font-size:76px;letter-spacing:-.05em;text-shadow:none}
+html[data-style="o"] #hero.mini .bal{font-size:40px}
+html[data-style="o"] .pn,html[data-style="o"] .tile,html[data-style="o"] .nx{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.14);border-radius:26px;
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 10px 30px rgba(0,0,0,.45)}
+html[data-style="o"] .tile{border-radius:20px}
+html[data-style="o"] .btn,html[data-style="o"] .cats button,html[data-style="o"] .chip{border-radius:999px}
+html[data-style="o"] .btn.pri{background:rgb(var(--iceA));color:rgb(var(--oBgA));border:0}
+html[data-style="o"] .f,html[data-style="o"] .sw button,html[data-style="o"] .dle{border-radius:18px}
+html[data-style="o"] .stl button{border-radius:20px}
+html[data-style="o"] .seg,html[data-style="o"] .seg3,html[data-style="o"] .seg button,html[data-style="o"] .seg3 button{border-radius:999px}
+html[data-style="o"] .seg3 button.on{background:#fff;color:#000;box-shadow:none}
+html[data-style="o"] .sw{grid-template-columns:repeat(3,1fr)}
+html[data-style="o"] #nav{left:calc(var(--sl) + 12px);right:calc(var(--sr) + 12px);bottom:calc(var(--sb) + 10px);padding:6px;border-radius:34px;border:1px solid rgba(255,255,255,.14);background:rgba(40,40,44,.72);
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 10px 30px rgba(0,0,0,.5)}
+html[data-style="o"] #nav button{border-radius:28px;color:#c7c7cc}
+html[data-style="o"] #nav button.on{background:#fff;color:#000}
+html[data-style="o"] main{padding-bottom:calc(var(--sb) + 116px)}
 /* Command Center look: glass panels on a soft glow, tighter corners, his eight colors */
 html[data-style="g"]{--text:var(--ccT);--mute:var(--ccM);--dim:var(--ccM);--glass:rgba(var(--ccP),var(--ccPA));--glass2:rgba(var(--ccP2),var(--ccPA));--line:rgba(var(--iceA),.2);--hair:rgba(var(--iceA),.2);--field:rgba(var(--bgA),.5)}
 html[data-style="g"] body{background:var(--ccBack) fixed}
@@ -1320,7 +1346,7 @@ function commitDesc(key){
 }
 var GROW_NAME = { debts: 'Debt', goals: 'Goal', assets: 'Account', holds: 'Investment', chk: 'Checking' };
 var prefs = { motion: true, theme: 'ice', style: 'a' };
-var STYLES = [['a', 'Obsidian', 'Black, white, hairlines', 'silver'], ['b', 'Aurora', 'Frosted glass on color', 'ice'], ['c', 'Champagne', 'Warm black, gold, light type', 'sand'], ['g', 'Command Center', 'Glass panels, your 8 colors', 'noir']];
+var STYLES = [['o', 'Black glass', 'Glow, big numbers, 9 colors', 'black'], ['a', 'Obsidian', 'Black, white, hairlines', 'silver'], ['b', 'Aurora', 'Frosted glass on color', 'ice'], ['c', 'Champagne', 'Warm black, gold, light type', 'sand'], ['g', 'Command Center', 'Glass panels, your 8 colors', 'noir']];
 var PREVIEW = false;
 function applyStyle(){
   var el = document.documentElement;
@@ -1329,7 +1355,12 @@ function applyStyle(){
 function savePrefs(){ try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
 var THEME_ORDER = ['ice', 'sand', 'violet', 'silver'];
 var CC_ORDER = ['noir', 'platinum', 'oxidized', 'blue', 'bordeaux', 'aubergine', 'teal', 'coral'];
+var O_ORDER = ['black'].concat(CC_ORDER);
+var ORBS = { black: ['#ffffff','#cfd6ff','#f3d6ff','#ffe6cf'], noir: ['#f3deb0','#ffc79a','#e9b7d6','#fff1d0'], platinum: ['#d7e6ee','#a9c4ff','#e2d2ff','#ffffff'], oxidized: ['#b9d6c8','#9fc4e6','#e6e0b8','#ffffff'],
+  blue: ['#7aa2ff','#b79bff','#8fe0ff','#ffffff'], bordeaux: ['#e3a3ad','#ffbf9e','#d9a8e6','#fff0ea'], aubergine: ['#c9a6e6','#8fa8ff','#ffb3d9','#ffffff'], teal: ['#96d6e2','#8fb0ff','#c8f0ff','#ffffff'], coral: ['#ffb0a0','#ffd08a','#ff9ec4','#fff3ea'] };
+var OBG = { teal: '6,38,47', coral: '42,15,18' };
 var THEMES = {
+  black:  { name: 'Black',  acc: '255,255,255', bgA: '0,0,0',  bg: '#000000', g0: '#1c1c1e', g1: '#000000', bal: '#ffffff', p: '20,20,22', p2: '34,34,38', txt: '#ffffff', mu: '#a1a1a6' },
   ice:    { name: 'Ice',    acc: '124,200,255', bgA: '5,7,13', bg: '#05070d', g0: '#0c1633', g1: '#070b18', bal: '#eaf6ff' },
   sand:   { name: 'Sand',   acc: '222,198,160', bgA: '0,0,0',  bg: '#000000', g0: '#16130f', g1: '#0a0908', bal: '#f7efe1' },
   violet: { name: 'Violet', acc: '176,160,255', bgA: '7,5,14', bg: '#07050e', g0: '#170f33', g1: '#0b0819', bal: '#f0ecff' },
@@ -1355,6 +1386,9 @@ function applyTheme(){
   st.setProperty('--g0', t.g0); st.setProperty('--g1', t.g1); st.setProperty('--balc', t.bal);
   st.setProperty('--ccP', t.p || '23,22,20'); st.setProperty('--ccP2', t.p2 || '40,35,27'); st.setProperty('--ccT', t.txt || '#f2eee6'); st.setProperty('--ccM', t.mu || '#b5ad9f'); st.setProperty('--ccPA', t.pa || '.78');
   st.setProperty('--ccBack', t.back || 'radial-gradient(120% 60% at 85% -8%,rgba(' + t.acc + ',.20),transparent 60%),radial-gradient(110% 50% at -10% 14%,rgba(' + t.acc + ',.12),transparent 55%),radial-gradient(90% 60% at 50% 115%,rgba(' + t.acc + ',.10),transparent 60%),' + t.bg);
+  var ob = ORBS[prefs.theme] || ['rgb(' + t.acc + ')', '#ffffff', 'rgb(' + t.acc + ')', '#ffffff'];
+  for (var oi = 0; oi < 4; oi++) st.setProperty('--o' + (oi + 1), ob[oi]);
+  st.setProperty('--oBgA', OBG[prefs.theme] || t.bgA);
   var mt = document.querySelector && document.querySelector('meta[name="theme-color"]');
   if (mt && mt.setAttribute) mt.setAttribute('content', t.bg);
 }
@@ -2650,7 +2684,7 @@ function lookHTML(){
     h += '<button class="' + (prefs.style === STYLES[sk][0] ? 'on' : '') + '" data-act="style" data-key="' + STYLES[sk][0] + '"><b>' + STYLES[sk][1] + '</b><i>' + STYLES[sk][2] + '</i></button>';
   }
   h += '</div></div><div class="pn card"><h3>Accent color</h3><div class="sw">';
-  var tord = prefs.style === 'g' ? CC_ORDER : THEME_ORDER;
+  var tord = prefs.style === 'o' ? O_ORDER : prefs.style === 'g' ? CC_ORDER : THEME_ORDER;
   for (var tk = 0; tk < tord.length; tk++){
     var th = THEMES[tord[tk]];
     h += '<button class="' + (prefs.theme === tord[tk] ? 'on' : '') + '" data-act="theme" data-key="' + tord[tk] + '">' +
@@ -3143,10 +3177,12 @@ function boot(){
     var pr = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
     if (pr && typeof pr.motion === 'boolean') prefs.motion = pr.motion;
     if (pr && THEMES[pr.theme]) prefs.theme = pr.theme;
-    if (pr && /^[abcg]$/.test(pr.style)) prefs.style = pr.style;
+    if (pr && /^[abcgo]$/.test(pr.style)) prefs.style = pr.style;
     /* One time: move to the Command Center look he picked. The old looks stay in Appearance. */
     if (!pr || !pr.ccv){ prefs.style = 'g'; prefs.theme = 'noir'; }
-    prefs.ccv = 1; savePrefs();
+    /* One time: move to the Black glass look. His Command Center color carries over. Old looks stay in Appearance. */
+    if (!pr || !pr.ogv){ prefs.style = 'o'; if (CC_ORDER.indexOf(prefs.theme) < 0) prefs.theme = 'black'; }
+    prefs.ccv = 1; prefs.ogv = 1; savePrefs();
   } catch (e) {}
   applyStyle();
   applyTheme();
