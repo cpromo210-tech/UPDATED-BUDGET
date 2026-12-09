@@ -12,7 +12,7 @@ import json, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B2'
+VERSION = 'Getby B3'
 
 
 def rep(old, new, count=1):
@@ -68,13 +68,12 @@ cut("/* Nate's two real debts", "];\n", "var SEED_DEBTS = [];\n")
 cut("/* Nate's own dates", "function fixDue(src){", "function seedDates(o){ o.due = {}; }\nfunction fixDue(src){")
 resub(r"\n  else if \(src\.seedDue === 1 && o\.due\['\+mariah'\][^\n]*", "")
 cut("  /* One time (Dec 2 2026):", "  o.fix11 = 1;\n")
-rep("{ id: 'fid', n: 'Fidelity cash', g: 'save', k: 'c', apr: 3.85, note: 'Cash management. Earns interest, not for spending.' }",
-    "{ id: 'fid', n: 'High-yield savings', g: 'save', k: 'c', note: 'Earns interest. Not for spending.' }")
-rep("'fidelity cash': 'fid', 'fidelity cash management': 'fid', ", "'high-yield savings': 'fid', ")
+rep("{ id: 'fid', n: 'HYS', g: 'save', k: 'c', apr: 3.85, note: 'High-yield savings. Earns interest, not for spending.' }",
+    "{ id: 'fid', n: 'HYS', g: 'save', k: 'c', note: 'High-yield savings. Earns interest, not for spending.' }")
+rep("'fidelity cash': 'fid', 'fidelity cash management': 'fid', ", "")
 rep("if (!src.growv){ for (var gf = 0; gf < o.assets.length; gf++) if (o.assets[gf].id === 'fid' && !o.assets[gf].apr) o.assets[gf].apr = 3.85; }", "")
-rep("Typing a new balance into Bank savings, Fidelity cash, Roth IRA cash", "Typing a new balance into a savings or investing account")
-rep("Fidelity cash is set to 3.85%; change it when the rate changes. ", "Type the rate your bank shows. ")
-rep("['Fidelity cash', 'c']", "['High-yield savings', 'c']")
+rep("Typing a new balance into Bank savings, HYS, Roth IRA cash", "Typing a new balance into a savings or investing account")
+rep("HYS is set to 3.85%; change it when the rate changes. ", "Type the rate your bank shows. ")
 s = s.replace('Roth IRA', 'Investing').replace('your Investing', 'your investing')
 resub(r"    /\* One time: move to the Command Center look[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n",
       "    if (!pr){ prefs.style = 'o'; prefs.theme = 'black'; }\n")
