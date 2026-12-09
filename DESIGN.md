@@ -26,3 +26,7 @@ Monarch (widget dashboard), Rocket Money (payday countdown, bill calendar), Copi
 
 
 Added years (V27, V28): Plan settings can add 2029 to 2031. Those months are filled from the Life month and follow it by themselves (`syncLife`, flags in `S.autoM`, last Life signature in `S.lifeSig`). A month changed by hand stops following. Months from the built-in plan (through 2028) never follow Life.
+
+## V32
+- The glow behind the balance sits behind the whole page (`body:before`), not inside the header, so it never gets cut at the header edge. The header is clear at rest and turns to frosted glass with a hairline once you scroll.
+- The app follows the calendar (`autoRoll`). First open in a new month seals the old month at the live balance, moves on, and shows one card on Home to confirm the balance and move any unchecked bills. Undoing the move or reopening the month holds it (`rollHold`).

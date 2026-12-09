@@ -1,5 +1,6 @@
 /* Getby first-run screens. Only in the public build. */
 html[data-setup] #hero,html[data-setup] #nav,html[data-setup] #kp{display:none}
+html[data-setup] body:before{display:none}
 html[data-setup] main{padding:calc(var(--st) + 18px) calc(var(--sr) + 20px) calc(var(--sb) + 24px) calc(var(--sl) + 20px)}
 html[data-setup] body{background:radial-gradient(120% 60% at 50% 108%,rgba(var(--iceA),.12),transparent 60%) fixed,#000}
 .gs{display:flex;flex-direction:column;min-height:calc(100vh - var(--st) - var(--sb) - 42px);min-height:calc(100dvh - var(--st) - var(--sb) - 42px);color:#fff}

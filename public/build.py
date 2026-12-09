@@ -12,7 +12,7 @@ import json, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B1'
+VERSION = 'Getby B2'
 
 
 def rep(old, new, count=1):
