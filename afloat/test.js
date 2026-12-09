@@ -10,11 +10,11 @@ A.ui.now='2026-12-08T12:00:00'; // Tuesday
 ok(A.placeStage([0,0,0])===0&&A.placeStage([1,0,1])===0&&A.placeStage([2,1,2])===1&&A.placeStage([3,1,3])===2&&A.placeStage([3,0,0])===0&&A.placeStage([2,0,3])===1,'interview places people: broke or wants payday answer = afloat; left over + planning = get ahead; saving + debt/saving = build');
 let S=A.blank();S.step='app';S.bal=112;S.pay={amt:480,every:'w',next:'2026-12-11'};S.bills=[{id:1,n:'Phone',a:45,d:'2026-12-09',paid:false},{id:2,n:'Gas',a:27,d:'2026-12-10',paid:false},{id:3,n:'Rent',a:400,d:'2026-12-12',paid:false}];S.seq=4;A.setS(S);
 let M=A.model();ok(M.owed===72&&M.left===40&&M.days===3&&M.perDay===13&&!M.short&&M.later.length===1,'$112, $72 due before Friday, 3 days: $40 left, $13 a day; rent after payday is not counted');
-ok(/\$13<small> a day/.test(A.build().html)&&!/NaN|undefined/.test(A.build().html),'home shows $13 a day');
+ok(/<sup>\$<\/sup>40<\/div>/.test(A.build().html)&&/\$13 a day for 3 days/.test(A.build().html)&&!/NaN|undefined/.test(A.build().html),'home shows $40 left, $13 a day for 3 days');
 vals.sa='10';vals.sn='lunch';A.act('spendopen');A.act('spend');ok(A.getS().bal===102&&A.model().perDay===10&&A.getS().log.length===1,'spent $10: balance 102, now $10 a day');
 A.act('paid','1');ok(A.getS().bal===57&&A.model().owed===27&&A.model().left===30,'paid phone: balance 57, still $30 to stretch');
 S=A.getS();S.bal=54;S.bills.push({id:9,n:'Insurance',a:60,d:'2026-12-10',paid:false});M=A.model();
-ok(M.short===33&&M.shortOn==='2026-12-10'&&/\$33<small> short/.test(A.build().html)&&/What could wait/.test(A.build().html),'short case: $33 short on Thursday, shows what could wait');
+ok(M.short===33&&M.shortOn==='2026-12-10'&&/<\/sup>33<small> short/.test(A.build().html)&&/What could wait/.test(A.build().html),'short case: $33 short on Thursday, shows what could wait');
 ok(M.waits.find(w=>w.b.n==='Insurance').after===27,'moving insurance to payday clears by $27');
 A.act('move','9');M=A.model();ok(!M.short&&M.left===27&&A.getS().bills.find(b=>b.id===9).d==='2026-12-11','moved: no longer short, $27 left, bill now sits on payday');
 A.ui.now='2026-12-11T09:00:00';ok(A.model().payPast&&/Did your \$480 land/.test(A.build().html),'on payday it asks if the money landed');
@@ -30,4 +30,9 @@ vals.rs='garbage';A.act('restore');ok(JSON.stringify(A.getS())===snap&&/did not 
 ok(JSON.stringify(A.clean({bal:'x',bills:[{d:'bad'}],pay:null,theme:'zzz'}).bills)==='[]'&&A.clean(null).step==='hi','junk data loads safely');
 ok(!/confirm\(|alert\(|prompt\(|fetch\(|https?:\/\//.test(src),'no popups, no network');
 ok(!/niw_tracker/.test(html),'never touches the owner tracker data');
+A.setS(A.blank());S=A.getS();S.step='app';S.bal=212;S.pay={amt:500,every:'w',next:'2026-12-18'};A.ui.now='2026-12-12T12:00:00';
+A.act('spendopen');['1','8','.','5','0','9','b'].forEach(k=>A.act('key',k));ok(A.ui.amt==='18.5'&&/Leaves \$193.50. Still \$32 a day/.test(A.build().html),'keypad types 18.5, ignores a third decimal, shows what is left');
+A.act('cat','Gas');A.act('spend');ok(A.getS().bal===193.5&&A.getS().log.slice(-1)[0].n==='Gas'&&!A.ui.spend,'keypad spend takes $18.50 off and logs it as Gas');
+delete vals.sa;A.act('spendopen');A.act('spend');ok(/how much/.test(A.ui.msg)&&A.getS().bal===193.5,'empty keypad is refused');A.act('spendclose');
+ok(A.blank().theme==='black'&&A.clean({theme:'aubergine',pay:{}}).theme==='aubergine','black is the first look, saved color is kept');
 console.log(bad?'FAILED '+bad:'ALL PASS');
