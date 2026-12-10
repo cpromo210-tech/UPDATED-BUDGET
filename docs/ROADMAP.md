@@ -7,6 +7,7 @@ This repo is public. Keep personal names and numbers out of every file.
 1. Done: Getby B14 (first run with reactions, a goal, safe to spend while answering).
 2. The build list below, top to bottom (from the December 2026 audit).
 3. Fake-user testing (section 0.3) after each build-list item.
+   Before posting Getby publicly (Reddit and finance forums), sign-in (step 7) must be live as an option.
 4. Visitor counter (privacy-friendly, such as GoatCounter). The owner makes the account; then add the site code.
 5. Custom domain on Cloudflare, with the "Moving to our new home" card first.
 6. Privacy page in plain words.
@@ -35,7 +36,14 @@ Checked December 2026 (prices change; re-check before quoting any):
 ### 0.2 The build list (top to bottom)
 Each item: change `index.html` (shared) or `public/setup.js` (Getby-only), add tests, take 390px screenshots, show the owner, ship on "ship".
 
-1. **Add to Home Screen, first.** On an iPhone in Safari (not already standalone), the very first screen after Tap to start shows how to add Getby to the Home Screen, with a picture of each step. iOS 26: tap the three dots or Share, Add to Home Screen, keep "Open as Web App" on, Add. Earlier iOS: Share, Add to Home Screen, Add. Android Chrome: the menu, Add to Home screen, Install. Buttons: "I added it" and "Not now". Test on a real iPhone whether the Home Screen app shares saved numbers with the Safari tab. If it does not, show this step before any numbers are typed, and if someone already set up in Safari, offer "Move my numbers" (one-tap copy code, open the app, paste). Add it to the tour too.
+1. **Add to Home Screen, first, with coaching on keeping your numbers safe.** Confirmed on the owner's iPhone in December 2026: in iOS 26 a site added to the Home Screen opens as its own full-screen app by default ("Open as Web App" is on), and that app keeps its own saved numbers, separate from the Safari tab. Numbers typed in Safari do not show up in the Home Screen app. Older Home Screen icons (added before iOS 26, or with the switch off) open in Safari and share the Safari tab's numbers.
+   - Right after Tap to start, if the page is not already running as a Home Screen app (`navigator.standalone` or `display-mode: standalone`), show one page before any numbers are typed: "Put Getby on your Home Screen first. Your numbers live in the app you use, so start there."
+   - iPhone with iOS 26 or newer: tap the three dots (or Share), Add to Home Screen, leave "Open as Web App" on, tap Add, then open Getby from the new icon. It opens full screen, like a real app.
+   - Older iPhone: Share, Add to Home Screen, Add. The icon opens Safari, so always open Getby the same way.
+   - Android: Chrome menu, Add to Home screen, Install.
+   - Show a small picture for each step. Buttons: "I'll do it now" and "Not now, keep going here".
+   - Coach the safety habit in plain words: "Your numbers stay on this phone in the app you use. Copy your backup code now and then. One tap does it." If someone set up in Safari and later adds the icon, offer "Move my numbers": copy the code in Safari, open the icon, paste.
+   - Before the public launch (friends and family are fine without it), accounts must exist as an option (section 1) so people who do not want to manage codes can sign in and never lose their numbers. Still never required.
 2. **No scary first number.** New users type bills without dates, and undated bills count as due now, so Safe to spend opens negative ("Short $280"). In setup step 3, replace the date box with the same calendar used in Bills ("Which day is it due?") plus "Already paid this month". Undated bills stay allowed but the Home card says "2 bills have no date. Add dates" instead of only a red number.
 3. **One story at the top.** The header chip says "On track" while the goal card says "Short $280". Make the chip reflect the nearest problem first: "Tight until Dec 11" when safe to spend is below zero, "On track" only when both payday and month end are fine.
 4. **Spending budgets with what is left.** Let each spending category have an optional monthly amount (Fun $200). Show "Fun: $115 left of $200" on Home and in Where it went, with a thin bar. Optional rollover: unspent carries to next month. Every paid app has this; it matches how the owner uses Fun.
