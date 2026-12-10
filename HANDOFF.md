@@ -34,10 +34,11 @@ What B14 does: a one-line reaction to every answer, a goal screen (make it to ev
 5. The owner checks real numbers with a backup code he pastes into the chat. Use it only in the session. Never commit it: this repo is public on GitHub Pages.
 
 ## Live now
-- Tracker V44. Getby B13.1.
+- Tracker V45. Getby B15.
 - V41: months filled from Every month count weekly bills and split parts on the real calendar.
 - V42: a split bill always equals its parts in every month ahead, typed months included (`splitAll`, run on every save and at boot).
 - V43: day pickers are a real calendar of the month the bill is about (Sunday first, real weekdays and month lengths, arrows through months, dots for other parts). Just once parts use it too.
+- V45 (Getby B15): spending has a Car category, and a "What was it?" box when logging. Notes live in `S.spendNote[month] = [{k, n, a}]`, merged by name; Where it went and Last month list each named piece plus "Not named".
 - V44 (Getby B13.1): Backup is one tap. "Copy my backup code" puts the code on the clipboard. The code box shows only if the phone blocks copying.
 
 ## Ready, not live

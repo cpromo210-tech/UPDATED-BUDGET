@@ -89,3 +89,8 @@ Added years (V27, V28): Plan settings can add 2029 to 2031. Those months are fil
 ## V44 (Getby B13.1)
 - Backup and Something looks wrong: one button, "Copy my backup code". It copies straight to the clipboard and says "Copied. Paste it somewhere safe, like Notes."
 - If the phone blocks copying, the code box appears, selected, with "Press and hold the code below, then tap Copy."
+
+## V45 (Getby B15)
+- Spending categories: Gas, Food, Fun, Shopping, Car, Bills, Other.
+- After picking a category in I spent, a "What was it?" box appears (optional, except it matters most for Other). A note with no category goes to Other.
+- Where it went (Month tab) and How last month went show each named piece under its category, plus "Not named" for the rest.

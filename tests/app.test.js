@@ -89,5 +89,28 @@ for (const t of ['home', 'month', 'plan', 'due', 'grow', 'more']) {
   ok(/id="exp"/.test(h) && /Press and hold the code below/.test(h), 'if the phone blocks copying, the code box shows with plain steps');
   C.ui.more = 'help'; C.ui.codeShow = false; h = C.buildHTML();
   ok((h.match(/data-act="copycode"/g) || []).length === 1 && !/id="exp"/.test(h), 'Something looks wrong uses the same one button');
+
+  // ---- spending: say what it was ----
+  { const D = fresh(), T = D.getS(), c = T.currentMonthIdx;
+    const tap = (act, key) => D.onClick({ target: { disabled: false, getAttribute: n => n === 'data-act' ? act : n === 'data-key' ? key : null } });
+    const type = (f, v) => D.onInput({ target: { value: v, getAttribute: n => n === 'data-f' ? f : null } });
+    const disc0 = Number(T.discretionary[c]) || 0;
+    D.ui.kp = true; D.ui.kdir = 'out'; tap('cat', 'Car'); let h = D.kpHTML();
+    ok(/data-key="Car">Car</.test(h) && /class="knote"/.test(h) && /What was it\? \(optional\)/.test(h), 'Car is a category, and a "What was it?" box shows once a category is picked');
+    D.ui.quick = '80'; type('ui.knote', 'oil change'); tap('quick', 'spend');
+    D.ui.kp = true; D.ui.quick = '40'; tap('cat', 'Car'); type('ui.knote', 'Oil Change'); tap('quick', 'spend');
+    D.ui.kp = true; D.ui.quick = '50'; tap('cat', 'Other'); type('ui.knote', 'radiator service'); tap('quick', 'spend');
+    D.ui.kp = true; D.ui.quick = '30'; tap('cat', 'Other'); tap('quick', 'spend');
+    D.ui.kp = true; D.ui.quick = '12'; type('ui.knote', 'parking'); tap('quick', 'spend');
+    const S2 = D.getS(), notes = S2.spendNote[c];
+    ok(S2.spend[c].Car === 120 && notes.some(x => x.k === 'Car' && x.n === 'Oil change' && x.a === 120), 'two oil changes add up under one name: Car, Oil change $120');
+    ok(S2.spend[c].Other === 92 && notes.some(x => x.k === 'Other' && x.n === 'Parking' && x.a === 12), 'a note with no category goes to Other under its name');
+    ok(Math.abs((Number(S2.discretionary[c]) || 0) - disc0 - 212) < 0.01, 'every amount still counts once in spending: $212');
+    D.ui.kp = false; h = D.spendRingHTML(c);
+    ok(/<span>Oil change<\/span><b>\$120/.test(h) && /<span>Radiator service<\/span><b>\$50/.test(h) && /<span>Not named<\/span><b>\$30/.test(h), 'Where it went lists each named piece, and what was not named');
+    const back = D.normalize(D.decodeCode(D.exportCode(S2)));
+    ok(JSON.stringify(back.spendNote[c]) === JSON.stringify(notes), 'notes ride along in the backup code');
+    ok(D.normalize({ spendNote: [[{ k: 'Nope', n: '  x  ', a: -5 }, { n: '', a: 3 }, 'bad']] }).spendNote[0].length === 1, 'bad notes are cleaned up, never crash');
+  }
   console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASS'); process.exit(fails ? 1 : 0);
 })();

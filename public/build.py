@@ -13,7 +13,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
 PREVIEW = '--accounts-preview' in sys.argv[3:]  # sign-in previews; never shipped
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B14'
+VERSION = 'Getby B15'
 
 
 def rep(old, new, count=1):
