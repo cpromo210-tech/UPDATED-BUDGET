@@ -74,4 +74,20 @@ for (const t of ['home', 'month', 'plan', 'due', 'grow', 'more']) {
   ok(!e && h.length > 200 && !/NaN|undefined/.test(h), 'tab ' + t + ' draws with no NaN or undefined ' + (e || ''));
 }
 
-console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASS'); process.exit(fails ? 1 : 0);
+
+// ---- backup: one tap copies the code ----
+(async () => {
+  const C = fresh(); const click = (act, key) => C.onClick({ target: { disabled: false, closest: () => null, getAttribute: n => n === 'data-act' ? act : n === 'data-key' ? key : null } });
+  C.ui.tab = 'more'; C.ui.more = 'backup'; let h = C.buildHTML();
+  ok((h.match(/data-act="copycode"/g) || []).length === 1 && !/Select all/.test(h) && !/id="exp"/.test(h), 'backup screen: one Copy button, no code box to select');
+  let copied = null; const setNav = v => Object.defineProperty(globalThis, 'navigator', { value: v, configurable: true, writable: true });
+  setNav({ clipboard: { writeText: t => { copied = t; return Promise.resolve(); } } });
+  click('copycode'); await new Promise(r => setTimeout(r, 5)); h = C.buildHTML();
+  ok(copied === C.exportCode(C.getS()) && /Copied\. Paste it somewhere safe/.test(h) && !/id="exp"/.test(h), 'one tap puts the whole code on the clipboard');
+  ok(JSON.stringify(C.decodeCode(copied).months) === JSON.stringify(C.getS().months), 'the copied code restores the same numbers');
+  setNav({}); click('copycode'); await new Promise(r => setTimeout(r, 5)); h = C.buildHTML();
+  ok(/id="exp"/.test(h) && /Press and hold the code below/.test(h), 'if the phone blocks copying, the code box shows with plain steps');
+  C.ui.more = 'help'; C.ui.codeShow = false; h = C.buildHTML();
+  ok((h.match(/data-act="copycode"/g) || []).length === 1 && !/id="exp"/.test(h), 'Something looks wrong uses the same one button');
+  console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASS'); process.exit(fails ? 1 : 0);
+})();

@@ -85,3 +85,7 @@ Added years (V27, V28): Plan settings can add 2029 to 2031. Those months are fil
 - One line under it names the weekday ("January 24 is a Sunday"). A day the month lacks moves to its last day and says so. Dots mark the other parts. Today shows in red.
 - Just once parts pick their date on the same calendar.
 - Sign-in preview lives in public/accounts.js and accounts.css. Built only with `build.py ... --accounts-preview`. Not shipped.
+
+## V44 (Getby B13.1)
+- Backup and Something looks wrong: one button, "Copy my backup code". It copies straight to the clipboard and says "Copied. Paste it somewhere safe, like Notes."
+- If the phone blocks copying, the code box appears, selected, with "Press and hold the code below, then tap Copy."

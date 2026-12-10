@@ -12,9 +12,9 @@ Read CLAUDE.md first. Then this. Then `docs/ROADMAP.md` for the plans (sign-in, 
 
 ## First task: test-ship Getby B14 (Getby only)
 The owner wants to prove the Claude Code flow works. When he says "test-ship B14" or "ship getby-b14":
-1. `git fetch`, check out `main`, then `git merge getby-b14`. It merges cleanly. The tracker's `index.html` does not change, so the owner's app stays V43 and needs no restore codes.
+1. `git fetch`, check out `main`, then `git merge getby-b14`. It merges cleanly (main was merged into it after V44). The tracker's `index.html` does not change, so the owner's app stays as it is and needs no restore codes.
 2. Run `node tests/app.test.js`. Build with `python3 public/build.py index.html /tmp/getby.html` and run `node public/test.js /tmp/getby.html`. Both must say ALL PASS.
-3. Push `main`. Keep `keep-B13` in BUDGET-APP as the rollback (point it at BUDGET-APP's current `main` before the rebuild runs).
+3. Push `main`. Keep `keep-B13.1` in BUDGET-APP as the rollback (point it at BUDGET-APP's current `main` before the rebuild runs).
 4. Start BUDGET-APP's rebuild right away: `gh api -X POST repos/cpromo210-tech/BUDGET-APP/actions/workflows/rebuild.yml/dispatches -f ref=main`. Or wait up to 10 minutes.
 5. Check that it worked: BUDGET-APP's latest commit says "Getby: rebuilt from UPDATED-BUDGET", its `index.html` contains `Getby B14`, and the Pages build finished.
 6. Tell the owner to open Getby in a Safari private tab to see the new first run. On his normal Getby, setup is already done, so the interview won't show again. Never tell him to tap Start over: it clears the phone.
@@ -34,10 +34,11 @@ What B14 does: a one-line reaction to every answer, a goal screen (make it to ev
 5. The owner checks real numbers with a backup code he pastes into the chat. Use it only in the session. Never commit it: this repo is public on GitHub Pages.
 
 ## Live now
-- Tracker V43. Getby B13.
+- Tracker V44. Getby B13.1.
 - V41: months filled from Every month count weekly bills and split parts on the real calendar.
 - V42: a split bill always equals its parts in every month ahead, typed months included (`splitAll`, run on every save and at boot).
 - V43: day pickers are a real calendar of the month the bill is about (Sunday first, real weekdays and month lengths, arrows through months, dots for other parts). Just once parts use it too.
+- V44 (Getby B13.1): Backup is one tap. "Copy my backup code" puts the code on the clipboard. The code box shows only if the phone blocks copying.
 
 ## Ready, not live
 - Branch `getby-b14`: Getby first run in the style of Duolingo's onboarding. A one-line reaction to every answer, one goal screen (make it to every payday, save $X this month, pay down debt) that stays on Home with progress, and a live Safe to spend line while answering. Getby only. Owner has seen previews. Merge when he says ship.
