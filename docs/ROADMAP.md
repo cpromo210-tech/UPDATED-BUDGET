@@ -4,14 +4,53 @@ The owner's plans for what comes next. Nothing here is live unless HANDOFF.md sa
 This repo is public. Keep personal names and numbers out of every file.
 
 ## Order
-1. Ship Getby B14 (branch `getby-b14`): a reaction to every answer, one goal, safe to spend while answering.
-2. Visitor counter (privacy-friendly, such as GoatCounter). The owner makes the account; then add the site code.
-3. Custom domain on Cloudflare, with the "Moving to our new home" card first.
-4. Privacy page in plain words.
-5. Sign in with Apple and Google, with backup and sync.
-6. Maybe: the App Store.
+1. Done: Getby B14 (first run with reactions, a goal, safe to spend while answering).
+2. The build list below, top to bottom (from the December 2026 audit).
+3. Fake-user testing (section 0.3) after each build-list item.
+4. Visitor counter (privacy-friendly, such as GoatCounter). The owner makes the account; then add the site code.
+5. Custom domain on Cloudflare, with the "Moving to our new home" card first.
+6. Privacy page in plain words.
+7. Sign in with Apple and Google, with backup and sync.
+8. Maybe: the App Store.
 
 Ask the owner before any step that costs money, creates an account or touches DNS. Check current prices on the provider's own site; never guess.
+
+## 0. Build list from the December 2026 audit
+
+Getby's job: put in what you have, what you make and what you owe; see what is safe to spend; log spending; see where you land; get a short report each month. Free, no bank login, numbers stay on the phone. Beat the paid apps on clarity, not on feature count.
+
+### 0.1 What the paid apps do, and what people hate
+Checked December 2026 (prices change; re-check before quoting any):
+- **YNAB** (about $15/month or $109/year, no free tier): give every dollar a job, targets for bills and savings, plan for irregular costs ("true expenses"), "age of money". Complaints: steep learning curve, repeated price rises, needs internet.
+- **Monarch** (about $15/month or $100/year): cash-flow projection weeks or months ahead, recurring bills, rollover budgets, a "non-monthly" bucket for irregular bills, couples. Complaint: price.
+- **Copilot** (iPhone first, paid): rollover budgets, recurring detection, month and year in review. Complaints: price rises, bank sync gaps.
+- **PocketGuard**: built around one safe-to-spend number ("In My Pocket"). Free tier capped at two accounts and two categories, so it pushes upgrades.
+- **Rocket Money**: free tier; main draw is finding and cancelling subscriptions.
+- **EveryDollar, Goodbudget**: free manual tiers with limits (envelopes, devices, history).
+- **Top complaints across all of them:** bank sync breaking or duplicating, subscription price shock, paywalled basics, ads and data sharing, long setup that people abandon, logging that feels like a chore.
+
+**Where Getby already wins:** free with no caps, no bank login, offline, safe to spend tied to the real payday, a multi-year plan, split bills, what-if, last month report, real calendars, one-tap backup.
+**What Getby must never do:** require bank linking, paywall a basic, show ads, sell or share data, require an account, nag.
+
+### 0.2 The build list (top to bottom)
+Each item: change `index.html` (shared) or `public/setup.js` (Getby-only), add tests, take 390px screenshots, show the owner, ship on "ship".
+
+1. **Add to Home Screen, first.** On an iPhone in Safari (not already standalone), the very first screen after Tap to start shows how to add Getby to the Home Screen, with a picture of each step. iOS 26: tap the three dots or Share, Add to Home Screen, keep "Open as Web App" on, Add. Earlier iOS: Share, Add to Home Screen, Add. Android Chrome: the menu, Add to Home screen, Install. Buttons: "I added it" and "Not now". Test on a real iPhone whether the Home Screen app shares saved numbers with the Safari tab. If it does not, show this step before any numbers are typed, and if someone already set up in Safari, offer "Move my numbers" (one-tap copy code, open the app, paste). Add it to the tour too.
+2. **No scary first number.** New users type bills without dates, and undated bills count as due now, so Safe to spend opens negative ("Short $280"). In setup step 3, replace the date box with the same calendar used in Bills ("Which day is it due?") plus "Already paid this month". Undated bills stay allowed but the Home card says "2 bills have no date. Add dates" instead of only a red number.
+3. **One story at the top.** The header chip says "On track" while the goal card says "Short $280". Make the chip reflect the nearest problem first: "Tight until Dec 11" when safe to spend is below zero, "On track" only when both payday and month end are fine.
+4. **Spending budgets with what is left.** Let each spending category have an optional monthly amount (Fun $200). Show "Fun: $115 left of $200" on Home and in Where it went, with a thin bar. Optional rollover: unspent carries to next month. Every paid app has this; it matches how the owner uses Fun.
+5. **Save up for irregular costs.** "Set aside for" pots: car upkeep $1,500 a year becomes $125 a month set aside. Set-aside money is not safe to spend. When the cost happens, log it as spending from the pot (Car, "Oil change"). This is YNAB's true expenses and Monarch's non-monthly bucket, without the jargon.
+6. **See and fix each thing you logged.** Spending is stored as category totals plus notes. Add a list of this month's entries (amount, category, note, day) with edit and delete. Store entries as `S.spendLog[month] = [{a, k, n, d}]` and keep `S.spend` and `S.spendNote` as totals built from it (one-time migration; old totals become one entry each).
+7. **Subscriptions list.** One screen listing every recurring bill under $50 a month (including split-bill parts), with the yearly cost of each ("Disney+ $23 a month, $276 a year") and a "Thinking of cancelling" check that adds up what you would save. Rocket Money's main draw, done by hand.
+8. **Bring in a bank statement from the plus menu.** The statement reader exists but is buried in Settings. Put "Import a statement" on the plus menu, and sort imported lines into categories with notes.
+9. **Less repeated on Home.** Home and the Month tab both show "December so far" and the next bill. Home keeps: balance, safe to spend, next money, next bill, goal, spending left. The Month tab keeps the details. When the goal is "Make it to every payday", fold it into the Safe to spend tile instead of a separate card.
+10. **Plan shows the next months, not year tabs, at the first level.** "Stay afloat" users see a list of their next 6 months; year tabs appear from "Get ahead" up.
+11. **Small fixes:** the plus button covers the bottom of cards (add bottom padding equal to its height); "Nothing dated is unpaid" becomes "No dated bills left this month"; check every screen at 320px and with large text.
+12. **Year in review** each January (biggest categories, best month, how much the plan grew) and category change versus last month in the monthly report.
+13. **Later, needs a server:** bill-day reminders (web push works for Home Screen web apps but needs Cloudflare), shared plans for couples (needs accounts).
+
+### 0.3 Fake-user testing
+After each item, run a crowd of fake users in Playwright (the owner may point to a GitHub skill repo for this; use it if he does). At least these people: paid weekly, every two weeks, twice a month, gig income that changes, a student with little money, a couple, someone in debt, a saver, someone who skips every optional step, someone using large text, Android Chrome at 360px. Each one goes through the first run, logs a week of spending, adds and pays bills, and changes their mind once. Check: no NaN or undefined anywhere, safe to spend matches hand math, nothing negative without a plain reason on screen, every screen fits at 320 to 430px, no network calls, every tap target at least 44px. Write what confused them into a short report before fixing.
 
 ## 1. Accounts and sign-in
 
