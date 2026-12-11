@@ -321,6 +321,14 @@ ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave
 }
 // ---- B18.1: the Home Screen icon always opens getbymoney.com itself ----
 ok(/<link rel="manifest" href="\/manifest\.webmanifest">/.test(html),'page points to the app manifest');
+// ---- B19: the Home Screen step holds on every phone, and never traps the icon ----
+for(const [n,ua] of [['iPhone iOS 26','Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) Version/26.0 Safari'],['older iPhone','Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) Version/17.5 Safari'],['Android','Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile']]){
+  const B=fresh(); global.window.navigator={userAgent:ua,maxTouchPoints:5}; B.ui.w=B.gsLoad(); B.sclick('go','home'); let h=B.gsHTML();
+  const held=!/data-sk="q0"/.test(h)&&!/data-sk="pc"/.test(h)&&/Add Getby to your Home Screen/.test(h);
+  B.sclick('hsdev','pc'); const loop=/data-sk="q0"/.test(B.gsHTML());
+  B.sclick('hsnow','1'); h=B.gsHTML(); ok(held&&!loop&&/Now open Getby from your Home Screen/.test(h)&&!/data-sk="q0"/.test(h),n+': no way past the Home Screen step in the browser');
+  global.window.navigator.standalone=true; B.ui.w=B.gsLoad(); B.gsHTML(); ok(B.ui.w.step==='q0',n+': opened from the icon, setup carries on');
+}
 // ---- B19: optional Google account ----
 ok(!/AK_GSI, akTimer[^\n]*\n[^\n]*document\.createElement\('script'\)[^\n]*\n/.test(body)&&/function akLoadGsi/.test(body),'Google sign-in script is only loaded on tap, never on open');
 { const B=fresh(); B.ui.w=B.gsLoad(); B.sclick('go','home'); const h=B.gsHTML();

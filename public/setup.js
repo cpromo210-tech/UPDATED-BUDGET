@@ -157,6 +157,8 @@ function gsNav(next, label, back, off){
     (back ? '<button class="gb gh" data-sa="go" data-sk="' + back + '">Back</button>' : '');
 }
 function gsHTML(){
+  /* Opened from the Home Screen icon, or signed in: the safe-keeping step is done, so never hold them on it. */
+  if (ui.w.step === 'home' && (hsApp() || (typeof akGet === 'function' && akGet()))){ ui.w.step = 'q0'; gsSave(); }
   var w = ui.w, st = w.step, h = '<div class="gs">', i;
   if (st === 'hi' && gbOld()){
     return h + '<div class="sp"></div>' + gsOrb(120, true) + '<h1 class="ctr" style="margin-top:40px">Getby has a new home</h1>' +
@@ -318,12 +320,12 @@ function hsStepsHTML(steps){
 }
 function hsChipsHTML(dev, attr){
   var h = '<div class="hsdev" role="radiogroup" aria-label="Your device">';
-  for (var i = 0; i < HSDEV.length; i++){ var on = dev === HSDEV[i][0]; h += '<button class="' + (on ? 'on' : '') + '" role="radio" aria-checked="' + on + '" ' + attr + '="hsdev" ' + (attr === 'data-sa' ? 'data-sk' : 'data-key') + '="' + HSDEV[i][0] + '">' + HSDEV[i][1] + '</button>'; }
+  for (var i = 0; i < HSDEV.length; i++){ if (HSDEV[i][0] === 'pc' && attr === 'data-sa' && hsGuess() !== 'pc') continue; var on = dev === HSDEV[i][0]; h += '<button class="' + (on ? 'on' : '') + '" role="radio" aria-checked="' + on + '" ' + attr + '="hsdev" ' + (attr === 'data-sa' ? 'data-sk' : 'data-key') + '="' + HSDEV[i][0] + '">' + HSDEV[i][1] + '</button>'; }
   return h + '</div>';
 }
 var HSSAFE = 'They stay on this device only. Now and then, copy your backup code: More, then Backup. One tap.';
 function hsPageHTML(w){
-  var dev = w.dev || hsGuess(), pc = dev === 'pc', acct = typeof akOn === 'function' && akOn();
+  var guess = hsGuess(), dev = w.dev && !(w.dev === 'pc' && guess !== 'pc') ? w.dev : guess, pc = dev === 'pc', acct = typeof akOn === 'function' && akOn();
   var gBtn = acct ? '<button class="acb gg" data-sa="akstart">Sign in with Google</button>' : '';
   if (w.hsNow && !pc){
     return '<div class="sp"></div>' + gsOrb(96, true) + '<h1 class="ctr" style="margin-top:34px">Now open Getby from your Home Screen</h1>' +
