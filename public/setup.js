@@ -156,11 +156,13 @@ function gsNav(next, label, back, off){
   return '<div class="sp"></div><button class="gb" id="gnext"' + (off ? ' disabled' : '') + ' data-sa="go" data-sk="' + next + '">' + label + '</button>' +
     (back ? '<button class="gb gh" data-sa="go" data-sk="' + back + '">Back</button>' : '');
 }
+/* The icon app keeps its own storage on iPhones, so a sign-in made in Safari does not reach it. On phones the account is offered here, inside the icon. */
+function gsOffer(){ return hsApp() && typeof akOn === 'function' && akOn() && !akGet(); }
 function gsHTML(){
   /* A backup code pasted into a phone's browser would skip the icon, so it waits behind the same step. The old link is left alone. */
   if (ui.w.step === 'code' && !gbOld() && !hsApp() && hsGuess() !== 'pc' && !(typeof akGet === 'function' && akGet())){ ui.w.step = 'home'; ui.w.want = 'code'; gsSave(); }
   /* Opened from the Home Screen icon, or signed in: the safe-keeping step is done, so never hold them on it. */
-  if (ui.w.step === 'home' && (hsApp() || (typeof akGet === 'function' && akGet()))){ ui.w.step = ui.w.want === 'code' ? 'code' : 'q0'; ui.w.want = ''; gsSave(); }
+  if (ui.w.step === 'home' && ((typeof akGet === 'function' && akGet()) || (hsApp() && (!gsOffer() || ui.w.want === 'code')))){ ui.w.step = ui.w.want === 'code' ? 'code' : 'q0'; ui.w.want = ''; gsSave(); }
   var w = ui.w, st = w.step, h = '<div class="gs">', i;
   if (st === 'hi' && gbOld()){
     return h + '<div class="sp"></div>' + gsOrb(120, true) + '<h1 class="ctr" style="margin-top:40px">Getby has a new home</h1>' +
@@ -169,7 +171,7 @@ function gsHTML(){
       '<button class="lk" data-sa="go" data-sk="code">I have a backup code</button></div>';
   }
   if (st === 'hi'){
-    return h + '<button class="hi" data-sa="go" data-sk="' + (hsApp() ? 'q0' : 'home') + '"><span class="sp"></span><span class="wm">Getby</span><span class="t">Get by. Then get ahead.</span>' +
+    return h + '<button class="hi" data-sa="go" data-sk="' + (hsApp() && !gsOffer() ? 'q0' : 'home') + '"><span class="sp"></span><span class="wm">Getby</span><span class="t">Get by. Then get ahead.</span>' +
       '<span style="display:block;margin-top:52px">' + gsOrb(150, true) + '</span><span class="floor" style="display:block"></span>' +
       '<span class="lead" style="display:block;margin-top:30px">I built this when I had nothing and could not see where my money was going. It showed me. Now it is yours.</span>' +
       '<span class="xs" style="display:block;margin-top:14px">Free. No sign-up. No loans. No bank login. Your numbers stay on this phone.</span><span class="sp"></span><span class="go">Tap to start</span></button>' +
@@ -327,8 +329,14 @@ function hsChipsHTML(dev, attr){
 }
 var HSSAFE = 'They stay on this device only. Now and then, copy your backup code: More, then Backup. One tap.';
 function hsPageHTML(w){
-  var guess = hsGuess(), dev = w.dev && !(w.dev === 'pc' && guess !== 'pc') ? w.dev : guess, pc = dev === 'pc', acct = typeof akOn === 'function' && akOn();
+  var guess = hsGuess(), dev = w.dev && !(w.dev === 'pc' && guess !== 'pc') ? w.dev : guess, pc = dev === 'pc', acct = pc && typeof akOn === 'function' && akOn();
   var gBtn = acct ? '<button class="acb gg" data-sa="akstart">Sign in with Google</button>' : '';
+  if (gsOffer()){
+    return '<div style="margin-top:34px">' + gsOrb(64) + '</div><h1 class="ctr" style="margin-top:30px">Want a free account?</h1>' +
+      '<p class="lead ctr">Your numbers already save on this device. An account also brings them back if you lose it or delete the icon.</p>' +
+      '<p class="xs ctr">Already have an account? Sign in and your numbers come back.</p><div class="sp"></div>' +
+      '<button class="gb" data-sa="akstart">Sign in with Google</button><button class="gb gh" data-sa="go" data-sk="q0">Not now</button><p class="xs ctr" style="margin-top:12px">Optional. You can do it later in More, then Account.</p>';
+  }
   if (w.hsNow && !pc){
     return '<div class="sp"></div>' + gsOrb(96, true) + '<h1 class="ctr" style="margin-top:34px">Now open Getby from your Home Screen</h1>' +
       '<p class="lead ctr">' + (w.want === 'code' ? 'Paste your backup code there.' : (dev === 'ios26' ? 'Set up there. You can close this tab.' : 'Pick up where you left off.')) + '</p>' +
@@ -336,7 +344,7 @@ function hsPageHTML(w){
       (acct ? '<p class="xs ctr" style="margin-top:14px">Rather use an account?</p>' + gBtn : '');
   }
   var h = '<p class="xs" style="margin-top:22px">Before your numbers</p><h1 style="margin-top:6px">Keep your numbers safe</h1>' +
-    '<p class="lead">' + (acct ? 'Pick one to start. You can do both later.' : (pc ? 'Bookmark it and always open it here.' : 'Put Getby on your Home Screen first.')) + '</p>';
+    '<p class="lead">' + (acct ? 'Pick one to start. You can do both later.' : (pc ? 'Bookmark it and always open it here.' : 'Put Getby on your Home Screen first. Your numbers save there by themselves.')) + '</p>';
   if (acct) h += '<div class="gpn pad hsopt"><b class="hsoh">Make a free account</b><p class="xs">Backs up by itself and works on any device. Optional. Delete it any time.</p>' + gBtn + '</div>' +
     '<p class="hsor" aria-hidden="true"><span>or</span></p>';
   h += '<div class="gpn pad hsopt"><b class="hsoh">' + (pc ? 'Keep Getby in this browser' : 'Add Getby to your Home Screen') + '</b>' +

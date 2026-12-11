@@ -349,7 +349,20 @@ const accts=(async()=>{
     else if(path==='/api/account'){ server={plan:null,ver:0}; j={ok:true}; }
     return {status:st,json:async()=>j}; };
   const tick=()=>new Promise(r=>setTimeout(r,5));
-  // 1. setup: the Home Screen page now makes them pick one
+  // 0. phones: Home Screen first, the account is offered inside the icon
+  for(const ua of ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) Version/26.0 Safari','Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) Version/17.5 Safari','Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile']){
+    const n=/Android/.test(ua)?'Android':/26/.test(ua)?'iOS 26':'older iPhone', P=fresh(); global.window.navigator={userAgent:ua,maxTouchPoints:5}; P.ui.w=P.gsLoad(); P.sclick('go','home');
+    let g=P.gsHTML(); P.sclick('hsnow','1'); g+=P.gsHTML(); ok(/Add Getby to your Home Screen/.test(g)&&!/Sign in with Google/.test(g)&&!/data-sk="q0"/.test(g),n+' browser: Home Screen only, no Google yet');
+    global.window.navigator.standalone=true; P.ui.w=P.gsLoad(); if(P.ui.w.step==='hi') P.sclick('go','home'); g=P.gsHTML();
+    ok(/Want a free account/.test(g)&&/Sign in with Google/.test(g)&&/data-sk="q0">Not now/.test(g),n+' icon: Google is offered, with Not now');
+    P.sclick('akstart'); P.click('ak','close'); ok(P.ui.w.step==='q0'&&!P.akGet(),n+' icon: Not now goes on to the questions');
+    const F=fresh(); global.window.navigator={userAgent:ua,maxTouchPoints:5,standalone:true}; F.ui.w=F.gsLoad(); ok(/data-sk="home"/.test(F.gsHTML()),n+' icon: a fresh start goes to the offer');
+    F.sclick('go','code'); ok(/data-sf="code"/.test(F.gsHTML()),n+' icon: a backup code still works');
+  }
+  { const keep=server; const M=fresh(); M.setS(M.normalize(M.gsBuild(Object.assign(M.gsBlank(),{bal:'222',pay:{how:'2w',amt:'900',next:'2026-12-19',usual:'',more:''},every:'100',bills:[{n:'Rent',a:'400',d:'2026-12-28',rep:'m'}]})))); M.getS().setupDone=true;
+    server={plan:JSON.stringify(M.getS()),ver:3}; const I=fresh(); global.window.navigator={userAgent:'iPhone OS 18_6 Version/26.0',maxTouchPoints:5,standalone:true}; I.ui.w=I.gsLoad(); I.sclick('go','home'); I.sclick('akstart'); I.akCred({credential:'good'}); await tick(); await tick();
+    ok(I.getS().setupDone&&I.live()===222,'signed in on Safari, then in the new icon: the numbers come back'); server=keep; calls.length=0; }
+  // 1. on a computer: make an account or bookmark it
   let B=fresh(); B.ui.w=B.gsLoad(); B.sclick('go','home'); let h=B.gsHTML();
   ok(/Make a free account/.test(h)&&/Sign in with Google/.test(h)&&/Add Getby to your Home Screen|Keep Getby in this browser/.test(h)&&!/Not now, keep going here/.test(h),'before the numbers: make an account or add to Home Screen, no skip');
   ok(calls.length===0,'signed out, Getby made no network call at all');

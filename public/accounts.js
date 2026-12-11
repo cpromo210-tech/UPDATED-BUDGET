@@ -212,6 +212,7 @@ function akPageHTML(){
   h += '<div class="pn card acc"><h3>Signed in' + (a.name ? ' as ' + esc(a.name) : '') + '</h3><p>' + esc(a.email || 'Google account') + '</p>' +
     '<p>' + (a.off ? 'Backup is off. Your numbers are only on this device.' : 'Backs up by itself. Last backup: ' + akAgo(a.at) + (a.dirty ? ' (a newer change is waiting to send)' : '') + '.') + '</p>' +
     (u.msg ? '<div class="msg ok">' + esc(u.msg) + '</div>' : '') +
+    (!hsApp() && hsGuess() !== 'pc' ? '<p>Using the Home Screen icon too? Sign in there as well. It does not share this sign-in.</p>' : '') +
     '<button class="btn pri" data-act="ak" data-key="' + (a.off ? 'syncon' : 'now') + '">' + (a.off ? 'Turn on backup' : 'Back up now') + '</button>' +
     '<button class="btn ghost" data-act="ak" data-key="out" style="margin-top:8px">Sign out</button></div>';
   if (akOther()) h += '<div class="pn card"><h3>Bring back the other copy</h3><p class="xs">Two copies of your plan were different, so Getby kept the one it replaced ' + akAgo(akOther().at) + '. Switching keeps the current one here too.</p>' +
@@ -249,7 +250,7 @@ pubAct = function(act, key){
   if (act !== 'ak') return akAct0(act, key);
   var u = akUi();
   if (key === 'start'){ u.from = ui.tab; u.msg = ''; akGo(1); }
-  else if (key === 'close'){ u.step = 0; u.busy = false; if (!S.setupDone && ui.w && akGet() && (ui.w.step === 'hi' || ui.w.step === 'home')){ ui.w.step = ui.w.want === 'code' ? 'code' : 'q0'; ui.w.want = ''; gsSave(); } if (window.scrollTo) window.scrollTo(0, 0); }
+  else if (key === 'close'){ u.step = 0; u.busy = false; if (!S.setupDone && ui.w && (akGet() || hsApp()) && (ui.w.step === 'hi' || ui.w.step === 'home')){ ui.w.step = ui.w.want === 'code' ? 'code' : 'q0'; ui.w.want = ''; gsSave(); } if (window.scrollTo) window.scrollTo(0, 0); }
   else if (key === 'skipname'){ akGo(S.setupDone ? 4 : 5); }
   else if (key === 'name'){
     var a = akGet(), nm = String(u.name || '').trim().slice(0, 40);
