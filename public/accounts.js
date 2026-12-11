@@ -249,7 +249,7 @@ pubAct = function(act, key){
   if (act !== 'ak') return akAct0(act, key);
   var u = akUi();
   if (key === 'start'){ u.from = ui.tab; u.msg = ''; akGo(1); }
-  else if (key === 'close'){ u.step = 0; u.busy = false; if (!S.setupDone && ui.w && akGet() && (ui.w.step === 'hi' || ui.w.step === 'home')){ ui.w.step = 'q0'; gsSave(); } if (window.scrollTo) window.scrollTo(0, 0); }
+  else if (key === 'close'){ u.step = 0; u.busy = false; if (!S.setupDone && ui.w && akGet() && (ui.w.step === 'hi' || ui.w.step === 'home')){ ui.w.step = ui.w.want === 'code' ? 'code' : 'q0'; ui.w.want = ''; gsSave(); } if (window.scrollTo) window.scrollTo(0, 0); }
   else if (key === 'skipname'){ akGo(S.setupDone ? 4 : 5); }
   else if (key === 'name'){
     var a = akGet(), nm = String(u.name || '').trim().slice(0, 40);

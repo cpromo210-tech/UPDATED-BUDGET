@@ -328,6 +328,11 @@ for(const [n,ua] of [['iPhone iOS 26','Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 l
   B.sclick('hsdev','pc'); const loop=/data-sk="q0"/.test(B.gsHTML());
   B.sclick('hsnow','1'); h=B.gsHTML(); ok(held&&!loop&&/Now open Getby from your Home Screen/.test(h)&&!/data-sk="q0"/.test(h),n+': no way past the Home Screen step in the browser');
   global.window.navigator.standalone=true; B.ui.w=B.gsLoad(); B.gsHTML(); ok(B.ui.w.step==='q0',n+': opened from the icon, setup carries on');
+  const C=fresh(); global.window.navigator={userAgent:ua,maxTouchPoints:5}; C.ui.w=C.gsLoad(); C.sclick('go','code'); h=C.gsHTML();
+  ok(!/data-sf="code"/.test(h)&&/Add Getby to your Home Screen/.test(h),n+': a backup code cannot skip the Home Screen step');
+  C.sclick('hsnow','1'); ok(/Paste your backup code there/.test(C.gsHTML()),n+': it says to paste the code in the new icon');
+  global.window.navigator.standalone=true; C.ui.w=C.gsLoad(); ok(/data-sf="code"/.test(C.gsHTML()),n+': from the icon, the backup code screen is waiting');
+  C.sclick('go','hi'); C.sclick('go','code'); ok(/data-sf="code"/.test(C.gsHTML()),n+': a fresh icon can paste a code too');
 }
 // ---- B19: optional Google account ----
 ok(!/AK_GSI, akTimer[^\n]*\n[^\n]*document\.createElement\('script'\)[^\n]*\n/.test(body)&&/function akLoadGsi/.test(body),'Google sign-in script is only loaded on tap, never on open');

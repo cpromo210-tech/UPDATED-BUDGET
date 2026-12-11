@@ -49,7 +49,7 @@ function gsReady(w, st){
   return true;
 }
 function gsDraft(){ return { n: '', a: '', d: '', rep: 'm', debt: false, left: '', apr: '' }; }
-function gsBlank(){ return { step: 'hi', goal: { t: '', a: 100 }, ans: [-1, -1, -1], level: 0, bal: '', pay: { how: '2w', amt: '', next: '', usual: '', more: '' }, every: '', bills: [], d: gsDraft(), code: '', err: '', kept: false, dev: '', hsNow: false }; }
+function gsBlank(){ return { step: 'hi', goal: { t: '', a: 100 }, ans: [-1, -1, -1], level: 0, bal: '', pay: { how: '2w', amt: '', next: '', usual: '', more: '' }, every: '', bills: [], d: gsDraft(), code: '', err: '', kept: false, dev: '', hsNow: false, want: '' }; }
 function gsStr(v, max){ return String(v == null ? '' : v).slice(0, max || 40); }
 function gsIso(v){ return dnOfIso(v) != null ? String(v) : ''; }
 function gsPick(list, v, dflt){ for (var i = 0; i < list.length; i++) if (list[i][0] === v) return v; return dflt; }
@@ -72,7 +72,7 @@ function gsClean(o){
   if (Array.isArray(o.bills)) for (k = 0; k < o.bills.length && k < 100; k++){ var x = gsBill(o.bills[k]); if (x) b.bills.push(x); }
   b.d = gsBill(o.d) || gsDraft();
   b.kept = !!o.kept;
-  b.dev = gsPick(HSDEV, o.dev, ''); b.hsNow = !!o.hsNow;
+  b.dev = gsPick(HSDEV, o.dev, ''); b.hsNow = !!o.hsNow; b.want = o.want === 'code' ? 'code' : '';
   var gg = gsGoalClean(o.goal); if (gg) b.goal = { t: gg.t, a: gg.a || 100 }; else if (o.goal && o.goal.t === 'none') b.goal = { t: 'none', a: 100 };
   return b;
 }
@@ -157,8 +157,10 @@ function gsNav(next, label, back, off){
     (back ? '<button class="gb gh" data-sa="go" data-sk="' + back + '">Back</button>' : '');
 }
 function gsHTML(){
+  /* A backup code pasted into a phone's browser would skip the icon, so it waits behind the same step. The old link is left alone. */
+  if (ui.w.step === 'code' && !gbOld() && !hsApp() && hsGuess() !== 'pc' && !(typeof akGet === 'function' && akGet())){ ui.w.step = 'home'; ui.w.want = 'code'; gsSave(); }
   /* Opened from the Home Screen icon, or signed in: the safe-keeping step is done, so never hold them on it. */
-  if (ui.w.step === 'home' && (hsApp() || (typeof akGet === 'function' && akGet()))){ ui.w.step = 'q0'; gsSave(); }
+  if (ui.w.step === 'home' && (hsApp() || (typeof akGet === 'function' && akGet()))){ ui.w.step = ui.w.want === 'code' ? 'code' : 'q0'; ui.w.want = ''; gsSave(); }
   var w = ui.w, st = w.step, h = '<div class="gs">', i;
   if (st === 'hi' && gbOld()){
     return h + '<div class="sp"></div>' + gsOrb(120, true) + '<h1 class="ctr" style="margin-top:40px">Getby has a new home</h1>' +
@@ -329,7 +331,7 @@ function hsPageHTML(w){
   var gBtn = acct ? '<button class="acb gg" data-sa="akstart">Sign in with Google</button>' : '';
   if (w.hsNow && !pc){
     return '<div class="sp"></div>' + gsOrb(96, true) + '<h1 class="ctr" style="margin-top:34px">Now open Getby from your Home Screen</h1>' +
-      '<p class="lead ctr">' + (dev === 'ios26' ? 'Set up there. You can close this tab.' : 'Pick up where you left off.') + '</p>' +
+      '<p class="lead ctr">' + (w.want === 'code' ? 'Paste your backup code there.' : (dev === 'ios26' ? 'Set up there. You can close this tab.' : 'Pick up where you left off.')) + '</p>' +
       '<div class="sp"></div><button class="gb gh" data-sa="hsnow" data-sk="0">Show the steps again</button>' +
       (acct ? '<p class="xs ctr" style="margin-top:14px">Rather use an account?</p>' + gBtn : '');
   }
@@ -491,7 +493,7 @@ function pubClick(e){
   if (a === 'go'){
     if (/^s[1-4]$/.test(w.step) && GSTEPS.indexOf(k) > GSTEPS.indexOf(w.step) && !gsReady(w, w.step)){ render(); return; }
     if (w.step === 's3' && k === 's4' && !gsAddBill()){ render(); return; }
-    if (GSTEPS.indexOf(k) >= 0){ w.step = k; w.err = ''; top = true; }
+    if (GSTEPS.indexOf(k) >= 0){ w.step = k; w.want = ''; w.err = ''; top = true; }
     if (k === 'res' && !w.kept) w.level = gsPlace(w.ans);
     if (k === 's2' && w.ans[1] >= 0 && !w.pay.amt && !w.pay.usual) w.pay.how = ['w', '2w', 'm', 'x'][w.ans[1]];
   }
