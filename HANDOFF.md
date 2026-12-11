@@ -5,8 +5,9 @@ Read CLAUDE.md first. Then this. Then `docs/ROADMAP.md` for the plans (sign-in, 
 ## How it ships
 - **Getby lives at https://getbymoney.com** (since 11 December 2026, B17). Domain bought through Cloudflare Registrar on the owner's account (auto-renew on). Cloudflare Worker `getby` serves BUDGET-APP's `index.html` with static assets (`wrangler.jsonc`, `.assetsignore` in BUDGET-APP) and redeploys by itself on every push to BUDGET-APP `main` (Workers Builds; the Cloudflare GitHub app can see only BUDGET-APP).
 - The old address (cpromo210-tech.github.io/BUDGET-APP) still builds from the same file. On github.io, Getby shows "Getby has a new home" on first run and a move-my-numbers card on Home (`gbOld()` in `public/setup.js`). The build allows exactly one web address in the file: `https://getbymoney.com/`.
+- Zone settings: Always Use HTTPS on; one Redirect Rule sends www to the bare domain (301).
 - Visitor counts: Cloudflare Web Analytics on getbymoney.com, automatic setup (Cloudflare adds it at the edge; no code in the file, no cookies). GoatCounter is not used.
-- Rollback: push a `keep-*` commit back to BUDGET-APP `main` (for example `git push -f origin keep-B16:main` in BUDGET-APP); both addresses follow it.
+- Rollback: push a `keep-*` commit back to BUDGET-APP `main` (for example `git push -f origin keep-B17:main` in BUDGET-APP); both addresses follow it.
 - This repo is the owner's tracker. GitHub Pages publishes `index.html` from `main`.
 - Getby (the public app) is built from this repo by `public/build.py` and lives in the BUDGET-APP repo.
 - `.github/workflows/deploy.yml` here tests both apps on every push and pull request.
@@ -39,7 +40,7 @@ What B14 does: a one-line reaction to every answer, a goal screen (make it to ev
 5. The owner checks real numbers with a backup code he pastes into the chat. Use it only in the session. Never commit it: this repo is public on GitHub Pages.
 
 ## Live now
-- Tracker V45. Getby B17 (B16 plus: the Safari menu step says three lines or three dots; the old address points to getbymoney.com).
+- Tracker V45. Getby B18 (B17 plus: a bill dated earlier this month counts as paid, so the first number is not scary; monthly and one-time bills need a due day; the pay screen no longer repeats the question; Home asks for a backup a few days in and every two weeks after; asks the browser to keep the data). Rollback: `keep-B17` in BUDGET-APP.
 - Getby B16: a Home Screen page right after Tap to start (iOS 26+, older iPhone, Android, computer; skipped when already opened from the icon), a backup-code habit note, a Home card that helps people who set up in the browser move to the icon (iOS 26 keeps separate numbers per icon), and no skipping setup answers (goal, money, pay, at least one bill, everyday spending; a typed 0 counts). Roadmap 0.2 item 1 is done. `S.hsOff` hides the card.
 - V41: months filled from Every month count weekly bills and split parts on the real calendar.
 - V42: a split bill always equals its parts in every month ahead, typed months included (`splitAll`, run on every save and at boot).
