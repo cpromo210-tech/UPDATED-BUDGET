@@ -46,7 +46,7 @@ bill('Rent','600','2027-01-01','m'); bill('Phone','134','2026-12-30','m'); bill(
 ok(A.ui.w.bills.length===5&&/21,800 left/.test(A.gsHTML()),'five bills added, the debt shows what is left');
 A.sclick('badd'); ok(/Type a name and an amount/.test(A.gsHTML()),'empty bill is refused with a plain message');
 ok(JSON.parse(A.store.getby_setup_v1).bills.length===5,'answers are kept if the app is closed halfway');
-A.stype('d.n','<img src=x onerror=1>'); A.stype('d.a','5'); A.sclick('go','s4');
+A.stype('d.n','<img src=x onerror=1>'); A.stype('d.a','5'); A.stype('d.d','2026-12-10'); A.sclick('go','s4');
 ok(A.ui.w.bills.length===6&&A.ui.w.step==='s4','a typed bill is added when Next is tapped');
 A.sclick('go','s3'); ok(!/<img/.test(A.gsHTML()),'bill names are escaped on the questions screen');
 A.sclick('go','s4'); A.stype('every','310'); A.sclick('finish');
@@ -67,7 +67,7 @@ ok(S.debts.length===1&&S.debts[0].bal===21800&&S.debts[0].apr===23.5&&S.debts[0]
 ok(A.tabsAvailable().map(t=>t.label).join('|')==='Home|Dec|Plan|Bills|Debt|Settings','Stay afloat tabs: '+A.tabsAvailable().map(t=>t.label).join('|'));
 let M=A.dueModel();
 ok(M.nextPay&&A.isoOf(M.nextPay.dn)==='2026-12-11'&&M.nextPay.a===903,'next money in is Dec 11, $903');
-ok(M.safe===275.57,'safe to spend holds back the undated $5 bill but not the everyday budget: '+M.safe);
+ok(M.safe===275.57,'safe to spend holds back the $5 bill due before payday but not the everyday budget: '+M.safe);
 const rows=A.calc(S); console.log('  chain:',rows.map(r=>r.total).join(' '));
 ok(rows.every(r=>Number.isFinite(r.total)),'no NaN in any month');
 for(const t of ['home','month','plan','due','grow','more']){A.ui.tab=t;const h=A.buildHTML();ok(h.length>200&&!/<img|undefined|NaN/.test(h),'tab '+t+' builds clean');}
@@ -277,7 +277,7 @@ ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave
   B.stype('pay.amt','900'); B.sclick('go','s3'); ok(B.ui.w.step==='s3','pay typed: moves on');
   ok(!/Skip for now/.test(B.gsHTML()),'bills: no Skip for now');
   B.sclick('go','s4'); ok(B.ui.w.step==='s3','bills: at least one is needed');
-  B.sclick('sug','Rent'); B.stype('d.a','700'); B.sclick('go','s4'); ok(B.ui.w.step==='s4'&&B.ui.w.bills.length===1,'a typed bill is added and moves on');
+  B.sclick('sug','Rent'); B.stype('d.a','700'); B.sclick('go','s4'); ok(B.ui.w.step==='s3'&&/Pick the day it is due/.test(B.gsHTML()),'a monthly bill needs its day'); B.stype('d.d','2026-12-28'); B.sclick('go','s4'); ok(B.ui.w.step==='s4'&&B.ui.w.bills.length===1,'a typed bill is added and moves on');
   B.sclick('finish'); ok(!B.getS().setupDone,'everyday spending must be answered before finishing');
   B.stype('every','300'); B.sclick('finish'); ok(B.getS().setupDone,'all answered: setup finishes');
   B.getS().tourOff=true; B.ui.tab='home'; h=B.buildHTML(); ok(/class="golk" data-act="hsoff"|^((?!hsc).)*$/s.test(h)&&!/NaN|undefined/.test(h),'Home builds clean with or without the Home Screen card');
@@ -295,5 +295,28 @@ ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave
   global.location={hostname:'getbymoney.com'}; h=B.buildHTML(); ok(!/Getby now lives at/.test(h),'the new address shows no moved card');
   B.ui.w=B.gsBlank(); ok(/Get by\. Then get ahead\./.test(B.gsHTML()),'the new address shows the normal welcome');
   delete global.location;
+}
+// ---- B18: no scary first number. A bill dated earlier this month counts as paid. ----
+{ const B=fresh(); B.ui.w=B.gsBlank();
+  const mk=d=>B.normalize(B.gsBuild(Object.assign(B.gsBlank(),{bal:'1000',pay:{how:'2w',amt:'900',next:'2026-12-19',usual:'',more:''},every:'0',bills:[{n:'Rent',a:'700',d:d,rep:'m',debt:false,left:'',apr:''},{n:'Fee',a:'50',d:d,rep:'1',debt:false,left:'',apr:''}]}),B.todayDn()));
+  B.setS(mk('2026-12-02')); let S=B.getS(), r=S.months[0].bills.find(b=>b.n==='Rent'), f=S.months[0].bills.find(b=>b.n==='Fee');
+  ok(r&&r.done&&f&&f.done&&B.live()===1000,'bill dated earlier this month is paid, balance stays what they typed: '+B.live());
+  const M=B.calc(S); ok(!(M.safe<0),'no negative first number when rent was already paid');
+  B.setS(mk('2026-12-20')); S=B.getS(); r=S.months[0].bills.find(b=>b.n==='Rent'); ok(r&&!r.done&&B.live()===1000,'bill due later this month stays to pay');
+  B.setS(mk('2026-11-20')); S=B.getS(); ok(!S.months[0].bills.some(b=>b.n==='Fee')&&S.months[0].bills.some(b=>b.n==='Rent'&&!b.done)&&B.live()===1000,'a date last month: one-time is dropped, monthly falls on this month (Dec 20, still to pay)');
+  B.ui.w.step='s2'; ok(/About your pay/.test(B.gsHTML())&&!/<h1>How do you get paid\?/.test(B.gsHTML()),'pay screen does not repeat the earlier question');
+  B.ui.w.step='s3'; ok(/Paid it already this month\? Pick the day you paid/.test(B.gsHTML()),'bill date says how to mark one already paid');
+  B.ui.w.step='code'; ok(/More, then Backup/.test(B.gsHTML()),'backup screen says where the code is');
+}
+// ---- B18: backup safety card ----
+{ const B=fresh(); B.setS(B.normalize(B.gsBuild(Object.assign(B.gsBlank(),{bal:'500',pay:{how:'2w',amt:'900',next:'2026-12-19',usual:'',more:''},every:'100',bills:[{n:'Rent',a:'400',d:'2026-12-28',rep:'m',debt:false,left:'',apr:''}]}),B.todayDn())));
+  let S=B.getS(); S.tourOff=true; S.hsOff=true; S.startAt='2026-12-07'; B.ui.w=null; B.ui.tab='home';
+  ok(!/Copy your backup code<\/h3>/.test(B.buildHTML()),'no backup nudge in the first days');
+  S.startAt='2026-12-01'; let h=B.buildHTML(); ok(/Copy your backup code<\/h3>/.test(h)&&/have not copied a backup yet/.test(h),'after a few days with no backup: Home asks for one');
+  B.click('copycode'); S=B.getS(); ok(S.bkAt==='2026-12-08'&&!/Copy your backup code<\/h3>/.test(B.buildHTML()),'copying the code records it and the card goes away');
+  S.bkAt='2026-11-20'; ok(/Last backup: 18 days ago/.test(B.buildHTML()),'two weeks later it asks again, with the age');
+  B.click('bklater'); ok(!/Copy your backup code<\/h3>/.test(B.buildHTML())&&B.getS().bkLater==='2026-12-08','Remind me later hides it for a few days');
+  const N=B.normalize(JSON.parse(JSON.stringify(B.getS()))); ok(N.bkAt==='2026-11-20'&&N.bkLater==='2026-12-08'&&N.startAt==='2026-12-01','backup dates survive save and restore');
+  S=B.getS(); S.bkLater=''; S.hsOff=false; ok(!/Copy your backup code<\/h3>/.test(B.buildHTML())||!/Put Getby on your Home Screen|Move Getby/.test(B.buildHTML()),'never two setup cards stacked');
 }
 console.log(fails?('\n'+fails+' FAILED'):'\nALL PASS'); process.exit(fails?1:0);
