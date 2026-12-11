@@ -55,4 +55,4 @@ What B14 does: a one-line reaction to every answer, a goal screen (make it to ev
 - Plain words, short active sentences, no em dashes in the UI.
 
 ## Next
-See `docs/ROADMAP.md`. Start with section 0, the build list from the December 2026 audit, top to bottom. Then the visitor counter, Cloudflare domain, privacy page, sign-in, maybe the App Store.
+See `docs/ROADMAP.md`. Follow the Launch checklist at the top. Start with section 0, the build list from the December 2026 audit, top to bottom. Then the visitor counter, Cloudflare domain, privacy page, sign-in, maybe the App Store.

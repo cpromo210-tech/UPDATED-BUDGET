@@ -16,6 +16,25 @@ This repo is public. Keep personal names and numbers out of every file.
 
 Ask the owner before any step that costs money, creates an account or touches DNS. Check current prices on the provider's own site; never guess.
 
+## Launch checklist (before posting on Reddit)
+Done: build item 1 (Home Screen first, B16).
+
+**Owner does (accounts and money; Claude can drive the browser while he logs in):**
+1. Cloudflare account (free). Buy the Getby domain through Cloudflare Registrar (at cost, about $11 a year for a .com in 2026; check the price at checkout).
+2. GoatCounter account (free for non-commercial sites). It counts visits, not accounts; the account count comes from the sign-in database.
+3. Google Cloud project with an OAuth client for Sign in with Google (free).
+4. Apple Developer Program ($99 a year) when ready for Sign in with Apple and the App Store. Google sign-in can launch first; Apple follows.
+
+**Claude Code builds, in this order:**
+1. Build items 2, 3 and 6 (no scary first number, one story at the top, see and fix each logged entry). These are what first-time testers will trip on.
+2. Move Getby to the new domain with the "Moving to our new home" card. This also separates Getby from the owner's tracker, which today share one web address (github.io) and so one storage area.
+3. Report a problem (section 0.4), sent one tap to a Cloudflare Worker that emails the owner. No share menu, no copying. Works from the new domain (and could work from github.io too, since the Worker accepts the request from either address).
+4. Visitor counter (GoatCounter) and a short privacy page.
+5. Sign-in (section 1): Cloudflare Worker plus D1 database (free tier: 100,000 requests a day), Google first, Apple when the developer account exists. Optional, never required.
+6. Fake-user test round (section 0.3), fix what it finds, then post.
+
+After launch, let testers pick the order of items 4, 5, 7, 8 and 12.
+
 ## 0. Build list from the December 2026 audit
 
 Getby's job: put in what you have, what you make and what you owe; see what is safe to spend; log spending; see where you land; get a short report each month. Free, no bank login, numbers stay on the phone. Beat the paid apps on clarity, not on feature count.
