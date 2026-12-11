@@ -129,6 +129,12 @@ function gsNav(next, label, back, off){
 }
 function gsHTML(){
   var w = ui.w, st = w.step, h = '<div class="gs">', i;
+  if (st === 'hi' && gbOld()){
+    return h + '<div class="sp"></div>' + gsOrb(120, true) + '<h1 class="ctr" style="margin-top:40px">Getby has a new home</h1>' +
+      '<p class="lead ctr">Same app, its own address: getbymoney.com. Start there so your numbers live in the right place.</p>' +
+      '<div class="sp"></div><a class="gb" href="' + NEW_HOME + '">Open getbymoney.com</a>' +
+      '<button class="lk" data-sa="go" data-sk="code">I have a backup code</button></div>';
+  }
   if (st === 'hi'){
     return h + '<button class="hi" data-sa="go" data-sk="' + (hsApp() ? 'q0' : 'home') + '"><span class="sp"></span><span class="wm">Getby</span><span class="t">Get by. Then get ahead.</span>' +
       '<span style="display:block;margin-top:52px">' + gsOrb(150, true) + '</span><span class="floor" style="display:block"></span>' +
@@ -244,6 +250,18 @@ var HSLEAD = {
   pc: 'Bookmark it and always open it here.'
 };
 var HSNOTE = { ios26: 'Set up in the new app. It keeps its own numbers, apart from this tab.' };
+/* Getby moved to its own address in December 2026. The old github.io copy points people there. */
+var NEW_HOME = 'https://getbymoney.com/';
+function gbOld(){ try { return typeof location !== 'undefined' && /(^|\.)github\.io$/.test(String(location.hostname || '')); } catch (e) { return false; } }
+function movedHTML(){
+  if (!S || !S.setupDone) return '';
+  return '<div class="pn card goalc hsc mvc"><div class="goh"><span>Getby has moved</span></div><h3>Getby now lives at getbymoney.com</h3>' +
+    '<p>Bring your numbers with you. It takes a minute.</p>' +
+    '<ol class="hss"><li>' + hsIcon('copy') + '<span>Copy your backup code.</span></li></ol>' +
+    '<button class="btn pri" data-act="copycode">Copy my backup code</button>' + msgHTML('copycode') + codeBoxHTML() +
+    hsStepsHTML([['same', 'Open getbymoney.com.'], ['paste', 'Tap I have a backup code, paste it and tap Restore.'], ['plus', 'Add the new Getby to your Home Screen. You can delete the old icon after.']]) +
+    '<a class="btn ghost" href="' + NEW_HOME + '">Open getbymoney.com</a></div>';
+}
 function hsApp(){
   try { return !!((window.navigator && window.navigator.standalone) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)); } catch (e) { return false; }
 }
@@ -578,7 +596,7 @@ function levelHTML(){
   return h + '</div></div>';
 }
 /* The old tip card is replaced by the tour. */
-function tipHTML(){ return hsCardHTML() + goalHTML(); }
+function tipHTML(){ return (gbOld() ? movedHTML() : hsCardHTML()) + goalHTML(); }
 function goalDebtLeft(){ var l = 0; for (var i = 0; i < S.debts.length; i++) l += Math.max(0, num(S.debts[i].bal)); return cents(l); }
 function goalHTML(){
   if (!S || !S.setupDone || S.lifeActive) return '';

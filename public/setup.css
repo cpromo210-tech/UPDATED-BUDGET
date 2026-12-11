@@ -130,3 +130,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 .hsc .hsdev{margin-top:12px}
 .hsc .hsdev button{color:var(--text)}
 .hsc .hsdev button.on{color:#000}
+
+/* Moved card on the old address */
+.mvc a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:12px}
+.gs a.gb{text-decoration:none}

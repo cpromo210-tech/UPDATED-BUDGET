@@ -27,7 +27,7 @@ const body=html.replace(/base64,[A-Za-z0-9+/=]+/g,'base64,X');
 ok(!/niw_tracker/.test(html)&&/getby_data_v1/.test(html)&&/getby_prefs_v1/.test(html)&&/getby_history_v1/.test(html),'storage keys are getby_*, the private keys are not in the file');
 ok(!/mariah|fidelity|woodard|child support|student loan/i.test(body),'no personal names or bills in the file');
 ok(!/\b(confirm|alert|prompt)\(/.test(body.replace(/twoTap|msgHTML/g,'')),'no browser dialogs');
-ok(!/https?:\/\/(?!www\.w3\.org)/.test(body)&&!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(body),'no network calls');
+ok(!/https?:\/\/(?!www\.w3\.org|getbymoney\.com\/)/.test(body)&&!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(body),'no network calls');
 ok(/<title>Getby<\/title>/.test(html),'title is Getby');
 
 // ---- first run: questions, not an app ----
@@ -284,5 +284,16 @@ ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave
   B.ui.hsDev='ios26'; h=B.buildHTML(); ok(/Move Getby to your Home Screen/.test(h)&&/Show me how/.test(h),'set up in Safari on iOS 26: Home offers to move the numbers over');
   B.click('hsopen',''); h=B.buildHTML(); ok(/data-act="copycode">Copy my backup code/.test(h)&&/I have a backup code, paste it/.test(h),'Show me how: copy the code, add the icon, paste it there');
   B.click('hsoff',''); ok(!/hsc/.test(B.buildHTML())&&JSON.parse(B.store.getby_data_v1).hsOff===true,'Not now hides the card for good');
+}
+// ---- Getby moved: the old github.io copy sends people to getbymoney.com ----
+{ global.location={hostname:'cpromo210-tech.github.io'}; const B=fresh(); B.ui.w=B.gsLoad(); global.location={hostname:'cpromo210-tech.github.io'};
+  let h=B.gsHTML(); ok(/Getby has a new home/.test(h)&&/href="https:\/\/getbymoney\.com\/"/.test(h)&&/I have a backup code/.test(h),'old address, first run: one screen pointing to getbymoney.com, backup code still works');
+  B.ui.w.step='q0'; ok(/where does payday find you/.test(B.gsHTML()),'someone already mid-questions can finish');
+  B.setS(B.normalize(B.gsBuild(Object.assign(B.gsBlank(),{bal:'100',pay:{how:'m',amt:'1000',next:'2027-01-01',usual:'',more:''},every:'0',bills:[{n:'Rent',a:'500',d:'2026-12-20',rep:'m',debt:false,left:'',apr:''}]}),B.todayDn())));
+  B.getS().tourOff=true; B.ui.w=null; B.ui.tab='home'; h=B.buildHTML();
+  ok(/Getby now lives at getbymoney\.com/.test(h)&&/data-act="copycode">Copy my backup code/.test(h)&&/Tap I have a backup code, paste it/.test(h)&&!/Put Getby on your Home Screen/.test(h)&&!/NaN|undefined/.test(h),'old address with numbers: Home shows how to move them');
+  global.location={hostname:'getbymoney.com'}; h=B.buildHTML(); ok(!/Getby now lives at/.test(h),'the new address shows no moved card');
+  B.ui.w=B.gsBlank(); ok(/Get by\. Then get ahead\./.test(B.gsHTML()),'the new address shows the normal welcome');
+  delete global.location;
 }
 console.log(fails?('\n'+fails+' FAILED'):'\nALL PASS'); process.exit(fails?1:0);

@@ -13,7 +13,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
 PREVIEW = '--accounts-preview' in sys.argv[3:]  # sign-in previews; never shipped
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B16.1'
+VERSION = 'Getby B17'
 
 
 def rep(old, new, count=1):
@@ -182,7 +182,7 @@ if bad:
     sys.exit('privacy check failed: %d hits' % len(bad))
 for fn in re.findall(r'window\.(confirm|alert|prompt)\(', body):
     sys.exit('dialog call found: ' + fn)
-assert 'http://' not in body.replace('http://www.w3.org', '') and 'https://' not in body, 'network address found'
+assert 'http://' not in body.replace('http://www.w3.org', '') and 'https://' not in body.replace('https://getbymoney.com/', ''), 'network address found'
 
 open(out_path, 'w', encoding='utf-8').write(s)
 print('built %s: %d bytes, version %s' % (out_path, len(s.encode('utf-8')), VERSION))
