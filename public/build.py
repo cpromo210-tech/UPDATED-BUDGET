@@ -13,7 +13,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
 PREVIEW = '--accounts-preview' in sys.argv[3:]  # sign-in previews; never shipped
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B18.1'
+VERSION = 'Getby B18.2'
 
 
 def rep(old, new, count=1):
@@ -153,6 +153,10 @@ rep("' from Life'; }", "' from my usual month'; }")
 rep('like gas and hair,', 'like gas and food,')
 rep("record('Added a new Life ' + ", "record('Added a new usual month ' + ")
 
+# ---- 10b. every save is also copied to IndexedDB, a sturdier store on phones ----
+rep("  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); saveOk = true; }\n  catch (e) { saveOk = false; }\n}\n",
+    "  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); saveOk = true; }\n  catch (e) { saveOk = false; }\n  pubMirror();\n}\n")
+
 # ---- 11. add the public-only styles and code ----
 css = open(os.path.join(here, 'setup.css'), encoding='utf-8').read()
 js = open(os.path.join(here, 'setup.js'), encoding='utf-8').read()
@@ -166,7 +170,7 @@ if PREVIEW:
     rep("  if (pubSetup(app)) return;\n", "  if (pubSetup(app)) return;\n  if (acTake(app)) return;\n")
     rep("<title>Getby</title>", "<title>Getby sign-in preview</title>\n<meta name=\"claude:search\" content=\"A tap-through preview of sign-in for a budgeting app. Answer the first-run questions, then try the soft sign-in cards on Home and the five sign-up screens. Dark glass phone app look. Nothing connects to the internet.\">")
 
-rep("  module.exports = {\n", "  module.exports = {\n    gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,\n")
+rep("  module.exports = {\n", "  module.exports = {\n    pubRestore: pubRestore, gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,\n")
 
 # ---- 12. privacy check: nothing personal, no private storage key ----
 body = re.sub(r'base64,[A-Za-z0-9+/=]+', 'base64,X', s)

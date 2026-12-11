@@ -107,7 +107,36 @@ function gsLoad(){
   } catch (e) {}
   return gsFromOld() || gsBlank();
 }
-function gsSave(){ try { localStorage.setItem(SETUP_KEY, JSON.stringify(ui.w)); } catch (e) {} }
+function gsSave(){ try { localStorage.setItem(SETUP_KEY, JSON.stringify(ui.w)); } catch (e) {} idbPut('setup', JSON.stringify(ui.w)); }
+/* A second copy in IndexedDB. Phones keep it more reliably than localStorage, so if localStorage comes back empty, Getby restores from here. */
+function idbOpen(cb){
+  try {
+    if (typeof indexedDB === 'undefined' || !indexedDB) return cb(null);
+    var r = indexedDB.open('getby', 1);
+    r.onupgradeneeded = function(){ try { r.result.createObjectStore('kv'); } catch (e) {} };
+    r.onsuccess = function(){ cb(r.result); };
+    r.onerror = function(){ cb(null); };
+  } catch (e) { cb(null); }
+}
+function idbPut(k, v){ idbOpen(function(db){ if (!db) return; try { db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch (e) {} }); }
+function idbGet(k, cb){ idbOpen(function(db){ if (!db) return cb(null); try { var q = db.transaction('kv', 'readonly').objectStore('kv').get(k); q.onsuccess = function(){ cb(q.result || null); }; q.onerror = function(){ cb(null); }; } catch (e) { cb(null); } }); }
+function pubMirror(){ if (S && S.setupDone) idbPut('data', JSON.stringify(S)); }
+function pubRestore(){
+  if (S && S.setupDone) return;
+  idbGet('data', function(raw){
+    if (S && S.setupDone) return;
+    try {
+      var got = raw ? JSON.parse(raw) : null;
+      if (got && got.setupDone && Array.isArray(got.months) && got.months.length){ S = normalize(got); ui.w = null; ui.tab = 'home'; save(); render(); return; }
+    } catch (e) {}
+    var had = null; try { had = localStorage.getItem(SETUP_KEY); } catch (e) {}
+    if (had) return;
+    idbGet('setup', function(sraw){
+      if (S && S.setupDone || !sraw) return;
+      try { var w = gsClean(JSON.parse(sraw)); if (w.step !== 'hi' && (!ui.w || ui.w.step === 'hi')){ ui.w = w; gsSave(); render(); } } catch (e) {}
+    });
+  });
+}
 function gsPlace(a){
   var s = Math.max(a[0], 0), w = Math.max(a[2], 0);
   if (s <= 1 || w === 0) return 0;
@@ -742,5 +771,7 @@ function pubAct(act, key){
 }
 document.body.addEventListener('click', pubClick);
 bkPersist();
+setTimeout(pubRestore, 0);
+try { document.addEventListener('visibilitychange', function(){ if (document.hidden && S && S.setupDone) save(); }); } catch (e) {}
 document.body.addEventListener('input', pubInput);
 document.body.addEventListener('change', pubInput);

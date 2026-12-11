@@ -321,4 +321,15 @@ ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave
 }
 // ---- B18.1: the Home Screen icon always opens getbymoney.com itself ----
 ok(/<link rel="manifest" href="\/manifest\.webmanifest">/.test(html),'page points to the app manifest');
-console.log(fails?('\n'+fails+' FAILED'):'\nALL PASS'); process.exit(fails?1:0);
+// ---- B18.2: a second copy in IndexedDB brings the numbers back if localStorage is wiped ----
+{ const db={}; const fakeIDB={open(){ const r={result:{createObjectStore(){},transaction(){return {objectStore(){return {put(v,k){db[k]=v;},get(k){const q={};setTimeout(()=>{q.result=db[k];q.onsuccess&&q.onsuccess();},0);return q;}};}};}}}; setTimeout(()=>{r.onsuccess&&r.onsuccess();},0); return r; }};
+  global.indexedDB=fakeIDB;
+  const B=fresh(); B.setS(B.normalize(B.gsBuild(Object.assign(B.gsBlank(),{bal:'321',pay:{how:'2w',amt:'900',next:'2026-12-19',usual:'',more:''},every:'100',bills:[{n:'Rent',a:'400',d:'2026-12-28',rep:'m',debt:false,left:'',apr:''}]}),B.todayDn())));
+  B.getS().tourOff=true; B.save();
+  setTimeout(()=>{
+    ok(db.data&&JSON.parse(db.data).setupDone,'every save is copied to IndexedDB');
+    const C=fresh(); ok(!C.getS().setupDone,'fresh start with localStorage empty');
+    C.pubRestore(); setTimeout(()=>{ ok(C.getS().setupDone&&C.live()===321&&/getby_data_v1/.test(Object.keys(C.store).join()),'numbers come back from IndexedDB and are saved again: '+C.live());
+      delete global.indexedDB; console.log(fails?('\n'+fails+' FAILED'):'\nALL PASS'); process.exit(fails?1:0); },20);
+  },20);
+}
