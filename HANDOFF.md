@@ -41,7 +41,7 @@ What B14 does: a one-line reaction to every answer, a goal screen (make it to ev
 5. The owner checks real numbers with a backup code he pastes into the chat. Use it only in the session. Never commit it: this repo is public on GitHub Pages.
 
 ## Live now
-- **Getby B19.1 (newest; adds the Account button to the More menu; Getby version numbers below are older):** optional Google accounts, only on getbymoney.com. Phones must add Getby to the Home Screen or sign in before entering numbers. Roll back with BUDGET-APP branch `keep-B18.2`.
+- **Getby B19.2 (newest; Account is in the side menu and in Settings; Getby version numbers below are older):** optional Google accounts, only on getbymoney.com. Phones must add Getby to the Home Screen or sign in before entering numbers. Roll back with BUDGET-APP branch `keep-B18.2`.
   - App side: `public/accounts.js`, `public/accounts.css`. Server: BUDGET-APP `worker/index.js` (tests: `node worker/test.mjs`), D1 database `getby-accounts`. Privacy page: BUDGET-APP `privacy.html`.
   - Signed out, the app makes no network calls. Device keys: `getby_account_v1` (session), `getby_account_other_v1` (the copy replaced in a sync conflict, restorable in More, then Account).
   - `--accounts-preview` is gone; accounts are in every Getby build. Apple sign-in waits for the paid Apple program.

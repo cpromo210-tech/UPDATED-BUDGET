@@ -231,6 +231,9 @@ function akCardHTML(){
 }
 
 /* ---- wiring into the app ---- */
+function akNote(){ var a = akGet(); return a ? (a.off ? 'Signed in, backup is off' : 'Signed in, backs up by itself') : 'Sign in with Google, optional'; }
+var akDrw0 = drwItems;
+drwItems = function(){ var it = akDrw0(); if (akOn()) it.unshift(['more:acct', 'Account', akNote()]); return it; };
 var akTip0 = tipHTML;
 tipHTML = function(){
   if (!akOn()) return akTip0();

@@ -369,7 +369,7 @@ const accts=(async()=>{
   C.click('ak','other'); ok(C.getS().junEnd===mine,'and it can be switched again');
   // 3. Account page, sign out, delete
   C.ui.tab='more'; C.ui.more=''; h=C.buildHTML(); ok(/data-key="acct"><span><b>Account<\/b><i>Signed in, backs up by itself/.test(h),'the More menu has an Account button');
-  C.click('more','acct'); h=C.buildHTML();
+  C.ui.tab='home'; ok(C.drwItems()[0][0]==='more:acct','Account is first in the side menu'); C.click('drwgo','more:acct'); h=C.buildHTML();
   ok(/Signed in as Pat/.test(h)&&/Back up now/.test(h)&&/Delete my account and data/.test(h),'More has an Account page with backup, sign out and delete');
   C.click('ak','delarm'); ok(/Tap again to delete/.test(C.buildHTML()),'delete needs a second tap');
   C.click('ak','del'); await tick(); ok(!C.akGet()&&server.plan===null&&C.getS().setupDone&&C.live()===444,'delete removes the account copy, numbers stay on the phone');

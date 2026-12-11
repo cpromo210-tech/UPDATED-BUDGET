@@ -12,7 +12,7 @@ import json, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B19.1'
+VERSION = 'Getby B19.2'
 
 
 def rep(old, new, count=1):
@@ -126,7 +126,7 @@ rep("  if (ui.more === 'plan') return planSetHTML();\n", "  if (ui.more === 'pla
 rep("    ['plan', 'Plan settings', 'Starting balance, years shown, start over']\n",
     "    ['level', 'My level', LEVELS[S.level][0]],\n    ['plan', 'Plan settings', 'Starting balance, years shown, start over']\n")
 rep("  var h = '<div class=\"yhead\"><span class=\"yy\">Settings</span></div><div class=\"pn menu\">';",
-    "  if (akOn()) items.unshift(['acct', 'Account', akGet() ? 'Signed in' + (akGet().off ? ', backup is off' : ', backs up by itself') : 'Sign in with Google, optional']);\n  var h = '<div class=\"yhead\"><span class=\"yy\">Settings</span></div><div class=\"pn menu\">';")
+    "  if (akOn()) items.unshift(['acct', 'Account', akNote()]);\n  var h = '<div class=\"yhead\"><span class=\"yy\">Settings</span></div><div class=\"pn menu\">';")
 rep("  return v;\n}\nfunction refresh(){", "  dtiVals(v);\n  return v;\n}\nfunction refresh(){")
 rep("  disarm();\n  if (act === 'tab'){", "  disarm();\n  if (pubAct(act, key)) return;\n  if (act === 'tab'){")
 rep("  return h + soFarHTML(c, true) + roadHTML();", "  return tipHTML() + h + soFarHTML(c, true) + roadHTML();")
