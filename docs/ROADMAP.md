@@ -44,6 +44,29 @@ Done: build item 1 (Home Screen first, B16).
 
 After launch, let testers pick the order of items 4, 5, 7, 8 and 12.
 
+## Audit and research, 11 December 2026 (after B16)
+
+**Fake-user crowd (11 people through the B16 first run, in the Node harness):** no NaN or undefined on any tab; messy money like "$1,200.50" reads right. Three of eleven open Getby to a negative Safe to spend (-$500 to -$615): bills typed without a date count as due now, and gig income's "more this month" is not counted until it arrives. Bills dated earlier this month count as unpaid because setup never asks. This confirms build item 2 (no scary first number) as the next build.
+
+**Storage risk (checked on webkit.org, December 2026):**
+- In a Safari tab, WebKit deletes everything a site saved (localStorage included) after 7 days of Safari use with no visit to the site. Home Screen web apps are exempt and keep their own storage. So "keep using it in Safari" is risky for anyone who skips a week; the Home Screen page (B16) is the right default.
+- Deleting the Home Screen icon deletes that app's numbers. Clearing Safari history and website data, and a phone very low on storage, can too.
+- `navigator.storage.persist()` exists in Safari 17+ and is more likely granted to Home Screen apps. Whether it covers localStorage is not stated outright.
+
+**New build items (insert after item 2):**
+- 2a. **Data safety.** Call `navigator.storage.persist()` at launch. A "Your numbers are safe" line in Backup: last backup date, installed or not. A weekly backup nudge when the last copy is over 7 days old. "Save a backup file" through the share sheet (Files, iCloud Drive). Plain warning: "Deleting the Getby icon deletes the numbers in it." In Safari tabs, say the 7-day rule plainly on the Home Screen page.
+- 2b. **Overdraft early warning.** A day-by-day balance to payday that names the first day it would go below zero ("Dec 18 could go negative: Rent $700"). Bill dates already exist.
+- 2c. **App manifest.** A small `manifest.webmanifest` next to index.html (name, short_name, start_url, display standalone, theme and background color, 192/512 icons plus a maskable 512) and a 180px apple-touch-icon. Do not rely on a data: URL manifest; Android Chrome may refuse it. This is the "feel like an app" step of the launch list, moved earlier.
+
+**Ideas for after launch (let testers vote):** daily allowance ("$X a day until payday"); uneven-pay mode (plan on the lowest likely check, extra pay is a bonus to assign); calendar file export so the phone's own Calendar reminds about bills (no server needed); which paycheck covers which bills; a starter $500 cushion goal.
+
+**Hosting and counting (developers.cloudflare.com, December 2026):**
+- Cloudflare now says new static sites should start on Workers (static assets), not Pages. Static file requests are free and unlimited; code requests 100,000 a day free. D1 free tier: 5 million reads and 100,000 writes a day, 5 GB.
+- Cloudflare Web Analytics is free, cookie-free, and lives in the same Cloudflare account. It can replace GoatCounter, so the owner needs one less account. Ask the owner which he prefers before setting either up.
+- Domains (public RDAP lookup, 11 December 2026): getby.app and getbyapp.com are taken. usegetby.com and getbymoney.com looked free. Confirm in Cloudflare Registrar before buying.
+
+**Shipped from this audit:** B16.1 (branch `getby-b16-1`): the iOS 26 step says "Tap the menu button in Safari (three lines or three dots)", since the owner's iPhone shows three lines.
+
 ## 0. Build list from the December 2026 audit
 
 Getby's job: put in what you have, what you make and what you owe; see what is safe to spend; log spending; see where you land; get a short report each month. Free, no bank login, numbers stay on the phone. Beat the paid apps on clarity, not on feature count.
