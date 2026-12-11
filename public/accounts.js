@@ -30,6 +30,10 @@ function akAgo(t){
 }
 
 /* ---- sync ---- */
+/* Whenever one copy replaces another, the replaced one is kept here and can be brought back from the Account page. */
+var AK_OTHER = 'getby_account_other_v1';
+function akStash(data){ try { localStorage.setItem(AK_OTHER, JSON.stringify({ at: Date.now(), data: data })); return true; } catch (e) { return false; } }
+function akOther(){ try { var o = JSON.parse(localStorage.getItem(AK_OTHER) || 'null'); return o && typeof o.data === 'string' ? o : null; } catch (e) { return null; } }
 function akPlan(){ return JSON.stringify(S); }
 function akPush(force){
   var a = akGet();
@@ -38,7 +42,13 @@ function akPush(force){
     var b = akGet(); if (!b) return false;
     if (r.status === 200){ b.ver = r.body.ver; b.at = r.body.updated; b.dirty = false; akSet(b); return true; }
     if (r.status === 401){ akLost(); render(); return false; }
-    if (r.status === 409) return akPush(true); /* the newest change is the one just made here */
+    if (r.status === 409 && !force) return akApi('GET', '/api/plan').then(function(g){
+      /* Another device saved first. Keep its copy restorable, then save the change just made here. */
+      if (g.status !== 200 || !akStash(g.body.data)) return false;
+      var c = akGet(); if (!c) return false;
+      c.ver = g.body.ver; akSet(c);
+      return akPush(true);
+    });
     return false;
   }, function(){ return false; });
 }
@@ -52,6 +62,7 @@ function akDirty(){
 function akAdopt(data, ver, at){
   var got = JSON.parse(data);
   if (!got || !Array.isArray(got.months) || !got.months.length) return false;
+  if (S && S.setupDone && akPlan() !== data && !akStash(akPlan())) return false;
   akApplying = true;
   try { S = normalize(got); S.setupDone = true; ui.w = null; save(); } finally { akApplying = false; }
   var a = akGet(); if (a){ a.ver = ver; a.at = at; a.dirty = false; akSet(a); }
@@ -67,7 +78,7 @@ function akOpen(){
     if (r.status === 404){ if (S.setupDone) akPush(true); return; }
     if (r.status !== 200) return;
     if (r.body.ver > (b.ver || 0) && !b.dirty){ if (akAdopt(r.body.data, r.body.ver, r.body.updated)) render(); }
-    else if (b.dirty || r.body.ver < (b.ver || 0)) akPush(true);
+    else if (b.dirty || r.body.ver < (b.ver || 0)) akPush(false);
   }, function(){});
 }
 
@@ -175,7 +186,7 @@ function akGo(st){ var u = akUi(); u.step = st; u.err = ''; if (window.scrollTo)
 function akMove(){
   var u = akUi(), fast = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   u.moving = 1; u.err = ''; render();
-  akPush(true).then(function(ok){
+  akPush(false).then(function(ok){
     if (!ok){ u.moving = 0; u.err = 'That did not save. Check your connection and try again.'; render(); return; }
     var tick = function(){
       if (u.step !== 4) return;
@@ -203,6 +214,8 @@ function akPageHTML(){
     (u.msg ? '<div class="msg ok">' + esc(u.msg) + '</div>' : '') +
     '<button class="btn pri" data-act="ak" data-key="' + (a.off ? 'syncon' : 'now') + '">' + (a.off ? 'Turn on backup' : 'Back up now') + '</button>' +
     '<button class="btn ghost" data-act="ak" data-key="out" style="margin-top:8px">Sign out</button></div>';
+  if (akOther()) h += '<div class="pn card"><h3>Bring back the other copy</h3><p class="xs">Two copies of your plan were different, so Getby kept the one it replaced ' + akAgo(akOther().at) + '. Switching keeps the current one here too.</p>' +
+    '<button class="btn ghost" data-act="ak" data-key="other">Switch to the other copy</button></div>';
   h += '<div class="pn card"><h3>Delete my account</h3><p class="xs">Removes your account and the copy stored in it, for good. Your numbers stay on this device.</p>' +
     (u.del ? '<div class="tt"><button class="btn ghost" data-act="ak" data-key="delno">Cancel</button><button class="btn go" data-act="ak" data-key="del">Tap again to delete</button></div>'
            : '<button class="btn ghost" data-act="ak" data-key="delarm">Delete my account and data</button>') + '</div>';
@@ -253,12 +266,17 @@ pubAct = function(act, key){
   else if (key === 'usehere'){ akGo(4); }
   else if (key === 'now' || key === 'syncon'){
     var an = akGet(); if (an){ an.off = false; akSet(an); }
-    u.msg = 'Backing up&hellip;';
-    akPush(true).then(function(ok){ u.msg = ok ? 'Backed up just now.' : 'That did not send. It will try again later.'; render(); });
+    u.msg = 'Backing up...';
+    akPush(false).then(function(ok){ u.msg = ok ? 'Backed up just now.' : 'That did not send. It will try again later.'; render(); });
   }
   else if (key === 'out'){
     akApi('POST', '/api/signout').then(function(){}, function(){});
     akSet(null); u.msg = 'Signed out. Your numbers are still on this device.';
+  }
+  else if (key === 'other'){
+    var o = akOther(), ao = akGet();
+    if (o && ao && akAdopt(o.data, ao.ver, ao.at)){ u.msg = 'Switched. The copy you had is kept here.'; akDirty(); }
+    else u.msg = 'That copy could not be opened. Nothing changed.';
   }
   else if (key === 'delarm'){ u.del = true; }
   else if (key === 'delno'){ u.del = false; }

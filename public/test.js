@@ -330,6 +330,7 @@ const accts=(async()=>{
   const calls=[]; let server={plan:null,ver:0};
   global.fetch=async(path,o)=>{ calls.push(o.method+' '+path); const body=o.body?JSON.parse(o.body):{}; let st=200,j={};
     if(path==='/api/signin'){ j=body.credential==='good'?{token:'a'.repeat(64),name:'Pat',email:'p@x.y',plan:server.plan?{ver:server.ver}:null}:{error:'google'}; st=body.credential==='good'?200:401; }
+    else if(path==='/api/plan'&&o.method==='PUT'&&server.plan&&!body.force&&body.base!==server.ver){ st=409; j={ver:server.ver}; }
     else if(path==='/api/plan'&&o.method==='PUT'){ server.plan=body.data; server.ver++; j={ver:server.ver,updated:Date.now()}; }
     else if(path==='/api/plan'){ if(server.plan) j={data:server.plan,ver:server.ver,updated:1}; else st=404; }
     else if(path==='/api/account'){ server={plan:null,ver:0}; j={ok:true}; }
@@ -352,6 +353,12 @@ const accts=(async()=>{
   const C=fresh(); ok(!C.getS().setupDone,'second phone starts empty');
   C.akCred({credential:'good'}); await tick(); await tick();
   ok(C.getS().setupDone&&C.live()===444&&C.akUi().step===5,'signing in on a second phone brings the numbers: '+C.live());
+  // 2b. two devices changed at once: the replaced copy is kept and can be switched back
+  const otherPlan=JSON.parse(server.plan); otherPlan.junEnd=999; server.plan=JSON.stringify(otherPlan); server.ver++;
+  const mine=C.getS().junEnd; await C.akPush(false);
+  ok(JSON.parse(server.plan).junEnd===mine&&JSON.parse(JSON.parse(C.store['getby_account_other_v1']).data).junEnd===999,'two devices changed: this one saves, the other copy is kept');
+  C.click('ak','other'); ok(C.getS().junEnd===999&&JSON.parse(JSON.parse(C.store['getby_account_other_v1']).data).junEnd===mine,'switching brings the other copy back and keeps this one');
+  C.click('ak','other'); ok(C.getS().junEnd===mine,'and it can be switched again');
   // 3. Account page, sign out, delete
   C.ui.tab='more'; C.ui.more='acct'; h=C.buildHTML();
   ok(/Signed in as Pat/.test(h)&&/Back up now/.test(h)&&/Delete my account and data/.test(h),'More has an Account page with backup, sign out and delete');
