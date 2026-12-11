@@ -27,7 +27,7 @@ const body=html.replace(/base64,[A-Za-z0-9+/=]+/g,'base64,X');
 ok(!/niw_tracker/.test(html)&&/getby_data_v1/.test(html)&&/getby_prefs_v1/.test(html)&&/getby_history_v1/.test(html),'storage keys are getby_*, the private keys are not in the file');
 ok(!/mariah|fidelity|woodard|child support|student loan/i.test(body),'no personal names or bills in the file');
 ok(!/\b(confirm|alert|prompt)\(/.test(body.replace(/twoTap|msgHTML/g,'')),'no browser dialogs');
-ok(!/https?:\/\/(?!www\.w3\.org|getbymoney\.com\/)/.test(body)&&!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(body),'no network calls');
+ok(!/https?:\/\/(?!www\.w3\.org|getbymoney\.com\/|accounts\.google\.com\/gsi\/client')/.test(body)&&!/XMLHttpRequest|sendBeacon|WebSocket/.test(body)&&(body.match(/fetch\(/g)||[]).length===1&&/return fetch\(path,/.test(body),'no network calls except the optional account (one fetch, to its own /api/)');
 ok(/<title>Getby<\/title>/.test(html),'title is Getby');
 
 // ---- first run: questions, not an app ----
@@ -259,14 +259,14 @@ ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave
 { const B=fresh(); B.ui.w=B.gsLoad();
   ok(/data-sk="home"/.test(B.gsHTML()),'in a browser tab, Tap to start goes to the Home Screen page first');
   B.sclick('go','home'); let h=B.gsHTML();
-  ok(/First, put Getby on your Home Screen|Keep Getby in this browser/.test(h)&&/Keep your numbers safe/.test(h)&&/backup code/.test(h),'the Home Screen page shows steps and the backup habit');
+  ok(/Add Getby to your Home Screen|Keep Getby in this browser/.test(h)&&/Keep your numbers safe/.test(h)&&/backup code/.test(h),'the Home Screen page shows steps and the backup habit');
   B.sclick('hsdev','ios26'); h=B.gsHTML();
-  ok(/Getby becomes its own app/.test(h)&&/three lines or three dots/.test(h)&&/Open as Web App/.test(h)&&/apart from this tab/.test(h)&&/I.ll do it now/.test(h)&&/Not now, keep going here/.test(h),'iOS 26: its own app, Open as Web App on, start in the new app');
+  ok(/Getby becomes its own app/.test(h)&&/three lines or three dots/.test(h)&&/Open as Web App/.test(h)&&/apart from this tab/.test(h)&&/I added it/.test(h)&&!/Not now, keep going here/.test(h),'iOS 26: its own app, Open as Web App on, start in the new app, no skipping');
   B.sclick('hsdev','ios'); h=B.gsHTML(); ok(/Use Getby in Safari/.test(h)&&/even after you close the tab/.test(h)&&/Tap Share in Safari/.test(h),'older iPhone: keep it in Safari with a Home Screen icon');
   B.sclick('hsdev','and'); h=B.gsHTML(); ok(/Use Getby in Chrome/.test(h)&&/Add to Home screen/.test(h),'Android: Chrome steps');
-  B.sclick('hsdev','pc'); h=B.gsHTML(); ok(/Keep Getby in this browser/.test(h)&&/Bookmark this page/.test(h)&&/data-sk="q0">Got it/.test(h),'computer: bookmark it, Got it moves on');
+  B.sclick('hsdev','pc'); h=B.gsHTML(); ok(/Keep Getby in this browser/.test(h)&&/Bookmark this page/.test(h)&&/data-sk="q0">Done, keep going/.test(h),'computer: bookmark it, Done moves on');
   ok(JSON.parse(B.store['getby_setup_v1']).dev==='pc','the device choice is kept if they stop');
-  B.sclick('hsdev','ios26'); B.sclick('hsnow','1'); h=B.gsHTML(); ok(/Now open Getby from your Home Screen/.test(h)&&/data-sk="q0">Keep going here instead/.test(h),'I will do it now: open the new icon, or keep going here');
+  B.sclick('hsdev','ios26'); B.sclick('hsnow','1'); h=B.gsHTML(); ok(/Now open Getby from your Home Screen/.test(h)&&!/data-sk="q0"/.test(h),'I added it: open the new icon, no keep-going-here');
   B.sclick('hsnow','0'); B.sclick('go','q0'); ok(B.ui.w.step==='q0','Not now moves on to the questions');
   ok(/class="gb" id="gnext" disabled/.test(B.gsHTML()),'questions cannot be skipped: Next is off until answered');
   B.ui.w.step='s1'; ok(/id="gnext" disabled/.test(B.gsHTML()),'money now: Next is off while empty');
@@ -321,8 +321,53 @@ ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave
 }
 // ---- B18.1: the Home Screen icon always opens getbymoney.com itself ----
 ok(/<link rel="manifest" href="\/manifest\.webmanifest">/.test(html),'page points to the app manifest');
+// ---- B19: optional Google account ----
+ok(!/AK_GSI, akTimer[^\n]*\n[^\n]*document\.createElement\('script'\)[^\n]*\n/.test(body)&&/function akLoadGsi/.test(body),'Google sign-in script is only loaded on tap, never on open');
+{ const B=fresh(); B.ui.w=B.gsLoad(); B.sclick('go','home'); const h=B.gsHTML();
+  ok(!/Sign in with Google/.test(h)&&/Add Getby to your Home Screen|Keep Getby in this browser/.test(h),'off getbymoney.com (old link, tests) no sign-in is offered'); }
+const accts=(async()=>{
+  global.location={hostname:'getbymoney.com'};
+  const calls=[]; let server={plan:null,ver:0};
+  global.fetch=async(path,o)=>{ calls.push(o.method+' '+path); const body=o.body?JSON.parse(o.body):{}; let st=200,j={};
+    if(path==='/api/signin'){ j=body.credential==='good'?{token:'a'.repeat(64),name:'Pat',email:'p@x.y',plan:server.plan?{ver:server.ver}:null}:{error:'google'}; st=body.credential==='good'?200:401; }
+    else if(path==='/api/plan'&&o.method==='PUT'){ server.plan=body.data; server.ver++; j={ver:server.ver,updated:Date.now()}; }
+    else if(path==='/api/plan'){ if(server.plan) j={data:server.plan,ver:server.ver,updated:1}; else st=404; }
+    else if(path==='/api/account'){ server={plan:null,ver:0}; j={ok:true}; }
+    return {status:st,json:async()=>j}; };
+  const tick=()=>new Promise(r=>setTimeout(r,5));
+  // 1. setup: the Home Screen page now makes them pick one
+  let B=fresh(); B.ui.w=B.gsLoad(); B.sclick('go','home'); let h=B.gsHTML();
+  ok(/Make a free account/.test(h)&&/Sign in with Google/.test(h)&&/Add Getby to your Home Screen|Keep Getby in this browser/.test(h)&&!/Not now, keep going here/.test(h),'before the numbers: make an account or add to Home Screen, no skip');
+  ok(calls.length===0,'signed out, Getby made no network call at all');
+  B.sclick('akstart'); ok(B.akUi().step===1,'Sign in with Google opens the account screens');
+  B.akCred({credential:'bad'}); await tick(); ok(!B.akGet()&&/did not work/.test(B.akUi().err),'a failed sign-in says so and keeps them signed out');
+  B.akCred({credential:'good'}); await tick(); ok(B.akGet()&&B.akUi().step===3,'Google sign-in works, then asks their name');
+  B.click('ak','skipname'); ok(B.akUi().step===5,'during setup there are no numbers to bring yet, so it goes to done');
+  B.click('ak','close'); ok(B.ui.w.step==='q0'&&B.akUi().step===0,'Set up my plan goes straight to the questions');
+  B.setS(B.normalize(B.gsBuild(Object.assign(B.gsBlank(),{bal:'444',pay:{how:'2w',amt:'900',next:'2026-12-19',usual:'',more:''},every:'100',bills:[{n:'Rent',a:'400',d:'2026-12-28',rep:'m'}]}))));
+  B.getS().setupDone=true; B.ui.w=null; B.save(); await new Promise(r=>setTimeout(r,2700));
+  ok(server.ver===1&&JSON.parse(server.plan).setupDone,'after setup the plan backs up by itself');
+  B.click('ak','out'); ok(!B.akGet()&&B.getS().setupDone&&calls.indexOf('POST /api/signout')>=0,'sign out keeps the numbers');
+  // 2. a second phone: signing in brings the plan in
+  const C=fresh(); ok(!C.getS().setupDone,'second phone starts empty');
+  C.akCred({credential:'good'}); await tick(); await tick();
+  ok(C.getS().setupDone&&C.live()===444&&C.akUi().step===5,'signing in on a second phone brings the numbers: '+C.live());
+  // 3. Account page, sign out, delete
+  C.ui.tab='more'; C.ui.more='acct'; h=C.buildHTML();
+  ok(/Signed in as Pat/.test(h)&&/Back up now/.test(h)&&/Delete my account and data/.test(h),'More has an Account page with backup, sign out and delete');
+  C.click('ak','delarm'); ok(/Tap again to delete/.test(C.buildHTML()),'delete needs a second tap');
+  C.click('ak','del'); await tick(); ok(!C.akGet()&&server.plan===null&&C.getS().setupDone&&C.live()===444,'delete removes the account copy, numbers stay on the phone');
+  // 4. the soft card on Home after a week, Not now twice waits a month
+  const D=fresh(); D.setS(D.normalize(D.gsBuild(Object.assign(D.gsBlank(),{bal:'500',pay:{how:'2w',amt:'900',next:'2026-12-19',usual:'',more:''},every:'100',bills:[{n:'Rent',a:'400',d:'2026-12-28',rep:'m'}]}))));
+  let S=D.getS(); S.tourOff=true; S.hsOff=true; S.bkAt='2026-12-08'; S.startAt='2026-12-07'; D.ui.w=null; D.ui.tab='home';
+  ok(!/Keep this plan safe/.test(D.buildHTML()),'no account card in the first week');
+  S.startAt='2026-11-20'; ok(/Keep this plan safe/.test(D.buildHTML()),'after a week Home offers an account, once');
+  D.click('ak','no'); ok(!/Keep this plan safe/.test(D.buildHTML())&&D.getS().akNo===1,'Not now hides it');
+  const N=D.normalize(JSON.parse(JSON.stringify(D.getS()))); ok(N.akNo===1&&N.akNoAt==='2026-12-08','Not now survives save');
+  delete global.location; delete global.fetch;
+})();
 // ---- B18.2: a second copy in IndexedDB brings the numbers back if localStorage is wiped ----
-{ const db={}; const fakeIDB={open(){ const r={result:{createObjectStore(){},transaction(){return {objectStore(){return {put(v,k){db[k]=v;},get(k){const q={};setTimeout(()=>{q.result=db[k];q.onsuccess&&q.onsuccess();},0);return q;}};}};}}}; setTimeout(()=>{r.onsuccess&&r.onsuccess();},0); return r; }};
+accts.then(()=>{ const db={}; const fakeIDB={open(){ const r={result:{createObjectStore(){},transaction(){return {objectStore(){return {put(v,k){db[k]=v;},get(k){const q={};setTimeout(()=>{q.result=db[k];q.onsuccess&&q.onsuccess();},0);return q;}};}};}}}; setTimeout(()=>{r.onsuccess&&r.onsuccess();},0); return r; }};
   global.indexedDB=fakeIDB;
   const B=fresh(); B.setS(B.normalize(B.gsBuild(Object.assign(B.gsBlank(),{bal:'321',pay:{how:'2w',amt:'900',next:'2026-12-19',usual:'',more:''},every:'100',bills:[{n:'Rent',a:'400',d:'2026-12-28',rep:'m',debt:false,left:'',apr:''}]}),B.todayDn())));
   B.getS().tourOff=true; B.save();
@@ -330,6 +375,6 @@ ok(/<link rel="manifest" href="\/manifest\.webmanifest">/.test(html),'page point
     ok(db.data&&JSON.parse(db.data).setupDone,'every save is copied to IndexedDB');
     const C=fresh(); ok(!C.getS().setupDone,'fresh start with localStorage empty');
     C.pubRestore(); setTimeout(()=>{ ok(C.getS().setupDone&&C.live()===321&&/getby_data_v1/.test(Object.keys(C.store).join()),'numbers come back from IndexedDB and are saved again: '+C.live());
-      delete global.indexedDB; console.log(fails?('\n'+fails+' FAILED'):'\nALL PASS'); process.exit(fails?1:0); },20);
+      delete global.indexedDB; Promise.resolve().then(()=>{ console.log(fails?('\n'+fails+' FAILED'):'\nALL PASS'); process.exit(fails?1:0); }); },20);
   },20);
-}
+});

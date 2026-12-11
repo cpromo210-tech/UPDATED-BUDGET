@@ -1,4 +1,4 @@
-/* Getby accounts PREVIEW. Only in the preview build. */
+/* Getby accounts: sign-in card, Account page and the five sign-in screens. */
 .acc{text-align:left}
 .acc .acm{width:34px;height:34px;border-radius:50%;margin-bottom:12px;background:conic-gradient(from 210deg at 46% 42%,#fff,#cfd6ff,#f3d6ff,#ffe6cf,#fff);filter:saturate(1.1);box-shadow:0 0 22px rgba(var(--iceA),.35)}
 .acc h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.015em;color:var(--text);text-transform:none;line-height:1.25}
@@ -30,3 +30,4 @@
 .acs .acmv .br.done em{animation:acpop .24s cubic-bezier(.23,1,.32,1)}
 @keyframes acpop{from{transform:scale(.8);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.acs .acmv .br.done em{animation:none}}
+.acs a,.acc a{color:#fff}

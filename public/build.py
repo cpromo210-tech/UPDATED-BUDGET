@@ -11,9 +11,8 @@ import json, os, re, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
-PREVIEW = '--accounts-preview' in sys.argv[3:]  # sign-in previews; never shipped
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B18.2'
+VERSION = 'Getby B19'
 
 
 def rep(old, new, count=1):
@@ -93,7 +92,7 @@ rep("  o.__v = DATA_VERSION;\n  return o;\n",
     "  o.sy = START_YEAR; o.sm = START_MONTH; o.setupDone = !!src.setupDone; o.level = clampInt(src.level, 0, 2, 0); o.tipOff = !!src.tipOff; o.goal = gsGoalClean(src.goal);\n"
     "  o.tourOff = src.tour1 ? !!src.tourOff : true; o.tour1 = 1;\n"
     "  o.hsOff = !!src.hsOff;\n"
-    "  o.bkAt = dnOfIso(src.bkAt) != null ? String(src.bkAt) : ''; o.bkLater = dnOfIso(src.bkLater) != null ? String(src.bkLater) : ''; o.startAt = dnOfIso(src.startAt) != null ? String(src.startAt) : '';\n"
+    "  o.bkAt = dnOfIso(src.bkAt) != null ? String(src.bkAt) : ''; o.bkLater = dnOfIso(src.bkLater) != null ? String(src.bkLater) : ''; o.startAt = dnOfIso(src.startAt) != null ? String(src.startAt) : ''; o.akNo = clampInt(src.akNo, 0, 9, 0); o.akNoAt = dnOfIso(src.akNoAt) != null ? String(src.akNoAt) : '';\n"
     "  o.once = [];\n"
     "  if (Array.isArray(src.once)) for (var oi = 0; oi < src.once.length && oi < 200; oi++){ var ox = src.once[oi]; if (ox && typeof ox === 'object' && dnOfIso(ox.on) != null) o.once.push({ n: String(ox.n == null ? '' : ox.n).slice(0, 40), a: Math.abs(num(ox.a)), on: String(ox.on) }); }\n"
     "  o.autoM = Array.isArray(src.autoM) ? src.autoM.map(Boolean) : [];\n"
@@ -132,7 +131,7 @@ rep("  return h + soFarHTML(c, true) + roadHTML();", "  return tipHTML() + h + s
 
 # ---- 9. first-run screens take over until the questions are answered ----
 rep("  var app = document.getElementById('app');\n  if (!app) return;\n  app.innerHTML = buildHTML();",
-    "  var app = document.getElementById('app');\n  if (!app) return;\n  if (pubSetup(app)) return;\n  app.innerHTML = buildHTML();")
+    "  var app = document.getElementById('app');\n  if (!app) return;\n  if (akTake(app)) return;\n  if (pubSetup(app)) return;\n  app.innerHTML = buildHTML();")
 rep("  app.innerHTML = buildHTML();\n  ui.anim = false;", "  app.innerHTML = buildHTML() + tourHTML();\n  ui.anim = false;")
 rep("  refresh();\n  afterRender();\n}", "  refresh();\n  afterRender();\n  tourMark();\n}")
 rep("Paste it into your chat with Claude. It shows exactly what the app sees, so the problem can be found and fixed.",
@@ -164,13 +163,11 @@ assert s.count('</style>\n</head>') == 1
 s = s.replace('</style>\n</head>', css + '</style>\n</head>')
 assert s.count('\nboot();\n') == 1
 s = s.replace('\nboot();\n', js + '\nboot();\n')
-if PREVIEW:
-    s = s.replace('</style>\n</head>', open(os.path.join(here, 'accounts.css'), encoding='utf-8').read() + '</style>\n</head>')
-    s = s.replace('\nboot();\n', open(os.path.join(here, 'accounts.js'), encoding='utf-8').read() + '\nboot();\n')
-    rep("  if (pubSetup(app)) return;\n", "  if (pubSetup(app)) return;\n  if (acTake(app)) return;\n")
-    rep("<title>Getby</title>", "<title>Getby sign-in preview</title>\n<meta name=\"claude:search\" content=\"A tap-through preview of sign-in for a budgeting app. Answer the first-run questions, then try the soft sign-in cards on Home and the five sign-up screens. Dark glass phone app look. Nothing connects to the internet.\">")
+# accounts (optional Google sign-in); signed out it makes no network calls
+s = s.replace('</style>\n</head>', open(os.path.join(here, 'accounts.css'), encoding='utf-8').read() + '</style>\n</head>')
+s = s.replace('\nboot();\n', open(os.path.join(here, 'accounts.js'), encoding='utf-8').read() + '\nboot();\n')
 
-rep("  module.exports = {\n", "  module.exports = {\n    pubRestore: pubRestore, gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,\n")
+rep("  module.exports = {\n", "  module.exports = {\n    pubRestore: pubRestore, akGet: akGet, akSet: akSet, akUi: akUi, akCred: akCred, akPush: akPush, akOpen: akOpen, akPageHTML: akPageHTML, akCardHTML: akCardHTML, gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,\n")
 
 # ---- 12. privacy check: nothing personal, no private storage key ----
 body = re.sub(r'base64,[A-Za-z0-9+/=]+', 'base64,X', s)
@@ -187,7 +184,7 @@ if bad:
     sys.exit('privacy check failed: %d hits' % len(bad))
 for fn in re.findall(r'window\.(confirm|alert|prompt)\(', body):
     sys.exit('dialog call found: ' + fn)
-assert 'http://' not in body.replace('http://www.w3.org', '') and 'https://' not in body.replace('https://getbymoney.com/', ''), 'network address found'
+assert 'http://' not in body.replace('http://www.w3.org', '') and 'https://' not in body.replace('https://getbymoney.com/', '').replace('https://accounts.google.com/gsi/client', ''), 'network address found'
 
 open(out_path, 'w', encoding='utf-8').write(s)
 print('built %s: %d bytes, version %s' % (out_path, len(s.encode('utf-8')), VERSION))

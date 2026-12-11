@@ -323,19 +323,25 @@ function hsChipsHTML(dev, attr){
 }
 var HSSAFE = 'They stay on this device only. Now and then, copy your backup code: More, then Backup. One tap.';
 function hsPageHTML(w){
-  var dev = w.dev || hsGuess(), pc = dev === 'pc';
+  var dev = w.dev || hsGuess(), pc = dev === 'pc', acct = typeof akOn === 'function' && akOn();
+  var gBtn = acct ? '<button class="acb gg" data-sa="akstart">Sign in with Google</button>' : '';
   if (w.hsNow && !pc){
     return '<div class="sp"></div>' + gsOrb(96, true) + '<h1 class="ctr" style="margin-top:34px">Now open Getby from your Home Screen</h1>' +
       '<p class="lead ctr">' + (dev === 'ios26' ? 'Set up there. You can close this tab.' : 'Pick up where you left off.') + '</p>' +
-      '<div class="sp"></div><button class="gb gh" data-sa="hsnow" data-sk="0">Show the steps again</button><button class="lk" data-sa="go" data-sk="q0">Keep going here instead</button>';
+      '<div class="sp"></div><button class="gb gh" data-sa="hsnow" data-sk="0">Show the steps again</button>' +
+      (acct ? '<p class="xs ctr" style="margin-top:14px">Rather use an account?</p>' + gBtn : '');
   }
-  var h = '<p class="xs" style="margin-top:22px">Before your numbers</p><h1 style="margin-top:6px">' + (pc ? 'Keep Getby in this browser' : 'First, put Getby on your Home Screen') + '</h1>' +
-    '<p class="lead">' + HSLEAD[dev] + '</p>' + hsChipsHTML(dev, 'data-sa') +
+  var h = '<p class="xs" style="margin-top:22px">Before your numbers</p><h1 style="margin-top:6px">Keep your numbers safe</h1>' +
+    '<p class="lead">' + (acct ? 'Pick one to start. You can do both later.' : (pc ? 'Bookmark it and always open it here.' : 'Put Getby on your Home Screen first.')) + '</p>';
+  if (acct) h += '<div class="gpn pad hsopt"><b class="hsoh">Make a free account</b><p class="xs">Backs up by itself and works on any device. Optional. Delete it any time.</p>' + gBtn + '</div>' +
+    '<p class="hsor" aria-hidden="true"><span>or</span></p>';
+  h += '<div class="gpn pad hsopt"><b class="hsoh">' + (pc ? 'Keep Getby in this browser' : 'Add Getby to your Home Screen') + '</b>' +
+    '<p class="xs">' + (acct ? 'No account. Your numbers stay on this ' + (pc ? 'computer.' : 'phone.') + ' ' : '') + HSLEAD[dev] + '</p>' + hsChipsHTML(dev, 'data-sa') +
     (dev === 'ios26' || dev === 'ios' ? '<p class="xs hsnot">Not sure? Settings, General, About shows your iOS version.</p>' : '') +
     hsStepsHTML(HSSTEPS[dev]) + (HSNOTE[dev] ? '<p class="xs" style="margin-top:12px">' + HSNOTE[dev] + '</p>' : '') +
-    '<div class="hssafe"><b>Keep your numbers safe</b><p>' + HSSAFE + '</p></div>';
-  if (pc) return h + gsNav('q0', 'Got it', 'hi');
-  return h + '<div class="sp"></div><button class="gb" data-sa="hsnow" data-sk="1">I\'ll do it now</button><button class="gb gh" data-sa="go" data-sk="q0">Not now, keep going here</button>';
+    (pc ? '<button class="gb gh sm" style="margin-top:14px" data-sa="go" data-sk="q0">Done, keep going</button>' : '<button class="gb gh sm" style="margin-top:14px" data-sa="hsnow" data-sk="1">I added it</button>') + '</div>' +
+    '<div class="hssafe"><b>Your backup code</b><p>' + HSSAFE + '</p></div>';
+  return h + '<div class="sp"></div><button class="gb gh" data-sa="go" data-sk="hi">Back</button>';
 }
 /* Set up in the browser on a phone? A quiet card on Home offers the Home Screen, after the tour. On iOS 26 it shows how to move the numbers over. */
 function hsCardHTML(){
@@ -490,6 +496,7 @@ function pubClick(e){
   else if (a === 'ans'){ w.ans[clampInt(p[0], 0, 2, 0)] = clampInt(p[1], 0, 3, 0); }
   else if (a === 'hsdev'){ w.dev = gsPick(HSDEV, k, ''); }
   else if (a === 'hsnow'){ w.hsNow = k === '1'; top = true; }
+  else if (a === 'akstart' && typeof akUi === 'function'){ var au = akUi(); au.from = 'setup'; au.msg = ''; au.err = ''; au.step = 1; render(); window.scrollTo(0, 0); return; }
   else if (a === 'level'){ w.level = clampInt(k, 0, 2, 0); }
   else if (a === 'goal'){ w.goal.t = gsPick(GOALS, k, 'pay'); }
   else if (a === 'gamt'){ w.goal.a = clampInt(k, 1, 1000000, 100); }
