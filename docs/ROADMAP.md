@@ -19,7 +19,11 @@ Ask the owner before any step that costs money, creates an account or touches DN
 ## Launch checklist (before posting on Reddit)
 Done: build item 1 (Home Screen first, B16).
 
-**Owner does (accounts and money; Claude can drive the browser while he logs in):**
+**How setup runs:** Claude Code drives the owner's browser (Claude in Chrome, `claude --chrome`) and does every step it can: filling forms, choosing settings, copying keys into Cloudflare secrets. The owner only logs in, approves, and pays. Passwords, card numbers and secret keys are never typed into chat or committed; keys go straight into Cloudflare's secret settings.
+
+**Domain:** check availability in Cloudflare Registrar's search, in this order: getby.com (likely taken), getby.app, getbyapp.com, usegetby.com, getbymoney.com. Note: "Getsby" (getsby.com) is an existing Dutch prepaid Mastercard brand, one letter off; prefer a name that will not be confused with it in search results.
+
+**Owner does (accounts and money):**
 1. Cloudflare account (free). Buy the Getby domain through Cloudflare Registrar (at cost, about $11 a year for a .com in 2026; check the price at checkout).
 2. GoatCounter account (free for non-commercial sites). It counts visits, not accounts; the account count comes from the sign-in database.
 3. Google Cloud project with an OAuth client for Sign in with Google (free).
@@ -30,8 +34,13 @@ Done: build item 1 (Home Screen first, B16).
 2. Move Getby to the new domain with the "Moving to our new home" card. This also separates Getby from the owner's tracker, which today share one web address (github.io) and so one storage area.
 3. Report a problem (section 0.4), sent one tap to a Cloudflare Worker that emails the owner. No share menu, no copying. Works from the new domain (and could work from github.io too, since the Worker accepts the request from either address).
 4. Visitor counter (GoatCounter) and a short privacy page.
-5. Sign-in (section 1): Cloudflare Worker plus D1 database (free tier: 100,000 requests a day), Google first, Apple when the developer account exists. Optional, never required.
-6. Fake-user test round (section 0.3), fix what it finds, then post.
+5. Sign-in (section 1): Cloudflare Worker plus D1 database (free tier: 100,000 requests a day). Options, all optional, never required:
+   - Sign in with Google (free).
+   - Email and a password they make (passwords stored only as a slow salted hash, such as PBKDF2 or Argon2; reset by an emailed link).
+   - Phone number sign-in costs money per text message, so it waits until there is a reason to pay for it.
+   - Sign in with Apple once the Apple Developer account exists.
+6. Make it feel like an app while it lives on the web: a web app manifest (name, icons, theme color, standalone display), a proper Home Screen icon and splash, and a quiet update check on open ("New version ready. Tap to refresh") so nobody sits on an old build.
+7. Fake-user test round (section 0.3), fix what it finds, then post.
 
 After launch, let testers pick the order of items 4, 5, 7, 8 and 12.
 
