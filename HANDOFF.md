@@ -8,6 +8,7 @@ Read CLAUDE.md first. Then this. Then `docs/ROADMAP.md` for the plans (sign-in, 
 - `.github/workflows/deploy.yml` here tests both apps on every push and pull request.
 - BUDGET-APP's `.github/workflows/rebuild.yml` checks this repo every 10 minutes. It runs the same tests, builds Getby, publishes only if something changed, and starts the Pages build. A failed test stops the publish. No keys or secrets. To publish right away, run that workflow by hand (workflow_dispatch).
 - So: merge to `main` here, and the tracker is live in about a minute, Getby within about 10.
+- The 10-minute timer is not reliable: GitHub delays and skips scheduled runs (December 2026: one scheduled run in two days, so V45 sat unpublished). After every push to `main`, start the rebuild by hand (step 4 below) and check Getby's version on the live page.
 - Never hand-edit BUDGET-APP's index.html. Change this repo and let the workflow build it.
 
 ## First task: test-ship Getby B14 (Getby only)
