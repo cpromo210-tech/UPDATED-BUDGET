@@ -13,7 +13,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
 PREVIEW = '--accounts-preview' in sys.argv[3:]  # sign-in previews; never shipped
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B18'
+VERSION = 'Getby B18.1'
 
 
 def rep(old, new, count=1):
@@ -40,7 +40,7 @@ def cut(start, end, new=''):
 
 # ---- 1. names, storage keys, version ----
 rep('<title>NIW Money Tracker</title>', '<title>Getby</title>')
-rep('<meta name="apple-mobile-web-app-title" content="Money">', '<meta name="apple-mobile-web-app-title" content="Getby">')
+rep('<meta name="apple-mobile-web-app-title" content="Money">', '<meta name="apple-mobile-web-app-title" content="Getby">\n<link rel="manifest" href="/manifest.webmanifest">')
 rep("'niw_tracker_autosave_v1'", "'getby_data_v1'")
 rep("'niw_tracker_prefs_v1'", "'getby_prefs_v1'")
 rep("'niw_tracker_history_v1'", "'getby_history_v1'")

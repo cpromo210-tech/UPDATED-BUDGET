@@ -319,4 +319,6 @@ ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave
   const N=B.normalize(JSON.parse(JSON.stringify(B.getS()))); ok(N.bkAt==='2026-11-20'&&N.bkLater==='2026-12-08'&&N.startAt==='2026-12-01','backup dates survive save and restore');
   S=B.getS(); S.bkLater=''; S.hsOff=false; ok(!/Copy your backup code<\/h3>/.test(B.buildHTML())||!/Put Getby on your Home Screen|Move Getby/.test(B.buildHTML()),'never two setup cards stacked');
 }
+// ---- B18.1: the Home Screen icon always opens getbymoney.com itself ----
+ok(/<link rel="manifest" href="\/manifest\.webmanifest">/.test(html),'page points to the app manifest');
 console.log(fails?('\n'+fails+' FAILED'):'\nALL PASS'); process.exit(fails?1:0);
