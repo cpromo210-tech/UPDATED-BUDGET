@@ -14,7 +14,7 @@ var GQ = [
 var PAYHOW = [['w', 'Every week'], ['2w', 'Every 2 weeks'], ['2m', 'Twice a month'], ['m', 'Once a month'], ['x', 'It changes']];
 var BREP = [['m', 'Every month'], ['2w', 'Every 2 weeks'], ['w', 'Every week'], ['1', 'One time']];
 var BSUG = ['Rent', 'Phone', 'Car', 'Insurance', 'Lights', 'Internet', 'Card', 'Loan'];
-var GSTEPS = ['hi', 'code', 'q0', 'q1', 'q2', 'res', 'goal', 's1', 's2', 's3', 's4'];
+var GSTEPS = ['hi', 'home', 'code', 'q0', 'q1', 'q2', 'res', 'goal', 's1', 's2', 's3', 's4'];
 /* One line back for every answer, so each tap gets a reaction. */
 var GREACT = [
   ['Then Home opens on what is safe to spend until payday.', 'Then you will see every bill before it hits, so nothing sneaks up.', 'Good. Getby shows you where that extra can go.', 'Nice. You will plan years ahead and watch your savings grow.'],
@@ -39,8 +39,17 @@ function gsGoalGuess(w){
   return 'pay';
 }
 
+/* Every setup answer is needed: Next stays off until the screen is answered. A typed 0 counts. */
+function gsTyped(v){ return String(v == null ? '' : v).trim() !== '' && isFinite(num(v)); }
+function gsReady(w, st){
+  if (st === 's1') return gsTyped(w.bal);
+  if (st === 's2') return w.pay.how === 'x' ? gsTyped(w.pay.usual) : Math.abs(num(w.pay.amt)) > 0;
+  if (st === 's3') return w.bills.length > 0 || (String(w.d.n).trim() !== '' && Math.abs(num(w.d.a)) > 0);
+  if (st === 's4') return gsTyped(w.every);
+  return true;
+}
 function gsDraft(){ return { n: '', a: '', d: '', rep: 'm', debt: false, left: '', apr: '' }; }
-function gsBlank(){ return { step: 'hi', goal: { t: '', a: 100 }, ans: [-1, -1, -1], level: 0, bal: '', pay: { how: '2w', amt: '', next: '', usual: '', more: '' }, every: '', bills: [], d: gsDraft(), code: '', err: '', kept: false }; }
+function gsBlank(){ return { step: 'hi', goal: { t: '', a: 100 }, ans: [-1, -1, -1], level: 0, bal: '', pay: { how: '2w', amt: '', next: '', usual: '', more: '' }, every: '', bills: [], d: gsDraft(), code: '', err: '', kept: false, dev: '', hsNow: false }; }
 function gsStr(v, max){ return String(v == null ? '' : v).slice(0, max || 40); }
 function gsIso(v){ return dnOfIso(v) != null ? String(v) : ''; }
 function gsPick(list, v, dflt){ for (var i = 0; i < list.length; i++) if (list[i][0] === v) return v; return dflt; }
@@ -63,6 +72,7 @@ function gsClean(o){
   if (Array.isArray(o.bills)) for (k = 0; k < o.bills.length && k < 100; k++){ var x = gsBill(o.bills[k]); if (x) b.bills.push(x); }
   b.d = gsBill(o.d) || gsDraft();
   b.kept = !!o.kept;
+  b.dev = gsPick(HSDEV, o.dev, ''); b.hsNow = !!o.hsNow;
   var gg = gsGoalClean(o.goal); if (gg) b.goal = { t: gg.t, a: gg.a || 100 }; else if (o.goal && o.goal.t === 'none') b.goal = { t: 'none', a: 100 };
   return b;
 }
@@ -114,18 +124,19 @@ function gsWhen(b){
   return (dn != null ? shortDate(dn) + ' · ' : '') + rep + (b.debt ? ' · debt' + (num(b.left) ? ', ' + money(Math.abs(num(b.left))) + ' left' : '') : '');
 }
 function gsNav(next, label, back, off){
-  return '<div class="sp"></div><button class="gb"' + (off ? ' disabled' : '') + ' data-sa="go" data-sk="' + next + '">' + label + '</button>' +
+  return '<div class="sp"></div><button class="gb" id="gnext"' + (off ? ' disabled' : '') + ' data-sa="go" data-sk="' + next + '">' + label + '</button>' +
     (back ? '<button class="gb gh" data-sa="go" data-sk="' + back + '">Back</button>' : '');
 }
 function gsHTML(){
   var w = ui.w, st = w.step, h = '<div class="gs">', i;
   if (st === 'hi'){
-    return h + '<button class="hi" data-sa="go" data-sk="q0"><span class="sp"></span><span class="wm">Getby</span><span class="t">Get by. Then get ahead.</span>' +
+    return h + '<button class="hi" data-sa="go" data-sk="' + (hsApp() ? 'q0' : 'home') + '"><span class="sp"></span><span class="wm">Getby</span><span class="t">Get by. Then get ahead.</span>' +
       '<span style="display:block;margin-top:52px">' + gsOrb(150, true) + '</span><span class="floor" style="display:block"></span>' +
       '<span class="lead" style="display:block;margin-top:30px">I built this when I had nothing and could not see where my money was going. It showed me. Now it is yours.</span>' +
       '<span class="xs" style="display:block;margin-top:14px">Free. No sign-up. No loans. No bank login. Your numbers stay on this phone.</span><span class="sp"></span><span class="go">Tap to start</span></button>' +
       '<button class="lk" data-sa="go" data-sk="code">I have a backup code</button></div>';
   }
+  if (st === 'home') return h + hsPageHTML(w) + '</div>';
   if (st === 'code'){
     return h + '<h1>Bring your numbers back</h1><p class="lead">Paste the backup code from your other phone.</p>' +
       '<textarea class="gin" data-sf="code" placeholder="Paste backup code here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' + esc(w.code) + '</textarea>' +
@@ -153,12 +164,12 @@ function gsHTML(){
       h += '</div>';
     }
     return h + '<div class="sp"></div><button class="gb" data-sa="go" data-sk="s1">Set my goal</button><button class="gb gh" data-sa="go" data-sk="res">Back</button>' +
-      '<button class="lk" data-sa="nogoal">Skip for now</button></div>';
+      '</div>';
   }
   if (st === 's1'){
     return h + gsDots(1, 4) + '<h1>How much do you have right now?</h1><p class="lead">What is in your account today. A guess is fine. You can fix it later.</p>' +
       '<input class="gin" inputmode="decimal" autocomplete="off" placeholder="$0" aria-label="How much you have right now" value="' + esc(w.bal) + '" data-sf="bal">' +
-      gsNav('s2', 'Next', 'goal') + '</div>';
+      gsNav('s2', 'Next', 'goal', !gsReady(w, 's1')) + '</div>';
   }
   if (st === 's2'){
     h += gsDots(2, 4) + gsPeekHTML(w) + '<h1>How do you get paid?</h1><div class="gchips">';
@@ -172,11 +183,11 @@ function gsHTML(){
       h += '<label class="gl">How much is one paycheck?</label><input class="gin" inputmode="decimal" autocomplete="off" placeholder="$0" value="' + esc(w.pay.amt) + '" data-sf="pay.amt">' +
         '<label class="gl">When is your next payday?</label><input class="gin t" type="date" value="' + esc(w.pay.next || gsNextFri()) + '" data-sf="pay.next">';
     }
-    return h + gsNav('s3', 'Next', 's1') + '</div>';
+    return h + gsNav('s3', 'Next', 's1', !gsReady(w, 's2')) + '</div>';
   }
   if (st === 's3'){
     var d = w.d;
-    h += gsDots(3, 4) + gsPeekHTML(w) + '<h1>What do you have to pay?</h1><p class="lead">Rent, phone, car, cards, loans. Add what you know. You can add the rest later.</p>';
+    h += gsDots(3, 4) + gsPeekHTML(w) + '<h1>What do you have to pay?</h1><p class="lead">Rent, phone, car, cards, loans. Add at least one. You can add the rest later.</p>';
     if (w.bills.length){
       h += '<div class="gpn">';
       for (i = 0; i < w.bills.length; i++) h += '<div class="br"><span><b>' + esc(w.bills[i].n || 'Bill') + '</b><i>' + esc(gsWhen(w.bills[i])) + '</i></span><em>' + money(Math.abs(num(w.bills[i].a))) + '</em>' +
@@ -193,17 +204,110 @@ function gsHTML(){
     if (d.debt) h += '<label class="gl">How much is left to pay off?</label><input class="gin t" inputmode="decimal" autocomplete="off" placeholder="$0" value="' + esc(d.left) + '" data-sf="d.left">' +
       '<label class="gl">Interest rate, % a year. Skip it if you do not know.</label><input class="gin t" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(d.apr) + '" data-sf="d.apr">';
     h += (w.err ? '<p class="err">' + esc(w.err) + '</p>' : '') + '<button class="gb gh sm" style="margin-top:16px" data-sa="badd">Add this bill</button></div>';
-    return h + gsNav('s4', w.bills.length || String(d.n).trim() ? 'Next' : 'Skip for now', 's2') + '</div>';
+    return h + gsNav('s4', 'Next', 's2', !gsReady(w, 's3')) + '</div>';
   }
   if (st === 's4'){
     return h + gsDots(4, 4) + gsPeekHTML(w) + '<h1>What about everything else?</h1><p class="lead">Food, gas, fun. About how much do you spend on those in a month? This keeps your plan honest.</p>' +
       '<input class="gin" inputmode="decimal" autocomplete="off" placeholder="$0" aria-label="Everyday spending in a month" value="' + esc(w.every) + '" data-sf="every">' +
-      '<p class="xs" style="margin-top:12px">Not sure? Leave it empty. The app learns it as you log what you spend.</p>' +
-      '<div class="sp"></div><button class="gb" data-sa="finish">Show me my money</button><button class="gb gh" data-sa="go" data-sk="s3">Back</button></div>';
+      '<p class="xs" style="margin-top:12px">Not sure? A guess is fine. Getby learns it as you log what you spend.</p>' +
+      '<div class="sp"></div><button class="gb" id="gnext"' + (gsReady(w, 's4') ? '' : ' disabled') + ' data-sa="finish">Show me my money</button><button class="gb gh" data-sa="go" data-sk="s3">Back</button></div>';
   }
   w.step = 'hi';
   return gsHTML();
 }
+/* ---------- Home Screen first: one page before any numbers, plus a Home card for people who set up in the browser ---------- */
+/* iOS 26: a Home Screen icon opens its own web app with its own saved numbers, apart from the Safari tab. Older icons share Safari's. */
+var HSDEV = [['ios26', 'iOS 26+'], ['ios', 'Older iPhone'], ['and', 'Android'], ['pc', 'Computer']];
+var HSICON = {
+  dots: '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".9" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor"/><circle cx="16" cy="12" r=".9" fill="currentColor"/>',
+  share: '<path d="M8.5 9.5H7a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-8.5a1 1 0 0 0-1-1h-1.5M12 3.5v11M8.5 7 12 3.5 15.5 7"/>',
+  plus: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/>',
+  tog: '<rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="16.5" cy="12" r="3.2" fill="currentColor"/>',
+  vdots: '<circle cx="12" cy="6" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="18" r="1.3" fill="currentColor"/>',
+  dl: '<path d="M12 4v10M8 10.5l4 4 4-4M5 19.5h14"/>',
+  star: '<path d="M7 4h10v16l-5-3.6L7 20z"/>',
+  same: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 20h6M12 17v3"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  paste: '<path d="M9 4h6v3H9zM9 5.5H7a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-2"/>'
+};
+var HSSTEPS = {
+  ios26: [['dots', 'Tap the three dots in Safari, then Share.'], ['plus', 'Tap Add to Home Screen.'], ['tog', 'Keep Open as Web App on. Tap Add.'], ['app', 'Open Getby from the new icon.']],
+  ios: [['share', 'Tap Share in Safari.'], ['plus', 'Tap Add to Home Screen, then Add.'], ['app', 'Open Getby from the new icon.']],
+  and: [['vdots', 'Tap the three dots in Chrome.'], ['plus', 'Tap Add to Home screen.'], ['app', 'Open Getby from the new icon.']],
+  pc: [['star', 'Bookmark this page.'], ['same', 'Always open Getby in this browser.']]
+};
+var HSLEAD = {
+  ios26: 'On iOS 26, Getby becomes its own app.',
+  ios: 'Use Getby in Safari. The icon opens it, even after you close the tab.',
+  and: 'Use Getby in Chrome. The icon opens it, even after you close the tab.',
+  pc: 'Bookmark it and always open it here.'
+};
+var HSNOTE = { ios26: 'Set up in the new app. It keeps its own numbers, apart from this tab.' };
+function hsApp(){
+  try { return !!((window.navigator && window.navigator.standalone) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)); } catch (e) { return false; }
+}
+/* Safari 26 says Version/26 even where the iOS number in the user agent is frozen at 18. */
+function hsGuess(){
+  var ua = '', tp = 0;
+  try { ua = String(window.navigator && window.navigator.userAgent || ''); tp = +(window.navigator && window.navigator.maxTouchPoints) || 0; } catch (e) {}
+  var apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && tp > 1);
+  if (apple){
+    var v = /Version\/(\d+)/.exec(ua), os = /OS (\d+)_/.exec(ua);
+    if ((v && +v[1] >= 26) || (os && +os[1] >= 19)) return 'ios26';
+    if (os && +os[1] === 18 && !v) return 'ios26';
+    return 'ios';
+  }
+  return /Android/.test(ua) ? 'and' : 'pc';
+}
+function hsIcon(k){
+  if (k === 'app') return '<span class="hsi app" aria-hidden="true"><i></i></span>';
+  return '<span class="hsi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + HSICON[k] + '</svg></span>';
+}
+function hsStepsHTML(steps){
+  var h = '<ol class="hss">';
+  for (var i = 0; i < steps.length; i++) h += '<li>' + hsIcon(steps[i][0]) + '<span>' + steps[i][1] + '</span></li>';
+  return h + '</ol>';
+}
+function hsChipsHTML(dev, attr){
+  var h = '<div class="hsdev" role="radiogroup" aria-label="Your device">';
+  for (var i = 0; i < HSDEV.length; i++){ var on = dev === HSDEV[i][0]; h += '<button class="' + (on ? 'on' : '') + '" role="radio" aria-checked="' + on + '" ' + attr + '="hsdev" ' + (attr === 'data-sa' ? 'data-sk' : 'data-key') + '="' + HSDEV[i][0] + '">' + HSDEV[i][1] + '</button>'; }
+  return h + '</div>';
+}
+var HSSAFE = 'They stay on this device only. Now and then, copy your backup code: More, then Backup. One tap.';
+function hsPageHTML(w){
+  var dev = w.dev || hsGuess(), pc = dev === 'pc';
+  if (w.hsNow && !pc){
+    return '<div class="sp"></div>' + gsOrb(96, true) + '<h1 class="ctr" style="margin-top:34px">Now open Getby from your Home Screen</h1>' +
+      '<p class="lead ctr">' + (dev === 'ios26' ? 'Set up there. You can close this tab.' : 'Pick up where you left off.') + '</p>' +
+      '<div class="sp"></div><button class="gb gh" data-sa="hsnow" data-sk="0">Show the steps again</button><button class="lk" data-sa="go" data-sk="q0">Keep going here instead</button>';
+  }
+  var h = '<p class="xs" style="margin-top:22px">Before your numbers</p><h1 style="margin-top:6px">' + (pc ? 'Keep Getby in this browser' : 'First, put Getby on your Home Screen') + '</h1>' +
+    '<p class="lead">' + HSLEAD[dev] + '</p>' + hsChipsHTML(dev, 'data-sa') +
+    (dev === 'ios26' || dev === 'ios' ? '<p class="xs hsnot">Not sure? Settings, General, About shows your iOS version.</p>' : '') +
+    hsStepsHTML(HSSTEPS[dev]) + (HSNOTE[dev] ? '<p class="xs" style="margin-top:12px">' + HSNOTE[dev] + '</p>' : '') +
+    '<div class="hssafe"><b>Keep your numbers safe</b><p>' + HSSAFE + '</p></div>';
+  if (pc) return h + gsNav('q0', 'Got it', 'hi');
+  return h + '<div class="sp"></div><button class="gb" data-sa="hsnow" data-sk="1">I\'ll do it now</button><button class="gb gh" data-sa="go" data-sk="q0">Not now, keep going here</button>';
+}
+/* Set up in the browser on a phone? A quiet card on Home offers the Home Screen, after the tour. On iOS 26 it shows how to move the numbers over. */
+function hsCardHTML(){
+  if (!S || !S.setupDone || S.lifeActive || S.hsOff || !S.tourOff || hsApp()) return '';
+  var guess = hsGuess(), dev = ui.hsDev || guess;
+  if (guess === 'pc' && !ui.hsDev) return '';
+  var move = dev === 'ios26';
+  var h = '<div class="pn card goalc hsc"><div class="goh"><span>Tip</span><button class="golk" data-act="hsoff">Not now</button></div><h3>' + (move ? 'Move Getby to your Home Screen' : 'Put Getby on your Home Screen') + '</h3>' +
+    '<p>' + (move ? 'It opens like a real app. The Home Screen app keeps its own numbers, so bring yours over with your backup code.' : 'One tap to open, full screen. Your numbers come with it.') + '</p>';
+  if (!ui.hsOpen) return h + '<button class="btn ghost" data-act="hsopen">Show me how</button></div>';
+  h += hsChipsHTML(dev, 'data-act');
+  if (move){
+    var st = HSSTEPS.ios26;
+    h += '<ol class="hss">' + '<li>' + hsIcon('copy') + '<span>Copy your backup code first.</span></li></ol>' +
+      '<button class="btn pri" data-act="copycode">Copy my backup code</button>' + msgHTML('copycode') + codeBoxHTML() +
+      hsStepsHTML(st.slice(0, 3).concat([['app', 'Open Getby from the new icon.'], ['paste', 'Tap I have a backup code, paste it and tap Restore. Your numbers are there.']]));
+  } else h += hsStepsHTML(HSSTEPS[dev]);
+  return h + '<button class="btn ghost" data-act="hsopen">Hide the steps</button></div>';
+}
+
 /* The payoff up front: safe to spend, worked out live from the answers so far. */
 function gsPeek(w){
   var keep = S, sy = START_YEAR, sm = START_MONTH, M = null;
@@ -325,12 +429,15 @@ function pubClick(e){
   if (!el || el === document.body || el.disabled) return;
   var a = el.getAttribute('data-sa'), k = el.getAttribute('data-sk') || '', w = ui.w, p = k.split(':'), top = false;
   if (a === 'go'){
+    if (/^s[1-4]$/.test(w.step) && GSTEPS.indexOf(k) > GSTEPS.indexOf(w.step) && !gsReady(w, w.step)){ render(); return; }
     if (w.step === 's3' && k === 's4' && !gsAddBill()){ render(); return; }
     if (GSTEPS.indexOf(k) >= 0){ w.step = k; w.err = ''; top = true; }
     if (k === 'res' && !w.kept) w.level = gsPlace(w.ans);
     if (k === 's2' && w.ans[1] >= 0 && !w.pay.amt && !w.pay.usual) w.pay.how = ['w', '2w', 'm', 'x'][w.ans[1]];
   }
   else if (a === 'ans'){ w.ans[clampInt(p[0], 0, 2, 0)] = clampInt(p[1], 0, 3, 0); }
+  else if (a === 'hsdev'){ w.dev = gsPick(HSDEV, k, ''); }
+  else if (a === 'hsnow'){ w.hsNow = k === '1'; top = true; }
   else if (a === 'level'){ w.level = clampInt(k, 0, 2, 0); }
   else if (a === 'goal'){ w.goal.t = gsPick(GOALS, k, 'pay'); }
   else if (a === 'gamt'){ w.goal.a = clampInt(k, 1, 1000000, 100); }
@@ -345,7 +452,7 @@ function pubClick(e){
     try { var got = decodeCode(w.code); if (!got.setupDone) throw new Error('That code has no plan in it yet.'); S = got; ui.w = null; ui.tab = 'home'; try { localStorage.removeItem(SETUP_KEY); } catch (e2) {} save(); render(); window.scrollTo(0, 0); return; }
     catch (err) { w.err = err.message; }
   }
-  else if (a === 'finish'){ gsFinish(); render(); window.scrollTo(0, 0); return; }
+  else if (a === 'finish'){ if (!gsReady(w, 's4')){ render(); return; } gsFinish(); render(); window.scrollTo(0, 0); return; }
   gsSave();
   render();
   if (top) window.scrollTo(0, 0);
@@ -360,6 +467,8 @@ function pubInput(e){
   else if (p[0] === 'd' && Object.prototype.hasOwnProperty.call(w.d, p[1]) && p[1] !== 'debt') w.d[p[1]] = v;
   if (f !== 'code') gsSave();
   var pk = document.getElementById('gpeek');
+  var nx = document.getElementById('gnext');
+  if (nx && f !== 'code' && /^s[1-4]$/.test(w.step)) nx.disabled = !gsReady(w, w.step);
   if (pk && f !== 'code'){ var x = gsPeekInner(w); pk.innerHTML = x; pk.className = 'gpeek' + (x ? '' : ' off'); }
 }
 
@@ -468,7 +577,7 @@ function levelHTML(){
   return h + '</div></div>';
 }
 /* The old tip card is replaced by the tour. */
-function tipHTML(){ return goalHTML(); }
+function tipHTML(){ return hsCardHTML() + goalHTML(); }
 function goalDebtLeft(){ var l = 0; for (var i = 0; i < S.debts.length; i++) l += Math.max(0, num(S.debts[i].bal)); return cents(l); }
 function goalHTML(){
   if (!S || !S.setupDone || S.lifeActive) return '';
@@ -520,7 +629,7 @@ var TOUR = [
   ['split', 'Split a bill', 'One bill with several dates, like subscriptions? Open it here and pick Split into parts. Each part gets its own day.', '.rc', ''],
   ['life', 'Every month', 'Your normal month. Every month ahead fills in from it. Change it here and the months ahead change too.', '', ''],
   ['plan', 'Plan ahead', 'See how each month ends, as far out as your level plans.', '', ''],
-  ['menu', 'More', 'What if, how last month went, your backup, and help if something looks wrong.', '#drw', '']
+  ['menu', 'More', 'What if, how last month went, and help if something looks wrong. Your backup is here too. Your numbers live only on this phone, so copy your backup code now and then. One tap does it.', '#drw', '']
 ];
 function tourGo(i){
   var st = TOUR[i][0];
@@ -583,6 +692,9 @@ function pubAct(act, key){
     if (lv !== S.level){ record('Changed level to ' + LEVELS[lv][0]); S.level = lv; ensureHorizon(); save(); settle(); }
     render(); return true;
   }
+  if (act === 'hsopen'){ ui.hsOpen = !ui.hsOpen; render(); return true; }
+  if (act === 'hsdev'){ ui.hsDev = gsPick(HSDEV, key, ''); ui.hsOpen = true; render(); return true; }
+  if (act === 'hsoff'){ S.hsOff = true; ui.hsOpen = false; save(); render(); return true; }
   if (act === 'tipoff'){ S.tipOff = true; save(); render(); return true; }
   return false;
 }

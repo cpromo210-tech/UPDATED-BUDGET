@@ -13,7 +13,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
 PREVIEW = '--accounts-preview' in sys.argv[3:]  # sign-in previews; never shipped
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B15'
+VERSION = 'Getby B16'
 
 
 def rep(old, new, count=1):
@@ -92,6 +92,7 @@ rep("function normalize(src){\n  var o = {}, k;\n",
 rep("  o.__v = DATA_VERSION;\n  return o;\n",
     "  o.sy = START_YEAR; o.sm = START_MONTH; o.setupDone = !!src.setupDone; o.level = clampInt(src.level, 0, 2, 0); o.tipOff = !!src.tipOff; o.goal = gsGoalClean(src.goal);\n"
     "  o.tourOff = src.tour1 ? !!src.tourOff : true; o.tour1 = 1;\n"
+    "  o.hsOff = !!src.hsOff;\n"
     "  o.once = [];\n"
     "  if (Array.isArray(src.once)) for (var oi = 0; oi < src.once.length && oi < 200; oi++){ var ox = src.once[oi]; if (ox && typeof ox === 'object' && dnOfIso(ox.on) != null) o.once.push({ n: String(ox.n == null ? '' : ox.n).slice(0, 40), a: Math.abs(num(ox.a)), on: String(ox.on) }); }\n"
     "  o.autoM = Array.isArray(src.autoM) ? src.autoM.map(Boolean) : [];\n"

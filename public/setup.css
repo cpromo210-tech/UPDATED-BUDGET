@@ -110,3 +110,23 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 .goalc .goamt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .goalc .goamt button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--hair);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-size:15px}
 .goalc .goamt button.on{background:#fff;color:#000;border-color:#fff;font-weight:600}
+
+/* Home Screen first: device chips, a step list with a drawing of each button, and the safety note. */
+.hsdev{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.hsdev button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:14px}
+.hsdev button.on{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.hsnot{margin:10px 0 0}
+.hss{list-style:none;margin:16px 0 0;padding:0}
+.hss li{display:flex;gap:14px;align-items:center;padding:10px 0;font-size:16px;line-height:1.4;color:#fff}
+.hss li+li{border-top:1px solid rgba(255,255,255,.08)}
+.hsi{flex:none;width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff}
+.hsi.app{background:#000;border-color:rgba(255,255,255,.22)}
+.hsi.app i{width:24px;height:24px;border-radius:50%;background:conic-gradient(from 210deg at 46% 42%,#fff,#cfd6ff,#f3d6ff,#ffe6cf,#fff);filter:blur(1.5px)}
+.hssafe{margin-top:20px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.hssafe b{display:block;font-size:15px;font-weight:600;color:#fff}
+.hssafe p{margin:6px 0 0;font-size:14px;line-height:1.5;color:#a1a1a6}
+.hsc .hss{margin-top:12px}
+.hsc .hss li{font-size:15px;color:var(--text)}
+.hsc .hsdev{margin-top:12px}
+.hsc .hsdev button{color:var(--text)}
+.hsc .hsdev button.on{color:#000}

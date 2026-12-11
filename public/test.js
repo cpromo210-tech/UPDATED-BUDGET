@@ -142,7 +142,7 @@ A.ui.armed='reset';A.click('go','reset');
 ok(A.getS().setupDone===false,'Start over goes back to the questions');
 
 // ---- Get ahead path: weekly pay ----
-A=fresh();A.ui.w=A.gsBlank();Object.assign(A.ui.w,{level:1,bal:'1200',pay:{how:'w',amt:'500',next:'2026-12-11',usual:'',more:''},every:'',bills:[{n:'Rent',a:'900',d:'2026-12-28',rep:'m',debt:false,left:'',apr:''},{n:'Card',a:'60',d:'2026-12-15',rep:'m',debt:true,left:'1800',apr:'27'}]});
+A=fresh();A.ui.w=A.gsBlank();Object.assign(A.ui.w,{level:1,bal:'1200',pay:{how:'w',amt:'500',next:'2026-12-11',usual:'',more:''},every:'0',bills:[{n:'Rent',a:'900',d:'2026-12-28',rep:'m',debt:false,left:'',apr:''},{n:'Card',a:'60',d:'2026-12-15',rep:'m',debt:true,left:'1800',apr:'27'}]});
 A.sclick('finish');S=A.getS();
 ok(S.months.length===25&&A.meta(24).label==='December 2028'&&S.months[0].income.length===3,'Get ahead: 25 months to December 2028, 3 weekly paydays left in December');
 ok(S.months[1].income.length===5&&S.months[2].income.length===4,'weekly pay: January has 5 Fridays, February 4');
@@ -158,10 +158,10 @@ ok(A.live()===5300&&S.months[0].income[0].a===1100,'I got $300: balance up, the 
 ok(A.tabsAvailable()[4].label==='Wealth'&&S.months.length===25,'Build starts with 2 years and can add more');
 
 // ---- twice a month and once a month ----
-A=fresh();A.ui.w=A.gsBlank();Object.assign(A.ui.w,{level:0,bal:'50',pay:{how:'2m',amt:'800',next:'2026-12-15',usual:'',more:''},bills:[]});A.sclick('finish');S=A.getS();
+A=fresh();A.ui.w=A.gsBlank();Object.assign(A.ui.w,{level:0,bal:'50',pay:{how:'2m',amt:'800',next:'2026-12-15',usual:'',more:''},every:'0',bills:[]});A.sclick('finish');S=A.getS();
 ok(S.months[0].income.length===2&&S.months[1].income.length===2&&S.due['+paycheck (15th)'].d===15&&S.due['+paycheck (30th)'].d===30,'twice a month: the 15th and the 30th');
 M=A.dueModel();ok(M.nextPay&&A.isoOf(M.nextPay.dn)==='2026-12-15','next payday Dec 15');
-A=fresh();A.ui.w=A.gsBlank();Object.assign(A.ui.w,{level:0,bal:'5',pay:{how:'m',amt:'2000',next:'2027-01-01',usual:'',more:''},bills:[]});A.sclick('finish');S=A.getS();
+A=fresh();A.ui.w=A.gsBlank();Object.assign(A.ui.w,{level:0,bal:'5',pay:{how:'m',amt:'2000',next:'2027-01-01',usual:'',more:''},every:'0',bills:[]});A.sclick('finish');S=A.getS();
 ok(S.months[0].income.length===0&&S.months[1].income.length===1&&A.live()===5,'paid monthly on the 1st: nothing more this month, even with $5');
 for(const t of ['home','month','plan','due','grow','more']){A.ui.tab=t;ok(!/undefined|NaN/.test(A.buildHTML()),'$5 start, tab '+t+' builds clean');}
 
@@ -172,7 +172,7 @@ ok(A.ui.w.kept&&A.ui.w.step==='res'&&A.ui.w.bal==='412.5'&&A.ui.w.bills.length==
 ok(/We kept your numbers/.test(A.gsHTML())&&!!A.store.afloat_test_v1,'they are told, and the old data is not deleted');
 
 // ---- welcome tour ----
-A=fresh();A.ui.w=A.gsBlank();Object.assign(A.ui.w,{level:1,bal:'800',pay:{how:'2w',amt:'900',next:'2026-12-11',usual:'',more:''},every:'',bills:[{n:'Rent',a:'700',d:'2026-12-28',rep:'m',debt:false,left:'',apr:''}]});
+A=fresh();A.ui.w=A.gsBlank();Object.assign(A.ui.w,{level:1,bal:'800',pay:{how:'2w',amt:'900',next:'2026-12-11',usual:'',more:''},every:'0',bills:[{n:'Rent',a:'700',d:'2026-12-28',rep:'m',debt:false,left:'',apr:''}]});
 A.sclick('finish');S=A.getS();
 let th=A.tourHTML();
 ok(S.tourOff===false&&S.tipOff===true&&/1 of 10/.test(th)&&/<h3>Your money<\/h3>/.test(th)&&/>Skip</.test(th)&&/>Next</.test(th),'after the questions the tour opens on Home with Skip and Next');
@@ -231,7 +231,7 @@ ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave
   let h=B.gsHTML(); ok(B.ui.w.step==='goal'&&/What do you want most this month\?/.test(h)&&/class="lv on" data-sa="goal" data-sk="save"/.test(h),'goal screen comes after the level, and a saver who wants to save starts on Save');
   B.sclick('goal','save'); B.sclick('gamt','250'); ok(/data-sk="250"/.test(B.gsHTML())&&B.ui.w.goal.a===250,'pick $250');
   B.sclick('go','s1'); ok(B.ui.w.step==='s1'&&/data-sk="goal">Back/.test(B.gsHTML()),'Set my goal goes to the money questions, Back returns to the goal');
-  B.sclick('go','s2'); ok(/class="gpeek off"/.test(B.gsHTML()),'no payoff number before any money is typed');
+  B.ui.w.step='s2'; ok(/class="gpeek off"/.test(B.gsHTML()),'no payoff number before any money is typed');
   B.sclick('go','s1'); B.stype('bal','1000'); B.sclick('go','s2'); B.stype('pay.amt','800'); B.stype('pay.next','2026-12-18');
   h=B.gsHTML(); ok(/Safe to spend until Dec 18<\/span><b class="">\$1,000/.test(h),'the payoff shows as soon as pay is in: safe to spend until Dec 18 $1,000');
   B.sclick('go','s3'); B.sclick('sug','Rent'); B.stype('d.a','700'); B.stype('d.d','2026-12-15');
@@ -252,7 +252,37 @@ ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave
 }
 { const B=fresh(); B.ui.w=B.gsLoad(); B.sclick('go','q0'); B.sclick('ans','0:0'); B.sclick('go','q1'); B.sclick('ans','1:1'); B.sclick('go','q2'); B.sclick('ans','2:0'); B.sclick('go','res'); B.sclick('go','goal');
   ok(B.ui.w.goal.t==='pay','someone short before payday starts on Make it to every payday');
-  B.sclick('nogoal'); ok(B.ui.w.step==='s1'&&B.ui.w.goal.t==='none','Skip for now moves on with no goal');
-  B.sclick('finish'); ok(B.getS().setupDone&&B.getS().goal===null,'skipping means no goal card');
+  ok(!/Skip for now/.test(B.gsHTML()),'the goal screen has no Skip: everyone picks a goal');
+}
+
+// ---- B16: Home Screen first, and no skipping setup questions ----
+{ const B=fresh(); B.ui.w=B.gsLoad();
+  ok(/data-sk="home"/.test(B.gsHTML()),'in a browser tab, Tap to start goes to the Home Screen page first');
+  B.sclick('go','home'); let h=B.gsHTML();
+  ok(/First, put Getby on your Home Screen|Keep Getby in this browser/.test(h)&&/Keep your numbers safe/.test(h)&&/backup code/.test(h),'the Home Screen page shows steps and the backup habit');
+  B.sclick('hsdev','ios26'); h=B.gsHTML();
+  ok(/Getby becomes its own app/.test(h)&&/Open as Web App/.test(h)&&/apart from this tab/.test(h)&&/I.ll do it now/.test(h)&&/Not now, keep going here/.test(h),'iOS 26: its own app, Open as Web App on, start in the new app');
+  B.sclick('hsdev','ios'); h=B.gsHTML(); ok(/Use Getby in Safari/.test(h)&&/even after you close the tab/.test(h)&&/Tap Share in Safari/.test(h),'older iPhone: keep it in Safari with a Home Screen icon');
+  B.sclick('hsdev','and'); h=B.gsHTML(); ok(/Use Getby in Chrome/.test(h)&&/Add to Home screen/.test(h),'Android: Chrome steps');
+  B.sclick('hsdev','pc'); h=B.gsHTML(); ok(/Keep Getby in this browser/.test(h)&&/Bookmark this page/.test(h)&&/data-sk="q0">Got it/.test(h),'computer: bookmark it, Got it moves on');
+  ok(JSON.parse(B.store['getby_setup_v1']).dev==='pc','the device choice is kept if they stop');
+  B.sclick('hsdev','ios26'); B.sclick('hsnow','1'); h=B.gsHTML(); ok(/Now open Getby from your Home Screen/.test(h)&&/data-sk="q0">Keep going here instead/.test(h),'I will do it now: open the new icon, or keep going here');
+  B.sclick('hsnow','0'); B.sclick('go','q0'); ok(B.ui.w.step==='q0','Not now moves on to the questions');
+  ok(/class="gb" id="gnext" disabled/.test(B.gsHTML()),'questions cannot be skipped: Next is off until answered');
+  B.ui.w.step='s1'; ok(/id="gnext" disabled/.test(B.gsHTML()),'money now: Next is off while empty');
+  B.sclick('go','s2'); ok(B.ui.w.step==='s1','and tapping it anyway does not move on');
+  B.stype('bal','0'); ok(!/id="gnext" disabled/.test(B.gsHTML()),'a typed 0 counts as an answer');
+  B.sclick('go','s2'); ok(B.ui.w.step==='s2','then Next works');
+  B.sclick('go','s3'); ok(B.ui.w.step==='s2','pay: no amount, no moving on');
+  B.stype('pay.amt','900'); B.sclick('go','s3'); ok(B.ui.w.step==='s3','pay typed: moves on');
+  ok(!/Skip for now/.test(B.gsHTML()),'bills: no Skip for now');
+  B.sclick('go','s4'); ok(B.ui.w.step==='s3','bills: at least one is needed');
+  B.sclick('sug','Rent'); B.stype('d.a','700'); B.sclick('go','s4'); ok(B.ui.w.step==='s4'&&B.ui.w.bills.length===1,'a typed bill is added and moves on');
+  B.sclick('finish'); ok(!B.getS().setupDone,'everyday spending must be answered before finishing');
+  B.stype('every','300'); B.sclick('finish'); ok(B.getS().setupDone,'all answered: setup finishes');
+  B.getS().tourOff=true; B.ui.tab='home'; h=B.buildHTML(); ok(/class="golk" data-act="hsoff"|^((?!hsc).)*$/s.test(h)&&!/NaN|undefined/.test(h),'Home builds clean with or without the Home Screen card');
+  B.ui.hsDev='ios26'; h=B.buildHTML(); ok(/Move Getby to your Home Screen/.test(h)&&/Show me how/.test(h),'set up in Safari on iOS 26: Home offers to move the numbers over');
+  B.click('hsopen',''); h=B.buildHTML(); ok(/data-act="copycode">Copy my backup code/.test(h)&&/I have a backup code, paste it/.test(h),'Show me how: copy the code, add the icon, paste it there');
+  B.click('hsoff',''); ok(!/hsc/.test(B.buildHTML())&&JSON.parse(B.store.getby_data_v1).hsOff===true,'Not now hides the card for good');
 }
 console.log(fails?('\n'+fails+' FAILED'):'\nALL PASS'); process.exit(fails?1:0);
