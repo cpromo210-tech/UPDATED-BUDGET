@@ -261,7 +261,7 @@ ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave
   B.sclick('go','home'); let h=B.gsHTML();
   ok(/First, put Getby on your Home Screen|Keep Getby in this browser/.test(h)&&/Keep your numbers safe/.test(h)&&/backup code/.test(h),'the Home Screen page shows steps and the backup habit');
   B.sclick('hsdev','ios26'); h=B.gsHTML();
-  ok(/Getby becomes its own app/.test(h)&&/Open as Web App/.test(h)&&/apart from this tab/.test(h)&&/I.ll do it now/.test(h)&&/Not now, keep going here/.test(h),'iOS 26: its own app, Open as Web App on, start in the new app');
+  ok(/Getby becomes its own app/.test(h)&&/three lines or three dots/.test(h)&&/Open as Web App/.test(h)&&/apart from this tab/.test(h)&&/I.ll do it now/.test(h)&&/Not now, keep going here/.test(h),'iOS 26: its own app, Open as Web App on, start in the new app');
   B.sclick('hsdev','ios'); h=B.gsHTML(); ok(/Use Getby in Safari/.test(h)&&/even after you close the tab/.test(h)&&/Tap Share in Safari/.test(h),'older iPhone: keep it in Safari with a Home Screen icon');
   B.sclick('hsdev','and'); h=B.gsHTML(); ok(/Use Getby in Chrome/.test(h)&&/Add to Home screen/.test(h),'Android: Chrome steps');
   B.sclick('hsdev','pc'); h=B.gsHTML(); ok(/Keep Getby in this browser/.test(h)&&/Bookmark this page/.test(h)&&/data-sk="q0">Got it/.test(h),'computer: bookmark it, Got it moves on');

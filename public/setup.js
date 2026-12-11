@@ -219,6 +219,7 @@ function gsHTML(){
 /* iOS 26: a Home Screen icon opens its own web app with its own saved numbers, apart from the Safari tab. Older icons share Safari's. */
 var HSDEV = [['ios26', 'iOS 26+'], ['ios', 'Older iPhone'], ['and', 'Android'], ['pc', 'Computer']];
 var HSICON = {
+  menu: '<path d="M5 7.5h14M5 12h14M5 16.5h14"/>',
   dots: '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".9" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor"/><circle cx="16" cy="12" r=".9" fill="currentColor"/>',
   share: '<path d="M8.5 9.5H7a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-8.5a1 1 0 0 0-1-1h-1.5M12 3.5v11M8.5 7 12 3.5 15.5 7"/>',
   plus: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/>',
@@ -231,7 +232,7 @@ var HSICON = {
   paste: '<path d="M9 4h6v3H9zM9 5.5H7a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-2"/>'
 };
 var HSSTEPS = {
-  ios26: [['dots', 'Tap the three dots in Safari, then Share.'], ['plus', 'Tap Add to Home Screen.'], ['tog', 'Keep Open as Web App on. Tap Add.'], ['app', 'Open Getby from the new icon.']],
+  ios26: [['menu', 'Tap the menu button in Safari (three lines or three dots), then Share.'], ['plus', 'Tap Add to Home Screen.'], ['tog', 'Keep Open as Web App on. Tap Add.'], ['app', 'Open Getby from the new icon.']],
   ios: [['share', 'Tap Share in Safari.'], ['plus', 'Tap Add to Home Screen, then Add.'], ['app', 'Open Getby from the new icon.']],
   and: [['vdots', 'Tap the three dots in Chrome.'], ['plus', 'Tap Add to Home screen.'], ['app', 'Open Getby from the new icon.']],
   pc: [['star', 'Bookmark this page.'], ['same', 'Always open Getby in this browser.']]
