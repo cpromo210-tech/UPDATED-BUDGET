@@ -17,7 +17,7 @@ Read CLAUDE.md first. Then this. Then `docs/ROADMAP.md` for the plans (sign-in, 
 - The 10-minute timer is not reliable: GitHub delays and skips scheduled runs (December 2026: one scheduled run in two days, so V45 sat unpublished). After every push to `main`, start the rebuild by hand (step 4 below) and check Getby's version on the live page.
 - Never hand-edit BUDGET-APP's index.html. Change this repo and let the workflow build it.
 
-## Getby B21: problem reports (built on branch `getby-b21`, NOT live until the owner says ship)
+## Getby B21: problem reports (shipped 11 December 2026; rollback `keep-B20`)
 - `public/report.js` and `public/report.css`: "Report a problem" replaces the backup-code help page in Getby (the tracker keeps its own). What it is about, what happened, optional email, optional "Include my numbers". Reports wait on the device when there is no signal (`getby_reports_v1`). Errors are kept on the device (`getby_errors_v1`) and go only inside a report. "Need help?" also shows during setup and when a sign-in fails.
 - A screen that throws now shows "That screen did not load. Your numbers are safe." instead of a blank page.
 - The owner reads and answers in Getby: More, then Reports. The server decides who may (`admins` table in D1). The reply shows on the sender's Home as "You got an answer".
