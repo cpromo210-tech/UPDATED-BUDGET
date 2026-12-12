@@ -321,6 +321,14 @@ ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave
 }
 // ---- B18.1: the Home Screen icon always opens getbymoney.com itself ----
 ok(/<link rel="manifest" href="\/manifest\.webmanifest">/.test(html),'page points to the app manifest');
+// ---- B20: a saved plan with a goal must load on the next open (this was the "it keeps restarting me" bug) ----
+for(const g of ['pay','save','debt']){ const B=fresh(); B.ui.w=B.gsLoad(); Object.assign(B.ui.w,{step:'s4',goal:{t:g,a:100},bal:'321',pay:{how:'2w',amt:'900',next:'2026-12-19',usual:'',more:''},every:'100',bills:[]}); B.gsFinish();
+  const raw=B.store['getby_data_v1'], C=fresh({getby_data_v1:raw}); ok(C.getS().setupDone&&C.live()===321&&C.getS().goal.t===g,'closed and reopened with the goal "'+g+'": the numbers load'); }
+{ const B=fresh(); B.ui.w=B.gsLoad(); Object.assign(B.ui.w,{step:'s4',goal:{t:'pay',a:100},bal:'321',pay:{how:'2w',amt:'900',next:'2026-12-19',usual:'',more:''},every:'100',bills:[]}); B.gsFinish(); B.getS().tourOff=true; B.ui.tab='home';
+  ok(!/did not save/.test(B.buildHTML()),'no save warning when saving works'); const keep=global.localStorage.setItem; global.localStorage.setItem=()=>{throw new Error('full');}; B.save(); ok(/Your last change did not save/.test(B.buildHTML())&&/Copy my backup code/.test(B.buildHTML()),'storage full: Home says so and offers the backup code'); global.localStorage.setItem=keep; B.save(); ok(!/did not save/.test(B.buildHTML()),'and the warning goes away once it saves'); }
+{ const bad='{"setupDone":true,"months":"broken","bal":321}', B=fresh({getby_data_v1:bad}); ok(!B.getS().setupDone&&B.store['getby_rescue_v1']===bad,'a save that cannot be read is set aside, never written over'); }
+{ const B=fresh(); ok(!B.store['getby_rescue_v1'],'nothing is set aside for a new person'); }
+ok(!/var S = load\(\)/.test(html)||!/gsGoalClean\(g\)\{[^}]*GOALS/.test(html),'reading a save never depends on a list that loads later');
 // ---- B19: the Home Screen step holds on every phone, and never traps the icon ----
 for(const [n,ua] of [['iPhone iOS 26','Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) Version/26.0 Safari'],['older iPhone','Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) Version/17.5 Safari'],['Android','Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile']]){
   const B=fresh(); global.window.navigator={userAgent:ua,maxTouchPoints:5}; B.ui.w=B.gsLoad(); B.sclick('go','home'); let h=B.gsHTML();
@@ -353,10 +361,7 @@ const accts=(async()=>{
   for(const ua of ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) Version/26.0 Safari','Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) Version/17.5 Safari','Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile']){
     const n=/Android/.test(ua)?'Android':/26/.test(ua)?'iOS 26':'older iPhone', P=fresh(); global.window.navigator={userAgent:ua,maxTouchPoints:5}; P.ui.w=P.gsLoad(); P.sclick('go','home');
     let g=P.gsHTML(); P.sclick('hsnow','1'); g+=P.gsHTML(); ok(/Add Getby to your Home Screen/.test(g)&&!/Sign in with Google/.test(g)&&!/data-sk="q0"/.test(g),n+' browser: Home Screen only, no Google yet');
-    global.window.navigator.standalone=true; P.ui.w=P.gsLoad(); if(P.ui.w.step==='hi') P.sclick('go','home'); g=P.gsHTML();
-    ok(/Want a free account/.test(g)&&/Sign in with Google/.test(g)&&/data-sk="q0">Not now/.test(g),n+' icon: Google is offered, with Not now');
-    P.sclick('akstart'); P.click('ak','close'); ok(P.ui.w.step==='q0'&&!P.akGet(),n+' icon: Not now goes on to the questions');
-    const F=fresh(); global.window.navigator={userAgent:ua,maxTouchPoints:5,standalone:true}; F.ui.w=F.gsLoad(); ok(/data-sk="home"/.test(F.gsHTML()),n+' icon: a fresh start goes to the offer');
+    const F=fresh(); global.window.navigator={userAgent:ua,maxTouchPoints:5,standalone:true}; F.ui.w=F.gsLoad(); ok(/data-sk="q0"/.test(F.gsHTML())&&/data-sa="akback"/.test(F.gsHTML()),n+' icon: start, or sign in');
     F.sclick('go','code'); ok(/data-sf="code"/.test(F.gsHTML()),n+' icon: a backup code still works');
   }
   { const keep=server; const M=fresh(); M.setS(M.normalize(M.gsBuild(Object.assign(M.gsBlank(),{bal:'222',pay:{how:'2w',amt:'900',next:'2026-12-19',usual:'',more:''},every:'100',bills:[{n:'Rent',a:'400',d:'2026-12-28',rep:'m'}]})))); M.getS().setupDone=true;
@@ -379,12 +384,7 @@ const accts=(async()=>{
   const C=fresh(); ok(!C.getS().setupDone,'second phone starts empty');
   C.akCred({credential:'good'}); await tick(); await tick();
   ok(C.getS().setupDone&&C.live()===444&&C.akUi().step===5,'signing in on a second phone brings the numbers: '+C.live());
-  // 2b. two devices changed at once: the replaced copy is kept and can be switched back
-  const otherPlan=JSON.parse(server.plan); otherPlan.junEnd=999; server.plan=JSON.stringify(otherPlan); server.ver++;
-  const mine=C.getS().junEnd; await C.akPush(false);
-  ok(JSON.parse(server.plan).junEnd===mine&&JSON.parse(JSON.parse(C.store['getby_account_other_v1']).data).junEnd===999,'two devices changed: this one saves, the other copy is kept');
-  C.click('ak','other'); ok(C.getS().junEnd===999&&JSON.parse(JSON.parse(C.store['getby_account_other_v1']).data).junEnd===mine,'switching brings the other copy back and keeps this one');
-  C.click('ak','other'); ok(C.getS().junEnd===mine,'and it can be switched again');
+  // Two devices and conflicts: public/test-sync.js runs those against the real server code.
   // 3. Account page, sign out, delete
   C.ui.tab='more'; C.ui.more=''; h=C.buildHTML(); ok(/data-key="acct"><span><b>Account<\/b><i>Signed in, backs up by itself/.test(h),'the More menu has an Account button');
   C.ui.tab='home'; ok(C.drwItems()[0][0]==='more:acct','Account is first in the side menu'); C.click('drwgo','more:acct'); h=C.buildHTML();

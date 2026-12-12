@@ -131,6 +131,8 @@ rep("  return v;\n}\nfunction refresh(){", "  dtiVals(v);\n  return v;\n}\nfunct
 rep("  disarm();\n  if (act === 'tab'){", "  disarm();\n  if (pubAct(act, key)) return;\n  if (act === 'tab'){")
 rep("  return h + soFarHTML(c, true) + roadHTML();", "  return tipHTML() + h + soFarHTML(c, true) + roadHTML();")
 
+rep("    S = clone(DEFAULTS);\n    ui.msg = { where: 'reset'", "    pubReset();\n    S = clone(DEFAULTS);\n    ui.msg = { where: 'reset'")
+
 # ---- 9. first-run screens take over until the questions are answered ----
 rep("  var app = document.getElementById('app');\n  if (!app) return;\n  app.innerHTML = buildHTML();",
     "  var app = document.getElementById('app');\n  if (!app) return;\n  if (akTake(app)) return;\n  if (pubSetup(app)) return;\n  app.innerHTML = buildHTML();")
@@ -169,7 +171,7 @@ s = s.replace('\nboot();\n', js + '\nboot();\n')
 s = s.replace('</style>\n</head>', open(os.path.join(here, 'accounts.css'), encoding='utf-8').read() + '</style>\n</head>')
 s = s.replace('\nboot();\n', open(os.path.join(here, 'accounts.js'), encoding='utf-8').read() + '\nboot();\n')
 
-rep("  module.exports = {\n", "  module.exports = {\n    pubRestore: pubRestore, akGet: akGet, akSet: akSet, akUi: akUi, akCred: akCred, akPush: akPush, akOpen: akOpen, akPageHTML: akPageHTML, akCardHTML: akCardHTML, gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,\n")
+rep("  module.exports = {\n", "  module.exports = {\n    pubRestore: pubRestore, akGet: akGet, akSet: akSet, akUi: akUi, akCred: akCred, akPush: akPush, akOpen: akOpen, akOthers: akOthers, akPageHTML: akPageHTML, akCardHTML: akCardHTML, gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,\n")
 
 # ---- 12. privacy check: nothing personal, no private storage key ----
 body = re.sub(r'base64,[A-Za-z0-9+/=]+', 'base64,X', s)

@@ -27,9 +27,10 @@ var GOALS = [
   ['debt', 'Pay down my debt', 'Watch what is left go down']
 ];
 var GSAVE = [50, 100, 250, 500];
+/* Runs inside load(), before the lists in this file exist, so the goal names are spelled out here. */
 function gsGoalClean(g){
   if (!g || typeof g !== 'object') return null;
-  var t = gsPick(GOALS, g.t, '');
+  var t = gsPick([['pay'], ['save'], ['debt']], g.t, '');
   if (!t) return null;
   return { t: t, a: t === 'save' ? Math.min(1000000, Math.max(1, Math.round(Math.abs(num(g.a))) || 100)) : 0, b: t === 'debt' ? Math.max(0, cents(Math.abs(num(g.b)))) : 0 };
 }
@@ -72,7 +73,7 @@ function gsClean(o){
   if (Array.isArray(o.bills)) for (k = 0; k < o.bills.length && k < 100; k++){ var x = gsBill(o.bills[k]); if (x) b.bills.push(x); }
   b.d = gsBill(o.d) || gsDraft();
   b.kept = !!o.kept;
-  b.dev = gsPick(HSDEV, o.dev, ''); b.hsNow = !!o.hsNow; b.want = o.want === 'code' ? 'code' : '';
+  b.dev = gsPick(HSDEV, o.dev, ''); b.hsNow = !!o.hsNow; b.want = gsPick([['code'], ['acct']], o.want, '');
   var gg = gsGoalClean(o.goal); if (gg) b.goal = { t: gg.t, a: gg.a || 100 }; else if (o.goal && o.goal.t === 'none') b.goal = { t: 'none', a: 100 };
   return b;
 }
@@ -120,7 +121,18 @@ function idbOpen(cb){
 }
 function idbPut(k, v){ idbOpen(function(db){ if (!db) return; try { db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch (e) {} }); }
 function idbGet(k, cb){ idbOpen(function(db){ if (!db) return cb(null); try { var q = db.transaction('kv', 'readonly').objectStore('kv').get(k); q.onsuccess = function(){ cb(q.result || null); }; q.onerror = function(){ cb(null); }; } catch (e) { cb(null); } }); }
-function pubMirror(){ if (S && S.setupDone) idbPut('data', JSON.stringify(S)); }
+var pubLast = null;
+function pubStored(){ try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } }
+function pubMirror(){ if (saveOk) pubLast = pubStored(); if (S && S.setupDone) idbPut('data', JSON.stringify(S)); }
+/* Another tab saved since this one last did: take its numbers, so an old tab can never save over them. */
+function pubSync(){
+  var cur = pubStored(); if (!cur || cur === pubLast) return false;
+  if (pubLast == null){ pubLast = cur; return false; }
+  try { var g = JSON.parse(cur); if (!g || !Array.isArray(g.months)) return false; S = normalize(g); } catch (e) { return false; }
+  pubLast = cur; ui.w = null; render(); return true;
+}
+/* Start over: the old plan must not come back by itself, but signed-in people can still switch back to it. */
+function pubReset(){ if (S && S.setupDone && typeof akStash === 'function') akStash(JSON.stringify(S)); idbPut('data', ''); idbPut('setup', ''); }
 function pubRestore(){
   if (S && S.setupDone) return;
   idbGet('data', function(raw){
@@ -156,13 +168,11 @@ function gsNav(next, label, back, off){
   return '<div class="sp"></div><button class="gb" id="gnext"' + (off ? ' disabled' : '') + ' data-sa="go" data-sk="' + next + '">' + label + '</button>' +
     (back ? '<button class="gb gh" data-sa="go" data-sk="' + back + '">Back</button>' : '');
 }
-/* The icon app keeps its own storage on iPhones, so a sign-in made in Safari does not reach it. On phones the account is offered here, inside the icon. */
-function gsOffer(){ return hsApp() && typeof akOn === 'function' && akOn() && !akGet(); }
+/* On phones everything waits until Getby is open from its Home Screen icon. The icon keeps its own storage on iPhones, so signing in happens there too. */
+function gsHeld(){ return !gbOld() && !hsApp() && hsGuess() !== 'pc' && !(typeof akGet === 'function' && akGet()); }
 function gsHTML(){
-  /* A backup code pasted into a phone's browser would skip the icon, so it waits behind the same step. The old link is left alone. */
-  if (ui.w.step === 'code' && !gbOld() && !hsApp() && hsGuess() !== 'pc' && !(typeof akGet === 'function' && akGet())){ ui.w.step = 'home'; ui.w.want = 'code'; gsSave(); }
-  /* Opened from the Home Screen icon, or signed in: the safe-keeping step is done, so never hold them on it. */
-  if (ui.w.step === 'home' && ((typeof akGet === 'function' && akGet()) || (hsApp() && (!gsOffer() || ui.w.want === 'code')))){ ui.w.step = ui.w.want === 'code' ? 'code' : 'q0'; ui.w.want = ''; gsSave(); }
+  if (ui.w.step === 'code' && gsHeld()){ ui.w.step = 'home'; ui.w.want = 'code'; gsSave(); }
+  if (ui.w.step === 'home' && (hsApp() || (typeof akGet === 'function' && akGet()))){ ui.w.step = ui.w.want === 'code' ? 'code' : ui.w.want === 'acct' ? 'hi' : 'q0'; ui.w.want = ''; gsSave(); }
   var w = ui.w, st = w.step, h = '<div class="gs">', i;
   if (st === 'hi' && gbOld()){
     return h + '<div class="sp"></div>' + gsOrb(120, true) + '<h1 class="ctr" style="margin-top:40px">Getby has a new home</h1>' +
@@ -171,10 +181,11 @@ function gsHTML(){
       '<button class="lk" data-sa="go" data-sk="code">I have a backup code</button></div>';
   }
   if (st === 'hi'){
-    return h + '<button class="hi" data-sa="go" data-sk="' + (hsApp() && !gsOffer() ? 'q0' : 'home') + '"><span class="sp"></span><span class="wm">Getby</span><span class="t">Get by. Then get ahead.</span>' +
+    return h + '<button class="hi" data-sa="go" data-sk="' + (hsApp() ? 'q0' : 'home') + '"><span class="sp"></span><span class="wm">Getby</span><span class="t">Get by. Then get ahead.</span>' +
       '<span style="display:block;margin-top:52px">' + gsOrb(150, true) + '</span><span class="floor" style="display:block"></span>' +
       '<span class="lead" style="display:block;margin-top:30px">I built this when I had nothing and could not see where my money was going. It showed me. Now it is yours.</span>' +
       '<span class="xs" style="display:block;margin-top:14px">Free. No sign-up. No loans. No bank login. Your numbers stay on this phone.</span><span class="sp"></span><span class="go">Tap to start</span></button>' +
+      (typeof akOn === 'function' && akOn() && !akGet() ? '<button class="lk" data-sa="akback">I have an account. Sign in</button>' : '') +
       '<button class="lk" data-sa="go" data-sk="code">I have a backup code</button></div>';
   }
   if (st === 'home') return h + hsPageHTML(w) + '</div>';
@@ -331,15 +342,9 @@ var HSSAFE = 'They stay on this device only. Now and then, copy your backup code
 function hsPageHTML(w){
   var guess = hsGuess(), dev = w.dev && !(w.dev === 'pc' && guess !== 'pc') ? w.dev : guess, pc = dev === 'pc', acct = pc && typeof akOn === 'function' && akOn();
   var gBtn = acct ? '<button class="acb gg" data-sa="akstart">Sign in with Google</button>' : '';
-  if (gsOffer()){
-    return '<div style="margin-top:34px">' + gsOrb(64) + '</div><h1 class="ctr" style="margin-top:30px">Want a free account?</h1>' +
-      '<p class="lead ctr">Your numbers already save on this device. An account also brings them back if you lose it or delete the icon.</p>' +
-      '<p class="xs ctr">Already have an account? Sign in and your numbers come back.</p><div class="sp"></div>' +
-      '<button class="gb" data-sa="akstart">Sign in with Google</button><button class="gb gh" data-sa="go" data-sk="q0">Not now</button><p class="xs ctr" style="margin-top:12px">Optional. You can do it later in More, then Account.</p>';
-  }
   if (w.hsNow && !pc){
     return '<div class="sp"></div>' + gsOrb(96, true) + '<h1 class="ctr" style="margin-top:34px">Now open Getby from your Home Screen</h1>' +
-      '<p class="lead ctr">' + (w.want === 'code' ? 'Paste your backup code there.' : (dev === 'ios26' ? 'Set up there. You can close this tab.' : 'Pick up where you left off.')) + '</p>' +
+      '<p class="lead ctr">' + (w.want === 'code' ? 'Paste your backup code there.' : w.want === 'acct' ? 'Tap I have an account there and sign in. Your numbers come right back.' : (dev === 'ios26' ? 'Set up there. You can close this tab.' : 'Pick up where you left off.')) + '</p>' +
       '<div class="sp"></div><button class="gb gh" data-sa="hsnow" data-sk="0">Show the steps again</button>' +
       (acct ? '<p class="xs ctr" style="margin-top:14px">Rather use an account?</p>' + gBtn : '');
   }
@@ -481,6 +486,8 @@ function gsFinish(){
   ui.w = null; ui.tab = 'home'; ui.year = null; ui.more = ''; ui.msg = null;
   S.tipOff = true; S.tourOff = false; ui.tour = 0; S.startAt = isoOf(t);
   save();
+  /* Numbers are in: now offer the account, once. */
+  if (typeof akOn === 'function' && akOn() && !akGet()){ var af = akUi(); af.from = 'after'; af.err = ''; af.step = 1; }
 }
 function pubSetup(app){
   var de = document.documentElement;
@@ -508,6 +515,10 @@ function pubClick(e){
   else if (a === 'ans'){ w.ans[clampInt(p[0], 0, 2, 0)] = clampInt(p[1], 0, 3, 0); }
   else if (a === 'hsdev'){ w.dev = gsPick(HSDEV, k, ''); }
   else if (a === 'hsnow'){ w.hsNow = k === '1'; top = true; }
+  else if (a === 'akback' && typeof akUi === 'function'){
+    if (gsHeld()){ w.step = 'home'; w.want = 'acct'; w.hsNow = false; top = true; }
+    else { var ab = akUi(); ab.from = 'back'; ab.msg = ''; ab.err = ''; ab.step = 1; render(); window.scrollTo(0, 0); return; }
+  }
   else if (a === 'akstart' && typeof akUi === 'function'){ var au = akUi(); au.from = 'setup'; au.msg = ''; au.err = ''; au.step = 1; render(); window.scrollTo(0, 0); return; }
   else if (a === 'level'){ w.level = clampInt(k, 0, 2, 0); }
   else if (a === 'goal'){ w.goal.t = gsPick(GOALS, k, 'pay'); }
@@ -791,6 +802,23 @@ function pubAct(act, key){
 document.body.addEventListener('click', pubClick);
 bkPersist();
 setTimeout(pubRestore, 0);
-try { document.addEventListener('visibilitychange', function(){ if (document.hidden && S && S.setupDone) save(); }); } catch (e) {}
+/* Safety net: if the saved plan could not be read while the page was still loading, read it again now that everything exists. */
+if (!S || !S.setupDone){ var pubAgain = load(); if (pubAgain && pubAgain.setupDone){ S = pubAgain; ensureHorizon(); syncLife(); } else pubRescue(); }
+/* A finished plan that still cannot be read is set aside, so setting up again never writes over the only copy. */
+function pubRescue(){
+  var raw = pubStored(); if (!raw || raw.indexOf('"setupDone":false') >= 0) return;
+  try { localStorage.setItem('getby_rescue_v1', raw); } catch (e) {}
+  idbPut('rescue', raw);
+}
+/* Storage full or blocked: say it on Home, where it is seen, with the way to keep the numbers. */
+function pubSaveHTML(){
+  if (saveOk || !S || !S.setupDone) return '';
+  return '<div class="pn card goalc bkc" role="alert"><h3>Your last change did not save</h3><p>This device is out of space or blocking storage. Copy your backup code now so nothing is lost, then free up some space.</p><button class="btn pri" data-act="copycode">Copy my backup code</button>' + msgHTML('copycode') + '</div>';
+}
+pubLast = pubStored();
+try {
+  document.addEventListener('visibilitychange', function(){ if (!pubSync() && document.hidden && S && S.setupDone) save(); });
+  window.addEventListener('storage', function(e){ if (!e || e.key === STORAGE_KEY) pubSync(); });
+} catch (e) {}
 document.body.addEventListener('input', pubInput);
 document.body.addEventListener('change', pubInput);

@@ -41,7 +41,12 @@ What B14 does: a one-line reaction to every answer, a goal screen (make it to ev
 5. The owner checks real numbers with a backup code he pastes into the chat. Use it only in the session. Never commit it: this repo is public on GitHub Pages.
 
 ## Live now
-- **Getby B19.3 (newest; on phones the backup code also waits behind the Home Screen step; Account is in the side menu and in Settings; Getby version numbers below are older):** optional Google accounts, only on getbymoney.com. Phones must add Getby to the Home Screen or sign in before entering numbers. Roll back with BUDGET-APP branch `keep-B18.2`.
+- **Getby B20 (newest; Getby version numbers below are older).** Roll back with BUDGET-APP branch `keep-B19.3`.
+  - **Root cause of "it keeps restarting me":** `load()` runs while the page is still loading, and `gsGoalClean` used the `GOALS` list before it existed. Any plan with a goal failed to load and Getby started blank. It was never Cloudflare or iOS; B18.2's IndexedDB copy only hid it. Anything `normalize()` calls must not depend on a `var` defined later. `setup.js` also reads the save once more after everything exists.
+  - **Sync bug in B19 to B19.3:** closing the app marked the plan as changed, so an older phone could replace newer numbers in the account. Now only real changes are sent, newer copies are picked up on open, resume and reconnect, and when both sides changed the person picks. Replaced copies (last 3) are kept in More, then Account.
+  - Flow: phones add the Home Screen icon first, set up inside it, then get the optional Google offer. The first screen has "I have an account. Sign in" for a second device.
+  - Test with `node public/test-sync.js <built file> ../BUDGET-APP/worker/index.js` (simulated devices against the real server code) as well as the other suites.
+- **Getby B19.3 ( on phones the backup code also waits behind the Home Screen step; Account is in the side menu and in Settings; Getby version numbers below are older):** optional Google accounts, only on getbymoney.com. Phones must add Getby to the Home Screen or sign in before entering numbers. Roll back with BUDGET-APP branch `keep-B18.2`.
   - App side: `public/accounts.js`, `public/accounts.css`. Server: BUDGET-APP `worker/index.js` (tests: `node worker/test.mjs`), D1 database `getby-accounts`. Privacy page: BUDGET-APP `privacy.html`.
   - Signed out, the app makes no network calls. Device keys: `getby_account_v1` (session), `getby_account_other_v1` (the copy replaced in a sync conflict, restorable in More, then Account).
   - `--accounts-preview` is gone; accounts are in every Getby build. Apple sign-in waits for the paid Apple program.
