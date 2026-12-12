@@ -1,0 +1,30 @@
+/* Report a problem, and the owner's inbox. */
+.rpt label{display:block;margin:16px 0 6px;font-size:14px;color:var(--mute)}
+.rpt label i{font-style:normal;opacity:.8}
+.rpt textarea,.rpt input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:16px;line-height:1.45}
+.rpt textarea{resize:vertical;min-height:104px}
+.rpt textarea:focus-visible,.rpt input:focus-visible,.rpk button:focus-visible,.rpi:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rpt .btn{width:100%;margin-top:12px}
+.rpk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.rpk button{min-height:48px;padding:6px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:14px;line-height:1.25;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.rpk button:active,.rpi:active{transform:scale(.98)}
+.rpk button.on{background:#fff;color:#000;border-color:#fff}
+.rpi{display:flex;gap:12px;width:100%;margin-top:16px;padding:12px 14px;text-align:left;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:none;color:#fff;font:inherit;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.rpi em{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;border:1px solid rgba(255,255,255,.4);font-style:normal;font-size:14px}
+.rpi.on em{background:#fff;color:#000;border-color:#fff}
+.rpi b{display:block;font-weight:600}
+.rpi i{display:block;margin-top:3px;font-style:normal;font-size:13px;line-height:1.4;color:var(--mute)}
+.rpt .rpn{margin:12px 0 0;line-height:1.45}.rpt a{color:#fff}
+.rpl{padding:12px 0;border-top:1px solid rgba(255,255,255,.1)}.rpl:first-of-type{margin-top:10px}
+.rpl b i{font-style:normal;font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.rpl p{margin:4px 0 0;color:var(--mute);overflow-wrap:anywhere}
+.rpt .rpr{color:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
+.gs .rpq{margin-top:10px;font-size:14px}
+.rpfull .rpb{align-self:flex-start;margin:0 0 10px;padding-left:0}
+.rpfull .rpt{margin-top:18px;text-align:left}
+.ibh{display:block;width:100%;min-height:44px;padding:0;background:none;border:0;color:#fff;font:inherit;text-align:left}
+.ibh i{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:2px}
+.ibh u{text-decoration:none;background:#fff;color:#000;border-radius:999px;font-size:12px;padding:2px 8px;margin-right:4px}
+.rpt .ibm{white-space:pre-wrap;overflow-wrap:anywhere;color:#fff}
+.rpt .ibe{color:var(--out);overflow-wrap:anywhere}
+.ibb{display:grid;grid-template-columns:1fr 1fr;gap:8px}

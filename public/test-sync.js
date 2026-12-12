@@ -9,7 +9,7 @@ const IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) Version/26.0 S
 (async()=>{
 const {DatabaseSync}=require('node:sqlite'); const {api}=await import(pathToFileURL(path.resolve(process.argv[3])).href);
 const CID='929282963557-g4vne9gr0i9kpa0r1q2lueojjcfuth0c.apps.googleusercontent.com';
-let raw; const stmt=sql=>({sql,args:[],bind(...a){this.args=a;return this;},async first(){return raw.prepare(this.sql).get(...this.args)||null;},async run(){raw.prepare(this.sql).run(...this.args);return{};}});
+let raw; const stmt=sql=>({sql,args:[],bind(...a){this.args=a;return this;},async first(){return raw.prepare(this.sql).get(...this.args)||null;},async all(){return{results:raw.prepare(this.sql).all(...this.args)};},async run(){raw.prepare(this.sql).run(...this.args);return{};}});
 const DB={prepare:stmt,async batch(l){for(const s of l)raw.prepare(s.sql).run(...s.args);}};
 raw=new DatabaseSync(':memory:');
 const google=async u=>{const t=decodeURIComponent(u.split('id_token=')[1]);return{ok:true,json:async()=>({aud:CID,iss:'https://accounts.google.com',exp:String(Date.now()/1000+600),sub:t,email:t+'@x.y',given_name:'Pat'})};};
@@ -23,7 +23,7 @@ function open(d){
   const doc={getElementById:k=>els[k]=els[k]||mk(),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(n,f){if(n==='visibilitychange')L.push(f);},body:mk(),documentElement:mk(),hidden:false};
   const ls={getItem:k=>d.store[k]??null,setItem:(k,v)=>{if(gen===d.gen||d.tabs)d.store[k]=String(v);},removeItem:k=>{delete d.store[k];}};
   const idb={open(){const r={result:{createObjectStore(){},transaction(){return{objectStore(){return{put(v,k){d.idb[k]=v;},get(k){const q={};setTimeout(()=>{q.result=d.idb[k];q.onsuccess&&q.onsuccess();},0);return q;}};}};}}};setTimeout(()=>r.onsuccess&&r.onsuccess(),0);return r;}};
-  const f=async(p,o)=>{ if(!d.online) throw new Error('offline'); const req=new Request('https://getbymoney.com'+p,{method:o.method,headers:o.headers,body:o.body}); const r=await api(req,{DB},new URL(req.url),google); const j=await r.json(); if(d.dropReply&&o.method==='PUT'){d.dropReply=false;throw new Error('reply lost');} return{status:r.status,json:async()=>j}; };
+  const f=async(p,o)=>{ if(!d.online) throw new Error('offline'); const req=new Request('https://getbymoney.com'+p,{method:o.method,headers:o.headers,body:o.body}); req.headers.set('cf-connecting-ip',d.ip||'9.9.9.9'); const r=await api(req,{DB},new URL(req.url),google); const j=await r.json(); if(d.dropReply&&o.method==='PUT'){d.dropReply=false;throw new Error('reply lost');} return{status:r.status,json:async()=>j}; };
   const st=(fn,ms)=>setTimeout(()=>{ if(gen===d.gen||d.tabs) fn(); },ms>1000?12:Math.min(ms||0,3)); // a closed app stops running
   const mod={exports:{}}; new Function('module','window','document','localStorage','location','fetch','indexedDB','setTimeout',src)(mod,win,doc,ls,{hostname:'getbymoney.com'},f,idb,st);
   const A=mod.exports;
@@ -75,10 +75,30 @@ B.vis(false); await tick(); B.vis(true); p2.online=false; B.edit(1); await tick(
 { const d=device(IOS,true); const D=open(d); await tick(); D.sc('akback'); d.online=false; await signIn(D,'nat'); ok(!D.akGet()&&/No connection|did not load/.test(D.page()),'no signal while signing in: says so, stays signed out'); d.online=true; await signIn(D,'nat'); ok(D.getS().setupDone,'trying again works'); D.ak('out'); ok(D.getS().setupDone,'sign out keeps the numbers'); close(d); }
 // two tabs on one computer
 { pc.tabs=true; const t1=open(pc); await tick(); const g1=pc.gen; const t2=open(pc); await tick(); t2.edit(4321); t1.fire('storage',{key:'getby_data_v1'}); ok(t1.bal()===4321,'two tabs: the other tab updates'); t2.edit(4322); t1.vis(true); ok(JSON.parse(pc.store.getby_data_v1).junEnd===4322,'an old tab never saves over a newer one'); await tick(); pc.tabs=false; pc.gen++; }
+// closed the moment setup finishes, before the first backup is confirmed
+{ for(const gap of [0,3,20]){ const d=device(PC,false); let D=open(d); await tick(); D.sc('akback'); await signIn(D,'quick'+gap); D.ak('skipname'); D.ak('close'); setup(D,5); if(gap) await tick(gap); close(d); await tick(80); D=open(d); await tick(120); ok(D.akUi().step===0&&D.bal()===5&&cloud(id('quick'+gap)).bal===5,'closed '+gap+' ms after setup: no false "two sets" question'); close(d); } }
 // start over
 { const d=device(IOS,true); let D=open(d); await tick(); D.sc('go','q0'); setup(D,9); D.ak('close'); D.act('arm','reset'); D.act('go','reset'); await tick(); close(d); D=open(d); await tick(); ok(!D.getS().setupDone,'Start over stays started over'); close(d); }
 // delete on one device
 A.vis(false); B.vis(false); await tick(); A.ak('delarm'); A.ak('del'); await tick(); ok(!cloud(id('nat'))&&A.getS().setupDone,'delete removes the account copy and keeps the phone'); B.edit(5); await tick(); ok(!B.akGet()&&B.bal()===5,'the other phone is signed out and keeps its numbers'); close(p1); close(p2);
+// ---- 3b. reports: from a person, to the owner, and the answer back ----
+{ const row=()=>raw.prepare('SELECT * FROM reports ORDER BY created DESC, rowid DESC').get(), count=()=>{try{return raw.prepare('SELECT COUNT(*) n FROM reports').get().n;}catch(e){return 0;}};
+  const d=device(AND,true); d.ip='5.5.5.5'; let D=open(d); await tick(); D.sc('go','q0'); ok(/Need help\?/.test(D.page()),'stuck in setup: there is a Need help link');
+  D.act('rp','full'); ok(/Need help\?/.test(D.page())&&!/Include my numbers/.test(D.page()),'it opens a full page, with no numbers box before there are numbers'); D.act('rp','back'); ok(D.ui.w.step==='q0','Back returns to the same step');
+  setup(D,4242); D.ak('close'); D.act('drwgo','more:help'); ok(/Report a problem/.test(D.page())&&!/backup code/i.test(D.page()),'the page is Report a problem, with no backup code');
+  D.act('rp','send'); ok(/Pick what it is about/.test(D.page())&&count()===0,'nothing is sent until it is filled in');
+  D.act('rp','kind:numbers'); D.rpUi().msg='Rent shows <img src=x onerror=1> twice'; D.act('rp','send'); await tick(); ok(/Got it\. Thank you/.test(D.page())&&count()===1,'one tap sends it');
+  ok(row().plan===null&&!/4242/.test(JSON.stringify(row())),'their numbers are not sent unless they tick the box'); const inf=JSON.parse(row().info); ok(inf.phone==='Android 15'&&/^Getby B/.test(inf.v)&&inf.icon===true&&inf.screen==='home','it says which phone, version and screen');
+  D.act('rp','again'); D.act('rp','kind:broken'); D.rpUi().msg='With numbers'; D.act('rp','incl'); D.act('rp','send'); await tick(); ok(JSON.parse(row().plan).junEnd===4242,'ticked: the numbers come with it');
+  d.online=false; D.act('rp','again'); D.act('rp','kind:idea'); D.rpUi().msg='Written on a plane'; D.act('rp','send'); await tick(); ok(/Saved\. It will send by itself/.test(D.page())&&count()===2,'no signal: kept on the phone'); close(d); d.online=true; D=open(d); await tick(); ok(count()===3&&D.rpStore().out.length===0,'and sent the next time it opens');
+  const o=device(PC,false); o.ip='6.6.6.6'; let O=open(o); await tick(); O.sc('akback'); await signIn(O,'boss'); O.ak('skipname'); setup(O,1); O.ak('close'); ok(!/Their|Reports</.test(O.page())&&!O.drwItems().some(x=>x[0]==='more:inbox'),'a normal account has no inbox');
+  O.ui.tab='more'; O.ui.more='inbox'; O.render(); ok(!/Rent shows/.test(O.page()),'and cannot open it by hand');
+  raw.prepare("INSERT INTO admins VALUES ('g:"+id('boss')+"')").run(); close(o); O=open(o); await tick(); ok(O.drwItems().some(x=>x[0]==='more:inbox'&&/3 new/.test(x[2])),'the owner sees 3 new in the menu');
+  O.act('drwgo','more:inbox'); await tick(); ok(/Rent shows &lt;img/.test(O.page())&&!/<img src=x/.test(O.page()),'the owner reads them, and typed code is shown as plain text');
+  const first=raw.prepare("SELECT id FROM reports WHERE msg LIKE 'Rent%'").get().id; O.act('ib','open:'+first); O.ui.ib.reply[first]='Fixed. Open Getby again.'; O.act('ib','fixed:'+first); await tick(); ok(raw.prepare('SELECT status FROM reports WHERE id = ?').get(first).status==='fixed','the owner replies and marks it fixed');
+  close(d); D=open(d); await tick(); { const s=JSON.parse(d.store.getby_reports_v1); s.at=0; d.store.getby_reports_v1=JSON.stringify(s); } close(d); D=open(d); await tick(); ok(/You got an answer/.test(D.page())&&/Open Getby again/.test(D.page()),'the person sees the answer on Home'); D.act('rp','seen'); ok(/Your reports/.test(D.page())&&/Fixed/.test(D.page()),'and in their reports'); D.ui.tab='home'; D.render(); ok(!/You got an answer/.test(D.page()),'and it goes away once read');
+  const keep=D.bal(),due=D.getS().due; D.getS().due=null; D.ui.tab='due'; let threw=false; try{D.render();}catch(e){threw=true;} ok(!threw&&/That screen did not load/.test(D.page())&&/Your numbers are safe/.test(D.page())&&D.rpErrs().length>0,'a screen that breaks says so instead of going blank, and the error is noted for a report'); D.getS().due=due; close(d); D=open(d); await tick(); ok(D.bal()===keep&&D.getS().setupDone,'and the numbers are still there');
+  close(d); close(o); }
 // ---- 4. stress: random phones, signal, closing and edits. Every change must still exist somewhere a person can reach. ----
 let seed=7; const rnd=n=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed%n;}; let bad=0,asks=0,rounds=40;
 for(let r=0;r<rounds;r++){

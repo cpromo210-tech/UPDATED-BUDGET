@@ -12,7 +12,7 @@ import json, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 src_path, out_path = sys.argv[1], sys.argv[2]
 s = open(src_path, encoding='utf-8').read()
-VERSION = 'Getby B20'
+VERSION = 'Getby B21'
 
 
 def rep(old, new, count=1):
@@ -135,7 +135,7 @@ rep("    S = clone(DEFAULTS);\n    ui.msg = { where: 'reset'", "    pubReset();\
 
 # ---- 9. first-run screens take over until the questions are answered ----
 rep("  var app = document.getElementById('app');\n  if (!app) return;\n  app.innerHTML = buildHTML();",
-    "  var app = document.getElementById('app');\n  if (!app) return;\n  if (akTake(app)) return;\n  if (pubSetup(app)) return;\n  app.innerHTML = buildHTML();")
+    "  var app = document.getElementById('app');\n  if (!app) return;\n  if (rpTake(app)) return;\n  if (akTake(app)) return;\n  if (pubSetup(app)) return;\n  app.innerHTML = buildHTML();")
 rep("  app.innerHTML = buildHTML();\n  ui.anim = false;", "  app.innerHTML = buildHTML() + tourHTML();\n  ui.anim = false;")
 rep("  refresh();\n  afterRender();\n}", "  refresh();\n  afterRender();\n  tourMark();\n}")
 rep("Paste it into your chat with Claude. It shows exactly what the app sees, so the problem can be found and fixed.",
@@ -168,10 +168,10 @@ s = s.replace('</style>\n</head>', css + '</style>\n</head>')
 assert s.count('\nboot();\n') == 1
 s = s.replace('\nboot();\n', js + '\nboot();\n')
 # accounts (optional Google sign-in); signed out it makes no network calls
-s = s.replace('</style>\n</head>', open(os.path.join(here, 'accounts.css'), encoding='utf-8').read() + '</style>\n</head>')
-s = s.replace('\nboot();\n', open(os.path.join(here, 'accounts.js'), encoding='utf-8').read() + '\nboot();\n')
+s = s.replace('</style>\n</head>', open(os.path.join(here, 'accounts.css'), encoding='utf-8').read() + open(os.path.join(here, 'report.css'), encoding='utf-8').read() + '</style>\n</head>')
+s = s.replace('\nboot();\n', open(os.path.join(here, 'accounts.js'), encoding='utf-8').read() + open(os.path.join(here, 'report.js'), encoding='utf-8').read() + '\nboot();\n')
 
-rep("  module.exports = {\n", "  module.exports = {\n    pubRestore: pubRestore, akGet: akGet, akSet: akSet, akUi: akUi, akCred: akCred, akPush: akPush, akOpen: akOpen, akOthers: akOthers, akPageHTML: akPageHTML, akCardHTML: akCardHTML, gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,\n")
+rep("  module.exports = {\n", "  module.exports = {\n    pubRestore: pubRestore, akGet: akGet, akSet: akSet, akUi: akUi, akCred: akCred, akPush: akPush, akOpen: akOpen, akOthers: akOthers, rpStore: rpStore, rpUi: rpUi, rpErrs: rpErrs, render: render, akPageHTML: akPageHTML, akCardHTML: akCardHTML, gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,\n")
 
 # ---- 12. privacy check: nothing personal, no private storage key ----
 body = re.sub(r'base64,[A-Za-z0-9+/=]+', 'base64,X', s)

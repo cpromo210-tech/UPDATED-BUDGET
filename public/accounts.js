@@ -49,6 +49,13 @@ function akStash(data){
 }
 function akBal(data){ try { var s = normalize(JSON.parse(data)); return money(liveBalance(s, calc(s))); } catch (e) { return ''; } }
 function akPlan(){ return JSON.stringify(S); }
+/* Opening a plan fills in blanks and can change the order, so compare both copies after the same clean-up. */
+function akFlat(v){
+  if (Array.isArray(v)) return '[' + v.map(akFlat).join() + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter(function(k){ return v[k] !== undefined; }).map(function(k){ return k + ':' + akFlat(v[k]); }).join() + '}';
+  return JSON.stringify(v === undefined ? null : v);
+}
+function akSame(data){ try { return akFlat(normalize(JSON.parse(data))) === akFlat(normalize(JSON.parse(akPlan()))); } catch (e) { return false; } }
 function akPush(){ akChain = akChain.then(akSend, akSend); return akChain; }
 function akSend(){
   var a = akGet();
@@ -67,7 +74,7 @@ function akSend(){
     return akApi('GET', '/api/plan').then(function(g){
       var c = akGet(); if (!c || g.status !== 200) return false;
       var cs = akSig(g.body.data);
-      if (cs === sig || cs === c.sig || sent.indexOf(cs) >= 0){ /* our own earlier send, or nothing new there */
+      if (cs === sig || cs === c.sig || sent.indexOf(cs) >= 0 || akSame(g.body.data)){ /* our own earlier send, or nothing new there */
         c.ver = g.body.ver; c.at = g.body.updated; akSet(c);
         if (cs !== sig) return akSend();
         c.sig = sig; c.sent = []; c.dirty = akSig(akPlan()) !== sig; akSet(c); if (c.dirty) akLater(); return true;
@@ -115,8 +122,9 @@ function akCheck(){
     if (!S.setupDone){ if (c.ver > (b.ver || 0) && akAdopt(c.data, c.ver, c.updated)) render(); return true; }
     var cs = akSig(c.data);
     if (c.ver === b.ver) return b.dirty ? akSend() : true;
-    if (cs === b.sig || cs === akSig(akPlan()) || (Array.isArray(b.sent) && b.sent.indexOf(cs) >= 0)){
-      b.ver = c.ver; b.at = c.updated; if (cs === akSig(akPlan())){ b.sig = cs; b.dirty = false; } akSet(b);
+    var same = cs === akSig(akPlan()) || akSame(c.data);
+    if (cs === b.sig || same || (Array.isArray(b.sent) && b.sent.indexOf(cs) >= 0)){
+      b.ver = c.ver; b.at = c.updated; if (same){ b.sig = akSig(akPlan()); b.dirty = false; } akSet(b);
       return b.dirty ? akSend() : true;
     }
     if (!b.ver || b.dirty || c.ver < b.ver){ akAsk(c); return false; }
@@ -160,7 +168,7 @@ function akCred(resp){
     return akApi('GET', '/api/plan').then(function(g){
       if (g.status === 200 && !S.setupDone && akAdopt(g.body.data, g.body.ver, g.body.updated)){ u.step = 5; u.moved = true; ui.tab = 'home'; render(); return; } /* a new device */
       if (g.status === 200 && S.setupDone){
-        if (akSig(g.body.data) !== akSig(akPlan())){ akAsk(g.body); return; }
+        if (!akSame(g.body.data)){ akAsk(g.body); return; }
         var b = akGet(); b.ver = g.body.ver; b.at = g.body.updated; b.ask = false; b.sig = akSig(akPlan()); akSet(b); u.step = 5; u.moved = true; render(); return;
       }
       throw new Error('plan');
